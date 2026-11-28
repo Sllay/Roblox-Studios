@@ -18,16 +18,16 @@
         "from": 0,
         "to": -100,
         "center": -48,
-        "fromY": -115.42857142857143,
-        "toY": -95.19047619047619
+        "fromY": -115.44444444444444,
+        "toY": -94
       },
       {
         "axis": "z",
         "from": -48,
         "to": 88,
         "center": -100,
-        "fromY": -96,
-        "toY": -96
+        "fromY": -94,
+        "toY": -94
       }
     ],
     "note": "Sampled joined surfaces, not certified walking or full route to L2."
@@ -191,12 +191,12 @@
     {
       "id": "terrace-edge",
       "bounds": [
-        192,
+        96,
         -352,
-        160,
-        224,
+        128,
+        128,
         -320,
-        192
+        160
       ]
     },
     {
