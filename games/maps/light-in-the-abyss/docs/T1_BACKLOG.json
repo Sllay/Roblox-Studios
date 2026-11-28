@@ -85,11 +85,19 @@
       "dependsOn": [
         "T1-R03"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Material/audio, atmosphere, navigation, telemetry and playable slice.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R04.md",
+        "../game/tests/exploration_policy.luau"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "audio_assets_unresolved",
+        "engine_client_unverified",
+        "staging_remote_identity_and_access_unverified"
+      ]
     },
     {
       "id": "T1-R05",
