@@ -68,3 +68,70 @@ jobs:
           name: roblox-places
           path: dist/**/*.rbxlx
           if-no-files-found: error
+
+  evidence-producer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Create versioned evidence bundle
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from world_repository import Store
+          root=Path("dist/cas-smoke-input").resolve()
+          root.mkdir(parents=True)
+          src=Path("games/maps/light-in-the-abyss/WORLD_STATE.json")
+          (root/"world-state.json").write_bytes(src.read_bytes())
+          (root/"chunk.bin").write_bytes(b"fixture-chunk-v1")
+          store=Store(Path("dist/cas-smoke-store").resolve())
+          req={"schemaVersion":1,"project":"light-in-the-abyss","sourceCommit":os.environ["GITHUB_SHA"],"parent":None,"coverage":"mixed_offline","files":[{"path":"world-state.json","role":"evidence"},{"path":"chunk.bin","role":"world"}]}
+          first=store.snapshot(root,req)["snapshotId"]
+          (root/"chunk.bin").write_bytes(b"fixture-chunk-v2")
+          second=store.snapshot(root,{**req,"parent":first})["snapshotId"]
+          out=Path("dist/cas-transfer").resolve();out.mkdir()
+          proof=store.export(second,out/"bundle.zip")
+          (out/"proof.json").write_text(json.dumps({"first":first,"head":second,"bundleSha256":proof["bundleSha256"]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world-repository-transfer
+          path: dist/cas-transfer/
+          retention-days: 7
+          if-no-files-found: error
+  evidence-consumer:
+    needs: evidence-producer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: world-repository-transfer
+          path: dist/cas-transfer/
+      - name: Verify independent runner import and restoration
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          from world_repository import Store
+          folder=Path("dist/cas-transfer").resolve()
+          proof=json.loads((folder/"proof.json").read_text())
+          store=Store(Path("dist/cas-consumer-store").resolve())
+          r=store.import_bundle(folder/"bundle.zip",proof["head"],proof["bundleSha256"])
+          assert r["historyDepth"]==2 and r["verifiedObjects"]==3
+          assert store.diff(proof["first"],proof["head"])["changed"]==["chunk.bin"]
+          for key,expected in [("first",b"fixture-chunk-v1"),("head",b"fixture-chunk-v2")]:
+              dest=Path("dist/restored-"+key).resolve()
+              store.restore(proof[key],dest)
+              assert (dest/"chunk.bin").read_bytes()==expected
+              assert (dest/"world-state.json").read_bytes()==Path("games/maps/light-in-the-abyss/WORLD_STATE.json").read_bytes()
+          print("WORLD_REPOSITORY_TRANSFER_PASS",json.dumps(r))
+          PY

@@ -90,3 +90,6 @@ Use `python tools/agent_gateway.py discover -`, `plan -` e `execute -` com JSON 
 
 ## T0-R03 — Jobs persistentes
 Use tools/agent_journal.py para DAG read-only, checkpoints, locks e retomada conforme docs/AGENT_JOURNAL.md. Não repetir tentativa interrompida antes da reconciliação; confirmar worker anterior parado. Para tarefas Open Cloud use reconcile_task.py no target staging explícito, sem replay POST. SQLite local não é lock distribuído; não executar writers concorrentes fora dos fluxos existentes.
+
+## T0-R04 — World Repository
+Use tools/world_repository.py e docs/WORLD_REPOSITORY.md para CAS, snapshots, diff, transferência e restore isolado. Nunca tratar snapshot estrutural como backup integral. Sem overwrite de jogo ativo, sem copiar SQLite live, sem publicar dados privados ou assets sem direitos. Artifacts CI expiram; manter armazenamento externo aprovado para persistência permanente.
