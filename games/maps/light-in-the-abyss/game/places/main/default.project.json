@@ -22,11 +22,20 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$path": "src/StarterPlayer/StarterPlayerScripts"
+      },
+      "$properties": {
+        "LoadCharacterAppearance": false
       }
     },
     "Workspace": {
       "$className": "Workspace",
       "$path": "src/Workspace"
+    },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
     }
   }
 }

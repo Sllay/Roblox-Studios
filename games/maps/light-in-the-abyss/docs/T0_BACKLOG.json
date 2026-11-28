@@ -345,17 +345,22 @@
         "T0-R12",
         "T0-R13"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Landmarks, vistas, luz/áudio por zona, budgets hierárquicos.",
       "evidence": [
         "checkpoints/T0-R14.md",
-        "../../../../docs/COMPOSITION_ATMOSPHERE.md"
+        "../../../../docs/COMPOSITION_ATMOSPHERE.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46181152379",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46181152378"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
-        "atmosphere_audio_runtime_unverified"
-      ]
+        "atmosphere_audio_runtime_unverified",
+        "no_provisioned_place_ids"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "94d4227dfdd906840d12f948559fc6b4d9cb9bc4",
+      "mergeCommit": "fe235e6bb1332d9b84f3aabd2801469b0f3666b7"
     },
     {
       "id": "T0-R15",
@@ -364,11 +369,18 @@
       "dependsOn": [
         "T0-R02"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "R15 blocky fixo candidato, sockets, bloquear aparência externa; comparar rig.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R15.md",
+        "../../../../docs/CHARACTER_FOUNDATION.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "rig_engine_comparison_not_executed",
+        "no_provisioned_place_ids"
+      ]
     },
     {
       "id": "T0-R16",

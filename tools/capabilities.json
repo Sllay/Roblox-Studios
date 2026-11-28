@@ -4703,16 +4703,22 @@
     },
     {
       "id": "character.rig",
-      "entry": null,
+      "entry": "tools/character_rig.py",
       "mode": "offline",
-      "status": "planned",
+      "status": "implemented",
       "purpose": "Criar rig blocky fixo com contratos de articulação",
-      "requires": [],
+      "requires": [
+        "agent.gateway"
+      ],
       "produces": [
-        "rig profile"
+        "fixed blocky profile",
+        "R15 topology and sockets",
+        "generated Luau profile",
+        "shared constructor",
+        "offline validation"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "character.rig",
         "aliases": [
           "criar personagem articulado",
@@ -4721,7 +4727,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R15."
+          "R15-compatible authored candidate; fixed dimensions and topology, engine spawn/animation/physics not certified. No remote publication."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -4729,7 +4735,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -4767,7 +4773,13 @@
         },
         "components": [],
         "workflows": [],
-        "reuseReview": null
+        "reuseReview": {
+          "reason": "Reuses shared package and native Humanoid/Animator with explicit R15 topology; no separate avatar service or imported avatar.",
+          "compared": [
+            "character.motion",
+            "agent.gateway"
+          ]
+        }
       }
     },
     {
@@ -6142,6 +6154,87 @@
             "world.environment_fields",
             "props.scatter_3d",
             "scene.place"
+          ]
+        }
+      }
+    },
+    {
+      "id": "character.rig_probe",
+      "entry": "tools/character_rig_probe.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Version-pinned staging structural comparison of authored fixed R15 and native description R15",
+      "requires": [
+        "character.rig",
+        "world.envelope_probe"
+      ],
+      "produces": [
+        "engine structural comparison receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "character.rig.probe",
+        "aliases": [
+          "comparar rig blocky e r15 nativo",
+          "benchmark estrutural rig",
+          "verificar rig no motor"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Unparented model creation only, no saved changes; native API may fail. Construction timing not movement/client FPS. Not executed."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [
+          "tools/character_rig_probe.luau"
+        ],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Reuses cloud_tasks/scene_sync compiler and fixed rig factory; structural probe not client certification.",
+          "compared": [
+            "character.rig",
+            "world.envelope_probe"
           ]
         }
       }
