@@ -78,6 +78,33 @@ jobs:
         run: rojo --version
       - name: Compile all places (no publishing)
         run: python tools/workspace.py build --all
+      - name: R18 reproducible build and independently restored release bundle
+        run: |
+          python tools/release_safety.py build --out dist/release-r18
+          python tools/release_safety.py verify --bundle dist/release-r18
+          set +e
+          python tools/release_safety.py plan --bundle dist/release-r18 --environment staging --out dist/release-staging-plan.json
+          code=$?
+          set -e
+          test "$code" -eq 3
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("dist/release-staging-plan.json").read_text())
+          assert r["status"]=="blocked" and r["offlineEvidenceVerified"] and not r["remoteMutationAuthorized"]
+          assert not r["remoteRollbackVerified"]
+          b=json.loads(Path("dist/release-r18/build.json").read_text())
+          q=json.loads(Path("dist/release-r18/rollback.json").read_text())
+          print("RELEASE_R18_PASS",json.dumps({"sourceCommit":b["sourceCommit"],"artifact":b["artifact"],"byteIdentical":b["byteIdentical"],"rollback":q,"plan":r}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-safety-offline
+          path: |
+            dist/release-r18/
+            dist/release-staging-plan.json
+          retention-days: 7
+          if-no-files-found: error
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
