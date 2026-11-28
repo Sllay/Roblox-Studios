@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "worldVersion": "t1-foundation-v1",
+  "status": "provisional_offline",
+  "seed": 712,
+  "surfaceY": 0,
+  "voxelStuds": 4,
+  "chunkCells": 8,
+  "haloCells": 2,
+  "topology": "single_place_candidate",
+  "bounds": [
+    -1024,
+    -512,
+    -1024,
+    1024,
+    256,
+    1024
+  ],
+  "regionStuds": 64,
+  "streaming": {
+    "minRadius": 64,
+    "targetRadius": 256,
+    "integrityMode": "MinimumRadiusPause"
+  },
+  "layers": [
+    {
+      "id": "l1",
+      "season": "T1",
+      "status": "candidate",
+      "bounds": [
+        -1024,
+        -512,
+        -1024,
+        1024,
+        256,
+        1024
+      ],
+      "displayName": "L1"
+    },
+    {
+      "id": "l2",
+      "season": "T2",
+      "status": "planned",
+      "displayName": "L2"
+    },
+    {
+      "id": "l3",
+      "season": "T3",
+      "status": "planned",
+      "displayName": "L3"
+    },
+    {
+      "id": "l4",
+      "season": "T4",
+      "status": "planned",
+      "displayName": "L4"
+    },
+    {
+      "id": "l5",
+      "season": "T5",
+      "status": "planned",
+      "displayName": "L5"
+    },
+    {
+      "id": "l6",
+      "season": "T6",
+      "status": "planned",
+      "displayName": "L6"
+    },
+    {
+      "id": "l7",
+      "season": "T7",
+      "status": "undefined",
+      "displayName": "L7"
+    }
+  ],
+  "geometryGenerated": false,
+  "engineVerified": false,
+  "remoteMutationAuthorized": false
+}

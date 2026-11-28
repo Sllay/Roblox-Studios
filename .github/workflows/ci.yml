@@ -32,6 +32,8 @@ jobs:
         run: bash tools/install-luau.sh
       - name: Compile-check all Luau sources
         run: python tools/script_quality.py
+      - name: Execute Light in the Abyss world foundation regression
+        run: luau games/maps/light-in-the-abyss/game/tests/world_foundation.luau
       - name: Execute R17 regional runtime regression and delta replay
         run: python tools/regional_runtime.py lab --out dist/regional-runtime/receipt.json
       - uses: actions/upload-artifact@v4

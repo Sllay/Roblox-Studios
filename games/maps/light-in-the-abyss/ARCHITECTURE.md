@@ -21,3 +21,6 @@ Todos versionados, com validação, efeitos declarados, owner, invariantes e mig
 
 ## Dependências
 Registry → Gateway → Transactions → Evidence/CAS → Context/Assets → Spatial Core → Terrain Compiler/Observatory → Geology/Materials/Hydrology → Props/Composition → Runtime. Character/Motion podem avançar depois do Gateway em paralelo lógico com mundo, sem writers concorrentes. Integração final testa geração, edição local, readback, restore e handoff. Consulte backlog da T0 para dependências detalhadas.
+
+## T1-R01 — fundação do jogo
+Perfil global WorldManifest/WorldCoordinates consumido pelo RuntimeProfile e RegionRuntime existentes; profundidade assinada em studs (surfaceY - Y), limites semiabertos XYZ, ownership por floor, L1 candidata e L2+ reservadas sem escala inventada. Seed 712 e chunk 32 studs retomam fixture R07; envelope de teste contido no benchmark R17, não certificado. Scene Sync e envelope probe continuam os únicos caminhos de observação remota. Sem geração/publicação nesta RUN.

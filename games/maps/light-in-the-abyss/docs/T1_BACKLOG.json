@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "season": "T1",
+  "status": "in_progress",
+  "historicalBacklog": "docs/T0_BACKLOG.json",
+  "runs": [
+    {
+      "id": "T1-R01",
+      "zone": "A01",
+      "title": "World foundation",
+      "dependsOn": [
+        "T0-R20"
+      ],
+      "status": "in_progress",
+      "acceptance": "World manifest, layer/depth coordinates, seed, bounds and regional/streaming integration; staging baseline and real envelope separate.",
+      "evidence": [
+        "checkpoints/T1-R01.md",
+        "WORLD_MANIFEST.json"
+      ],
+      "maturity": null,
+      "blockers": [
+        "ci_pending",
+        "staging_remote_identity_and_access_unverified",
+        "vertical_coordinate_envelope_unverified"
+      ]
+    },
+    {
+      "id": "T1-R02",
+      "zone": "A02",
+      "title": "Character and movement",
+      "dependsOn": [
+        "T1-R01"
+      ],
+      "status": "pending",
+      "acceptance": "Fixed blocky rig, controls, camera, motion, climbing, impact and ragdoll.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R03",
+      "zone": "A03",
+      "title": "Spawn saves and curse",
+      "dependsOn": [
+        "T1-R02"
+      ],
+      "status": "pending",
+      "acceptance": "Safe spawn, versioned saves/migration, death and continuous curse exposure.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R04",
+      "zone": "A04",
+      "title": "Audio lighting and navigation",
+      "dependsOn": [
+        "T1-R03"
+      ],
+      "status": "pending",
+      "acceptance": "Material/audio, atmosphere, navigation, telemetry and playable slice.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R05",
+      "zone": "B01",
+      "title": "L1 macro layout",
+      "dependsOn": [
+        "T1-R04"
+      ],
+      "status": "pending",
+      "acceptance": "Surface, rim, routes, vistas and L2 interface.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R06",
+      "zone": "B02",
+      "title": "L1 geology and routes",
+      "dependsOn": [
+        "T1-R05"
+      ],
+      "status": "pending",
+      "acceptance": "Terraces, ramps, perforated pillars, islands, arches and caves.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R07",
+      "zone": "B03",
+      "title": "L1 hydrology and materials",
+      "dependsOn": [
+        "T1-R06"
+      ],
+      "status": "pending",
+      "acceptance": "Natural waterways, native materials and environment fields.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R08",
+      "zone": "B04",
+      "title": "L1 ecology and polish",
+      "dependsOn": [
+        "T1-R07"
+      ],
+      "status": "pending",
+      "acceptance": "Reviewed vegetation, props, composition, lighting/audio and polish.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T1-R09",
+      "zone": "B05",
+      "title": "L1 integrated certification",
+      "dependsOn": [
+        "T1-R08"
+      ],
+      "status": "pending",
+      "acceptance": "Integrated L1, real client gates, restore and reviewed staging release.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    }
+  ]
+}
