@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R09-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R09-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "40d5e058dc3c4e3a660223e0d93beedcf5568089",
   "engineering": {
     "season": "T1",
     "zone": "B05",
     "currentRun": "T1-R09",
-    "lastCheckpoint": "T1-R09-candidate",
+    "lastCheckpoint": "T1-R09-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -43,9 +43,10 @@
       "T1-R05",
       "T1-R06",
       "T1-R07",
-      "T1-R08"
+      "T1-R08",
+      "T1-R09"
     ],
-    "nextAction": "Validar cadeia R05-R08 na mesma CI, snapshot/restauração, gerar Place de prévia Studio Play-only com trecho contínuo, manter gates reais explícitos e release bloqueado. Não iniciar T2 como se L1 estivesse publicada.",
+    "nextAction": "Fechar gates reais da T1 antes de T2: expandir cobertura L1, materializar Terrain em sessão isolada, certificar personagem/physics/cliente, assets e áudio, staging baseline/rollback e autorização. Prévia offline não é publicação.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -194,7 +195,7 @@
     "checkpoint": "docs/checkpoints/T1-R09.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -836,8 +837,44 @@
       "engineVerified": false,
       "clientVerified": false,
       "nativeTerrainWritten": false,
-      "previewPlaceGenerated": false,
-      "remoteMutationAuthorized": false
+      "previewPlaceGenerated": true,
+      "remoteMutationAuthorized": false,
+      "commit": "ad4f413075eb0b06018ec7c522f05e2e23ff7b94",
+      "validatedCandidate": "d8bda7bc8d7280b927a3349bae63369cfca7b23b",
+      "validatedMergeRef": "e5fb02c390d667ddc3ee72319f0229514989761f",
+      "runs": [
+        46200381159,
+        46200381149
+      ],
+      "unitTests": 385,
+      "certificationReceipt": "af52f75dc916fde9a085268739f78820a939bc54249ff21758f50998028d362c",
+      "worldDigest": "dad88ffef371319a74d182dfb09fda88f0a3ee189d5ac126ac6d2b9b3a290379",
+      "previewArtifact": {
+        "bytes": 201800,
+        "sha256": "a6418d9b262d4eb89d9bd4c4855258520ca866d8ec57f1867c3067be52532ef0"
+      },
+      "previewPayloadDigest": "e9da372bb9afd9c5de92c5e28173474dce006ba18f43ab85f6598aa5dfc30078",
+      "previewChunks": 188,
+      "corridorChunks": 132,
+      "previewKnownCells": 96256,
+      "worldCells": 50331648,
+      "waterCells": 33,
+      "offlinePlacements": 77,
+      "baselineSnapshot": "c4523e713876e15edaea7e9a2e2483347122bd6b8d8c590723e6007c85d99a0e",
+      "finalSnapshot": "5e70c53c3d64f746d1f3fb5d4068fb28e2dbf31b614f31c04554434e2eb69d7d",
+      "historyBundleSha256": "89830db4ce6e61e90447133ec82a059fe4ecfd1c9d079c0ae9fc6d20c4468fb3",
+      "independentRestoreVerified": true,
+      "certificationArtifact": {
+        "id": 15285144067,
+        "retentionDays": 7
+      },
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "7eef8ec652c51088e3dbcb8a360889d23c597f4e7524c07ff3f986b8b0eb11d0",
+      "assetsEmbedded": false,
+      "publishStatus": "blocked"
     }
   },
   "blockers": [
