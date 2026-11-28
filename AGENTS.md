@@ -123,3 +123,6 @@ Use tools/ecology_compiler.py e docs/ECOLOGY_COMPILER.md. Reuse fichas R06; supo
 
 ## T0-R14 — Composition & Atmosphere
 Use tools/composition_atmosphere.py e docs/COMPOSITION_ATMOSPHERE.md. Reserve vistas antes de ecologia; verifique ray/AABB, budgets hierárquicos, digests e cadeia Z03. Áudio semântico/luz offline não são runtime. Não publicar sem autorização/certificação.
+
+## T0-R15 — Character Foundation
+Use tools/character_rig.py --check e docs/CHARACTER_FOUNDATION.md. Rig R15 blocky candidato, profile único, sockets e appearance server-only. Sem avatar externo, sem decisão final antes de benchmark engine/client. Probe pinado staging sem salvar.

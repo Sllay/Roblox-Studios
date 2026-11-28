@@ -353,3 +353,23 @@ jobs:
           path: dist/composition-z03/
           retention-days: 7
           if-no-files-found: error
+
+  character-foundation-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify fixed rig profile and generated module
+        run: |
+          mkdir -p dist/character-foundation
+          python tools/character_rig.py --check > dist/character-foundation/profile-receipt.json
+          cat dist/character-foundation/profile-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: character-foundation-offline
+          path: dist/character-foundation/
+          retention-days: 7
+          if-no-files-found: error
