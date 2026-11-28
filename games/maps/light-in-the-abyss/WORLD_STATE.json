@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "project": "light-in-the-abyss",
+  "name": "Light in the Abyss",
+  "updatedAt": "2026-11-28",
+  "checkpoint": "T0-R00",
+  "checkpointType": "documental",
+  "status": "planning_baseline",
+  "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
+  "engineering": {
+    "season": "T0",
+    "zone": "Z01",
+    "currentRun": "T0-R01",
+    "lastCheckpoint": "T0-R00",
+    "completedDocumental": [
+      "T0-R00"
+    ],
+    "completedImplementation": [],
+    "nextAction": "Implementar Capability Registry v2 usando catálogo existente e contratos da auditoria; testes focados, checkpoint e handoff.",
+    "runtimeCertification": "blocked_no_graphical_host",
+    "backlog": "docs/T0_BACKLOG.json"
+  },
+  "world": {
+    "version": null,
+    "seed": null,
+    "geometryGenerated": false,
+    "terrainBackend": "native_voxel_planned",
+    "coordinateEnvelope": null,
+    "chunkSize": null,
+    "scale": null,
+    "topology": "single_place_preferred_unverified",
+    "layers": [
+      {
+        "id": "L1",
+        "season": "T1",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L2",
+        "season": "T2",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L3",
+        "season": "T3",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L4",
+        "season": "T4",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L5",
+        "season": "T5",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L6",
+        "season": "T6",
+        "status": "planned",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      },
+      {
+        "id": "L7",
+        "season": "T7",
+        "status": "undefined",
+        "bounds": null,
+        "worldVersion": null,
+        "zones": [],
+        "evidence": []
+      }
+    ],
+    "surfaceStatus": "planned",
+    "activeRegion": null
+  },
+  "deployment": {
+    "staging": {
+      "universeId": null,
+      "placeId": null,
+      "version": null
+    },
+    "production": {
+      "universeId": null,
+      "placeId": null,
+      "version": null
+    },
+    "published": false,
+    "authorized": false
+  },
+  "assets": {
+    "catalogCoverage": "unknown",
+    "approvedForThisGame": []
+  },
+  "character": {
+    "profile": "fixed_blocky",
+    "candidateRig": "R15",
+    "certified": false
+  },
+  "evidence": {
+    "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
+    "checkpoint": "docs/checkpoints/T0-R00.md",
+    "worldSnapshots": [],
+    "runtimeCaptures": [],
+    "validationStatus": "not_run_at_checkpoint"
+  },
+  "blockers": [
+    "no_connected_graphical_runtime",
+    "no_provisioned_place_ids",
+    "asset_inventory_coverage_unverified",
+    "vertical_coordinate_envelope_unverified",
+    "persistent_storage_backend_not_selected"
+  ],
+  "decisions": "docs/DECISIONS.md",
+  "roadmap": "docs/ROADMAP.md",
+  "gdd": "GDD.md"
+}

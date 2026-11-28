@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "slug": "light-in-the-abyss",
+  "name": "Light in the Abyss",
+  "platform": "roblox",
+  "places": [
+    {
+      "slug": "main",
+      "name": "Main",
+      "project": "game/places/main/default.project.json"
+    }
+  ]
+}
