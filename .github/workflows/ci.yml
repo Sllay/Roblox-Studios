@@ -181,3 +181,32 @@ jobs:
           path: dist/observatory-z02/
           retention-days: 7
           if-no-files-found: error
+
+  geology-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile and inspect geology lab
+        run: |
+          mkdir -p dist/geology-evidence
+          F=games/maps/light-in-the-abyss/docs/fixtures
+          python tools/geology_operators.py --base "$F/geology-base.json" --recipes "$F/geology-recipes.json" --profile "$F/geology-profile.json" --lab "$F/geology-routes.json" --out dist/geology-evidence/observatory > dist/geology-evidence/receipt.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("dist/geology-evidence/receipt.json").read_text())["receipt"]
+          assert r["lab"]["allConnected"]
+          print("GEOLOGY_LAB_PASS",json.dumps({"worldDigest":r["worldDigest"],"featureCount":r["featureCount"],"knownCells":r["lab"]["volume"]["knownCells"],"routes":[{"id":x["id"],"connected":x["connected"],"pathCells":len(x["pathCells"])} for x in r["lab"]["routes"]],"manifestDigest":r["observatoryManifestDigest"]}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geology-lab-offline
+          path: dist/geology-evidence/
+          retention-days: 7
+          if-no-files-found: error

@@ -104,12 +104,46 @@ def shape_bounds(s):
         a,b=vec(s["a"]),vec(s["b"]);r=number(s["radius"],.001,64000)
         need(a!=b,"Degenerate capsule")
         return bounds(tuple(min(x,y)-r for x,y in zip(a,b))+tuple(max(x,y)+r for x,y in zip(a,b)))
+    if k=="ellipsoid":
+        fields(s,("kind","center","radii"))
+        c=vec(s["center"]);r=vec(s["radii"])
+        need(all(.001<=x<=64000 for x in r),"Invalid ellipsoid radii")
+        return bounds(tuple(x-y for x,y in zip(c,r))+tuple(x+y for x,y in zip(c,r)))
+    if k=="tapered_column":
+        fields(s,("kind","centerXZ","minY","maxY","bottomRadius","topRadius"))
+        c=s["centerXZ"];need(type(c) is list and len(c)==2,"Column XZ")
+        x,z=(number(v) for v in c);lo=number(s["minY"]);hi=number(s["maxY"])
+        r=max(number(s["bottomRadius"],.001,64000),number(s["topRadius"],.001,64000))
+        return bounds((x-r,lo,z-r,x+r,hi,z+r))
+    if k=="ramp":
+        fields(s,("kind","bounds","axis","lowTop","highTop"))
+        b=bounds(s["bounds"]);need(s["axis"] in ("x","z"),"Ramp axis")
+        for key in ("lowTop","highTop"):number(s[key],b[1]+.001,b[4])
+        return b
     raise ValueError("Unknown primitive")
 
 def shape_sdf(s,p):
     k=s["kind"]
     if k=="box":return box_sdf(p,s["bounds"])
     if k=="sphere":return norm(sub(p,s["center"]))-s["radius"]
+    if k=="ellipsoid":
+        q=sub(p,s["center"]);r=s["radii"]
+        # Implicit field, not metric distance. AABB lower bound outside ensures
+        # influence culling remains valid with the existing narrow-band contract.
+        v=(math.sqrt(sum((q[i]/r[i])**2 for i in range(3)))-1)*min(r)
+        return max(v,box_sdf(p,tuple(x-y for x,y in zip(s["center"],r))+tuple(x+y for x,y in zip(s["center"],r))))
+    if k=="tapered_column":
+        lo,hi=s["minY"],s["maxY"];x,z=s["centerXZ"]
+        t=max(0,min(1,(p[1]-lo)/(hi-lo)))
+        r=s["bottomRadius"]+(s["topRadius"]-s["bottomRadius"])*t
+        v=max(math.hypot(p[0]-x,p[2]-z)-r,lo-p[1],p[1]-hi)
+        rad=max(s["bottomRadius"],s["topRadius"])
+        return max(v,box_sdf(p,(x-rad,lo,z-rad,x+rad,hi,z+rad)))
+    if k=="ramp":
+        b=s["bounds"];axis=0 if s["axis"]=="x" else 2
+        t=max(0,min(1,(p[axis]-b[axis])/(b[axis+3]-b[axis])))
+        top=s["lowTop"]+(s["highTop"]-s["lowTop"])*t
+        return max(box_sdf(p,b),p[1]-top)
     a,b=s["a"],s["b"]
     ab=sub(b,a);ap=sub(p,a)
     t=max(0,min(1,dot(ap,ab)/dot(ab,ab)))

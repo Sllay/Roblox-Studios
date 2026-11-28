@@ -108,3 +108,6 @@ Use tools/terrain_compiler.py e docs/TERRAIN_COMPILER_3D.md. Patches offline exi
 
 ## T0-R09 — Observatory 3D
 Inspecione pacotes R08 com tools/world_observatory.py e docs/WORLD_OBSERVATORY.md antes de aprovar geologia. Unknown não é ar, ROI não é mundo completo; imagens offline não são screenshots Roblox. Preserve manifesto, hashes e evidência, não sobrescreva resultados.
+
+## T0-R10 — Geology Operators
+Use tools/geology_operators.py e docs/GEOLOGY_OPERATORS.md para receitas, preserve slots/IDs e compile pelo R07/R08. Verifique conectividade e observatório; caminho em voxels não é navegação física. Não aprovar escala ou mapa final por fixture.

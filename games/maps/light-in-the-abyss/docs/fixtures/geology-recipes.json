@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "worldId": "geology-lab",
+  "recipes": [
+    {
+      "id": "pillar",
+      "node": "region",
+      "orderBase": 100,
+      "kind": "pillar",
+      "parameters": {
+        "centerXZ": [
+          -40,
+          -40
+        ],
+        "minY": -24,
+        "maxY": 28,
+        "bottomRadius": 14,
+        "topRadius": 8
+      },
+      "noise": {
+        "amplitude": 1,
+        "wavelength": 16,
+        "seedOffset": 12
+      }
+    },
+    {
+      "id": "terrace",
+      "node": "region",
+      "orderBase": 200,
+      "kind": "terrace",
+      "parameters": {
+        "centerXZ": [
+          40,
+          -40
+        ],
+        "minY": -24,
+        "stepHeight": 8,
+        "radii": [
+          22,
+          16,
+          10
+        ]
+      }
+    },
+    {
+      "id": "arch",
+      "node": "region",
+      "orderBase": 300,
+      "kind": "arch",
+      "parameters": {
+        "bounds": [
+          -16,
+          -24,
+          -12,
+          16,
+          24,
+          12
+        ],
+        "axis": "z",
+        "openingCenter": 0,
+        "openingRadius": 8,
+        "springY": 0
+      }
+    },
+    {
+      "id": "cave",
+      "node": "region",
+      "orderBase": 400,
+      "kind": "cave",
+      "parameters": {
+        "points": [
+          [
+            -65,
+            -8,
+            -40
+          ],
+          [
+            -40,
+            -8,
+            -40
+          ],
+          [
+            -15,
+            -8,
+            -40
+          ]
+        ],
+        "radius": 6
+      }
+    },
+    {
+      "id": "overhang",
+      "node": "region",
+      "orderBase": 500,
+      "kind": "overhang",
+      "parameters": {
+        "supportBounds": [
+          -16,
+          -24,
+          32,
+          -4,
+          12,
+          48
+        ],
+        "shelfCenter": [
+          0,
+          12,
+          40
+        ],
+        "shelfRadii": [
+          20,
+          7,
+          10
+        ]
+      }
+    },
+    {
+      "id": "island",
+      "node": "region",
+      "orderBase": 600,
+      "kind": "island",
+      "parameters": {
+        "center": [
+          40,
+          36,
+          40
+        ],
+        "radii": [
+          13,
+          8,
+          13
+        ]
+      }
+    },
+    {
+      "id": "slope",
+      "node": "region",
+      "orderBase": 700,
+      "kind": "slope",
+      "parameters": {
+        "bounds": [
+          24,
+          -24,
+          24,
+          56,
+          0,
+          56
+        ],
+        "axis": "x",
+        "lowTop": -20,
+        "highTop": 0,
+        "operation": "union"
+      }
+    }
+  ]
+}

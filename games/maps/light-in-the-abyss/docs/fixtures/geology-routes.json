@@ -1,0 +1,63 @@
+{
+  "bounds": [
+    -64,
+    -32,
+    -64,
+    64,
+    64,
+    64
+  ],
+  "routes": [
+    {
+      "id": "arch-opening",
+      "start": [
+        0,
+        -3,
+        -4
+      ],
+      "end": [
+        0,
+        -3,
+        3
+      ],
+      "kind": "dry_air",
+      "solidThreshold": 128,
+      "liquidThreshold": 128,
+      "clearanceCells": 0
+    },
+    {
+      "id": "cave-opening",
+      "start": [
+        -15,
+        -2,
+        -10
+      ],
+      "end": [
+        -5,
+        -2,
+        -10
+      ],
+      "kind": "dry_air",
+      "solidThreshold": 128,
+      "liquidThreshold": 128,
+      "clearanceCells": 0
+    },
+    {
+      "id": "arch-support",
+      "start": [
+        -4,
+        -5,
+        0
+      ],
+      "end": [
+        3,
+        -5,
+        0
+      ],
+      "kind": "solid",
+      "solidThreshold": 128,
+      "liquidThreshold": 128,
+      "clearanceCells": 0
+    }
+  ]
+}
