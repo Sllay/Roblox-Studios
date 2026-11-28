@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R07-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R07-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "48741cd12722ec7a14266fac2a695b6e28be04d0",
   "engineering": {
     "season": "T1",
     "zone": "B03",
     "currentRun": "T1-R07",
-    "lastCheckpoint": "T1-R07-candidate",
+    "lastCheckpoint": "T1-R07-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -41,9 +41,10 @@
       "T1-R03",
       "T1-R04",
       "T1-R05",
-      "T1-R06"
+      "T1-R06",
+      "T1-R07"
     ],
-    "nextAction": "Validar drenagem de leitos existentes, seleção determinística, cascata descrita quando suportada, materiais e umidade; R08 após CI. Lago contido, água/terrain real e cobertura integral permanecem pendentes.",
+    "nextAction": "Iniciar T1-R08: ecologia e composição sobre pacotes finais R07 e campo composto R06; catálogo autorizado, contatos, vegetação, props, landmarks e orçamento. Resolver ou registrar campos desconhecidos e manter lago, cachoeira visual, engine e publicação como gates pendentes.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -189,7 +190,7 @@
     "checkpoint": "docs/checkpoints/T1-R07.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -727,7 +728,48 @@
       "engineVerified": false,
       "nativeTerrainWritten": false,
       "physicsSimulated": false,
-      "containedLakeVerified": false
+      "containedLakeVerified": false,
+      "commit": "7e4a322a5bdedc905308d0a9f8e92d45091b3d94",
+      "validatedCandidate": "c72ec78d4bf9ecb262f28823c393362b6a53cc20",
+      "validatedMergeRef": "e283ca96b9d9a9272252058bbd379c7fc4b694e4",
+      "runs": [
+        46198542355,
+        46198542378
+      ],
+      "unitTests": 379,
+      "waterReceipt": "2ed256ba688caef623789124c40797586c5d5331a45bae085f02dc6fe0ab1148",
+      "worldDigest": "dad88ffef371319a74d182dfb09fda88f0a3ee189d5ac126ac6d2b9b3a290379",
+      "searchDigest": "92ce01e2161eadf5d0820619666a54d78288184cc383e178f78ef73333cc1cd5",
+      "materialProfileDigest": "c19f7636ded16845158d2cf8dd6216e9a1e8d89fe4dddd63fc9e1aa4adfe679c",
+      "knownCells": 28672,
+      "packetCount": 56,
+      "wetCells": 33,
+      "waterfallDescriptors": 4,
+      "changedMaterials": 2131,
+      "moistureIncreases": 20,
+      "unresolvedMaterialCells": 7850,
+      "materials": {
+        "Rock": 14943,
+        "Slate": 1450,
+        "Ground": 527,
+        "Grass": 119,
+        "Mud": 35
+      },
+      "solidIntersectionCount": 0,
+      "unsupportedLiquidCells": 0,
+      "solidPreserved": true,
+      "inverseVerified": true,
+      "containedLakes": 0,
+      "waterArtifact": {
+        "id": 15284931015,
+        "retentionDays": 7
+      },
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "bcad5fc2d58e75aa5b805fbf645acb61fb79ef717e0e5cc5367c3c5711485010",
+      "clientVerified": false
     }
   },
   "blockers": [

@@ -165,21 +165,27 @@
       "dependsOn": [
         "T1-R06"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Natural waterways, native materials and environment fields.",
       "evidence": [
         "checkpoints/T1-R07.md",
         "l1/water-search.json",
-        "l1/material-fields.json"
+        "l1/material-fields.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198542355",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198542378",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198542378/artifacts/15284931015"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "contained_basin_unverified",
         "native_terrain_engine_roundtrip_unverified",
         "native_waterfall_render_unverified",
-        "staging_remote_identity_and_access_unverified"
-      ]
+        "staging_remote_identity_and_access_unverified",
+        "partial_material_field_coverage"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "c72ec78d4bf9ecb262f28823c393362b6a53cc20",
+      "mergeCommit": "7e4a322a5bdedc905308d0a9f8e92d45091b3d94"
     },
     {
       "id": "T1-R08",
