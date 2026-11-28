@@ -49,3 +49,6 @@ Nenhuma camada considerada pronta sem geometria, rotas, água/materiais, composi
 | T7+ | A definir a partir de pesquisa e decisão de design, sem bloquear T0/T1 |
 
 A cada temporada: definir contrato de fronteira 3D com camada seguinte, expandir apenas módulos necessários, proteger conteúdo aprovado, registrar alterações e migração de saves. Reutilizar sistemas; não transformar uma zona em reescrita global. Nomes, proporções, budgets e cronograma de calendário são provisórios. Gameplay profundo (fauna/coleta/crafting/progressão) recebe temporadas/fases próprias após bases ambientais; não perder seus contratos.
+
+## Ajuste aprovado — R19
+O dono definiu agente único no escopo atual e autorizou avançar para R20 com benchmark offline de processos. A comparação cega de LLMs independentes fica na issue #35 como evolução futura, sem bloquear a temporada. A certificação real de engine/cliente continua separada e obrigatória para as capacidades que a exigem.
