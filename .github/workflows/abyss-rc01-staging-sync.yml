@@ -1,7 +1,7 @@
 name: Abyss RC01 staging baseline (read-only dispatch)
 on:
   push:
-    branches: [main]
+    branches: [main, fix/abyss-rc01-target-identity]
     paths: ['.github/workflows/abyss-rc01-staging-sync.yml']
   workflow_dispatch:
 
@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   dispatch:
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/abyss-rc01-target-identity' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Verify exact staging target, no production
@@ -33,7 +33,66 @@ jobs:
           assert t["production"]["placeIds"]["main"] is None
           print("ABYSS_RC01_TARGET_CONFIG_VERIFIED")
           PY
+      - name: Diagnose exact Universe and Place identity without mutation
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request, urllib.error
+          from pathlib import Path
+          u="10769712427"; p="8568801064842"
+          key=os.environ.get("ROBLOX_OPEN_CLOUD_API_KEY","")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(label,url,auth=False):
+              if auth and not key:
+                  return {"probe":label,"status":"missing_secret"},{}
+              h={"Accept":"application/json"}
+              if auth: h["x-api-key"]=key
+              try:
+                  with opener.open(urllib.request.Request(url,headers=h),timeout=20) as res:
+                      data=json.loads(res.read(1024*1024))
+                      return {"probe":label,"status":res.status},data
+              except urllib.error.HTTPError as e:
+                  return {"probe":label,"status":e.code},{}
+              except (OSError,ValueError):
+                  return {"probe":label,"status":"transport_or_format_error"},{}
+          results=[]
+          a,d=get("public_place_to_universe",f"https://apis.roblox.com/universes/v1/places/{p}/universe")
+          a["observedUniverseId"]=d.get("universeId") if isinstance(d,dict) else None;results.append(a)
+          b,d=get("public_universe_metadata",f"https://games.roblox.com/v1/games?universeIds={u}")
+          rows=d.get("data",[]) if isinstance(d,dict) else []
+          matches=[x for x in rows if isinstance(x,dict) and str(x.get("id"))==u]
+          b["rootPlaceId"]=matches[0].get("rootPlaceId") if len(matches)==1 else None;results.append(b)
+          c,d=get("open_cloud_place_metadata",f"https://apis.roblox.com/cloud/v2/universes/{u}/places/{p}",True)
+          c["identityPath"]=d.get("path") if isinstance(d,dict) else None;results.append(c)
+          observed=a["observedUniverseId"]; root=b["rootPlaceId"]
+          if observed is not None and str(observed)!=u:
+              finding="place_belongs_to_different_universe"
+          elif root is not None and str(root)!=p and observed is None:
+              finding="configured_place_not_publicly_resolved_root_mismatch"
+          elif c["status"]==200 and c["identityPath"]==f"universes/{u}/places/{p}":
+              finding="cloud_place_identity_verified"
+          elif observed is not None and str(observed)==u:
+              finding="public_pair_matches_check_cloud_key_and_execution_access"
+          else:
+              finding="identity_not_confirmed_check_dashboard_and_access"
+          report={"schemaVersion":1,"universeId":u,"placeId":p,"results":results,"finding":finding,"remoteMutationAuthorized":False}
+          out=Path("dist/abyss-identity");out.mkdir(parents=True,exist_ok=True)
+          (out/"report.json").write_text(json.dumps(report,indent=2))
+          print("ABYSS_RC01_IDENTITY_DIAGNOSTIC",json.dumps(report),flush=True)
+          if os.environ["GITHUB_REF"]=="refs/heads/main" and finding!="cloud_place_identity_verified":
+              raise SystemExit("Identity/access unresolved: no Scene Sync dispatch")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: abyss-rc01-identity
+          path: dist/abyss-identity/report.json
+          if-no-files-found: warn
       - name: Dispatch official read-only Scene Sync with record enabled
+        if: ${{ github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
