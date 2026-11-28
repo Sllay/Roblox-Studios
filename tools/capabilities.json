@@ -4480,7 +4480,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R04/R18; snapshot estrutural insuficiente."
+          "Planejado T0-R04/R18; snapshot estrutural insuficiente.",
+          "R04 fornece restore de arquivos offline; restore remoto continua planejado para R08/R18 com canais nativos e autorização."
         ],
         "effects": [
           "terrain.occupancy",
@@ -5223,6 +5224,93 @@
             "agent.gateway",
             "scene.transaction",
             "cloud.task_reconcile"
+          ]
+        }
+      }
+    },
+    {
+      "id": "world.repository",
+      "entry": "tools/world_repository.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Snapshots offline imutáveis, CAS SHA-256, histórico, diff, backup de journal, export/import e restore isolado",
+      "requires": [
+        "agent.journal"
+      ],
+      "produces": [
+        "snapshot manifest",
+        "portable bundle",
+        "restore receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.repository.offline",
+        "aliases": [
+          "snapshot de mundo offline",
+          "backup de arquivos do mundo",
+          "restaurar snapshot local",
+          "armazenar evidencia por hash",
+          "world repository",
+          "backup journal"
+        ],
+        "scope": "any",
+        "limitations": [
+          "CAS local + bundle portátil; nenhum restore de Place Roblox; transferência CI temporária, armazenamento externo durável não configurado."
+        ],
+        "effects": [
+          "local.artifacts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review",
+          "explicit_file_allowlist",
+          "isolated_restore"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "scene.structural_snapshot observa estrutura remota; world.restore exige adaptador engine futuro; CAS armazena bytes disponíveis sem alegar captura integral.",
+          "compared": [
+            "scene.structural_snapshot",
+            "world.restore",
+            "agent.journal"
           ]
         }
       }

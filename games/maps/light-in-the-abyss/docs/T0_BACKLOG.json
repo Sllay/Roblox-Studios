@@ -75,16 +75,19 @@
       "dependsOn": [
         "T0-R02"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Locks, baseline, idempotência, checkpoints, reconciliação após timeout e receipts testados.",
       "evidence": [
         "checkpoints/T0-R03.md",
-        "../../../../docs/AGENT_JOURNAL.md"
+        "../../../../docs/AGENT_JOURNAL.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46172593160",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46172593105"
       ],
-      "maturity": null,
-      "blockers": [
-        "ci_pending"
-      ]
+      "maturity": "M3",
+      "blockers": [],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "44ca9d3675c54b6ecdd6260011e180c666cd60d2",
+      "mergeCommit": "9064c77134ad991183843e51ea7ad19ed45b8d4b"
     },
     {
       "id": "T0-R04",
@@ -93,11 +96,17 @@
       "dependsOn": [
         "T0-R03"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "CAS/manifest, armazenamento persistente, snapshot e restore com digest; migração.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R04.md",
+        "../../../../docs/WORLD_REPOSITORY.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "durable_external_storage_not_configured"
+      ]
     },
     {
       "id": "T0-R05",
