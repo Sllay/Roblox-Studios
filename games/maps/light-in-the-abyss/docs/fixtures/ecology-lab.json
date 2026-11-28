@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ecology-lab",
+  "seed": 1301,
+  "bounds": [
+    0,
+    0,
+    0,
+    64,
+    32,
+    64
+  ],
+  "chunkCells": 4,
+  "haloCells": 1,
+  "bandStuds": 4,
+  "nodes": [
+    {
+      "id": "lab",
+      "kind": "layer",
+      "parent": null,
+      "bounds": [
+        0,
+        0,
+        0,
+        64,
+        32,
+        64
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "floor",
+      "node": "lab",
+      "order": 0,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          0,
+          0,
+          0,
+          64,
+          4,
+          64
+        ]
+      }
+    },
+    {
+      "id": "roof",
+      "node": "lab",
+      "order": 1,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          0,
+          28,
+          0,
+          64,
+          32,
+          64
+        ]
+      }
+    },
+    {
+      "id": "west",
+      "node": "lab",
+      "order": 2,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          0,
+          4,
+          0,
+          4,
+          28,
+          64
+        ]
+      }
+    },
+    {
+      "id": "east",
+      "node": "lab",
+      "order": 3,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          60,
+          4,
+          0,
+          64,
+          28,
+          64
+        ]
+      }
+    }
+  ]
+}

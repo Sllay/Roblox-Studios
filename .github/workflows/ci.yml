@@ -284,3 +284,40 @@ jobs:
           path: dist/hydrology-evidence/
           retention-days: 7
           if-no-files-found: error
+
+  ecology-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile ecology lab with real catalog references
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          from spatial_core import World,load
+          from terrain_compiler import compile_chunk
+          from world_observatory import Volume
+          from assets.intelligence import build_index
+          from ecology_compiler import plan,output,ROOT
+          f=Path("games/maps/light-in-the-abyss/docs/fixtures")
+          w=World(load(f/"ecology-lab.json"))
+          packets=[compile_chunk(w,k,load(f/"geology-profile.json")) for k in w.chunk_keys(w.bounds)]
+          v=Volume(packets,w.bounds)
+          cfg=load(f/"ecology-profile.json")
+          r=plan(v,load(f/"ecology-environment.json"),cfg,build_index(ROOT,cfg["project"]))
+          assert set(r["countsBySurface"])=={"floor","wall","ceiling"}
+          m=output(r,Path("dist/ecology-evidence"))
+          print("ECOLOGY_LAB_PASS",json.dumps({"manifestDigest":m["manifestDigest"],"planDigest":r["planDigest"],"knownCells":v.known,"candidates":r["candidates"],"placements":len(r["placements"]),"countsBySurface":r["countsBySurface"],"assetNames":sorted({x["asset"]["name"] for x in r["placements"]}),"importAuthorized":False}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecology-lab-offline
+          path: dist/ecology-evidence/
+          retention-days: 7
+          if-no-files-found: error

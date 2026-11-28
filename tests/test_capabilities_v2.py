@@ -73,10 +73,12 @@ class RegistryV2Tests(unittest.TestCase):
         for id in ("scene.place","scene.vegetation_regeneration_preview"):
             m=next(x for x in matches if x["id"]==id)
             self.assertIn("project_scope_mismatch",m["blockers"])
-    def test_3d_forest_planned(self):
+    def test_3d_forest_implemented_offline(self):
         m=self.top("gerar floresta volumétrica",project="light-in-the-abyss")
         self.assertEqual(m["id"],"props.scatter_3d")
-        self.assertIn("planned",m["blockers"])
+        self.assertNotIn("planned",m["blockers"])
+        self.assertEqual(m["capability"]["status"],"implemented")
+        self.assertEqual(m["capability"]["contract"]["binding"],"manual")
     def test_runtime_not_faked(self):
         self.assertIn("planned",self.top("capturar screenshot real")["blockers"])
     def test_historical_blocked(self):

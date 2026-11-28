@@ -5029,19 +5029,26 @@
     },
     {
       "id": "props.scatter_3d",
-      "entry": null,
+      "entry": "tools/ecology_compiler.py",
       "mode": "offline",
-      "status": "planned",
+      "status": "implemented",
       "purpose": "Distribuição ecológica de props em superfícies 3D de chão, parede e teto",
       "requires": [
-        "terrain.volume_sculpt",
-        "asset.owned_inventory"
+        "asset.intelligence",
+        "world.spatial_core",
+        "terrain.compile_3d",
+        "world.environment_fields",
+        "hydrology.solve"
       ],
       "produces": [
-        "3d placement plan"
+        "surface attachment candidates",
+        "stable identities",
+        "asset provenance",
+        "scoped reconciliation plan",
+        "placement evidence"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "props.scatter.3d",
         "aliases": [
           "gerar floresta volumetrica",
@@ -5052,7 +5059,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R13; layout 2.5D e prop framework existentes não constituem essa capacidade."
+          "Offline conservative full-voxel support and reviewed dimensions; no mesh pivot, runtime contact, rights or target access certification. No scene writes."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -5060,7 +5067,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -5098,7 +5105,15 @@
         },
         "components": [],
         "workflows": [],
-        "reuseReview": null
+        "reuseReview": {
+          "reason": "Reuses R06 catalog, R08 packets and R11 environment; preserves legacy 2.5D prop framework. R12 water channels constrain placement.",
+          "compared": [
+            "asset.intelligence",
+            "terrain.compile_3d",
+            "world.environment_fields",
+            "hydrology.solve"
+          ]
+        }
       }
     },
     {
