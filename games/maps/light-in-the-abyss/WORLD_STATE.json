@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R08-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R08-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "aff7d884372871695abf3aca63640acd2b106a1e",
   "engineering": {
     "season": "T1",
     "zone": "B04",
     "currentRun": "T1-R08",
-    "lastCheckpoint": "T1-R08-candidate",
+    "lastCheckpoint": "T1-R08-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -42,9 +42,10 @@
       "T1-R04",
       "T1-R05",
       "T1-R06",
-      "T1-R07"
+      "T1-R07",
+      "T1-R08"
     ],
-    "nextAction": "Validar ecologia e composição sobre os mesmos pacotes finais R07, preservar água e vistas, auditar orçamentos. R09 integra evidências e materialização com gates reais explícitos.",
+    "nextAction": "Iniciar T1-R09: certificar cadeia L1 integrada, cobertura real e recuperação, distinguir artefato offline de Place materializado; resolver ou registrar gates pendentes, sem declarar runtime/publicação aprovados sem evidência.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -192,7 +193,7 @@
     "checkpoint": "docs/checkpoints/T1-R08.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -786,7 +787,47 @@
         "Log",
         "Tree_10",
         "Bush_03"
-      ]
+      ],
+      "commit": "173ef20561902eda8b40ece06be3d7c2b2cba731",
+      "validatedCandidate": "e8315bc6426bd802c8b82aae2853de26cb2e4999",
+      "validatedMergeRef": "77d35be6d969090780dc0d270b2fbf53399bc9bb",
+      "runs": [
+        46199443419,
+        46199443413
+      ],
+      "unitTests": 381,
+      "ecologyReceipt": "079093e0813d96624cfe1c45f3ece52f1180e1e36491f31877fcc0950c52ae68",
+      "worldDigest": "dad88ffef371319a74d182dfb09fda88f0a3ee189d5ac126ac6d2b9b3a290379",
+      "waterReceipt": "2ed256ba688caef623789124c40797586c5d5331a45bae085f02dc6fe0ab1148",
+      "assetIndexDigest": "0af8a6341a68e150bf37459f0708921c0db3a42c91fb2bf9eb242b6c12b38128",
+      "knownCells": 28672,
+      "placements": 77,
+      "assetCounts": {
+        "Bush_01": 75,
+        "Tree_01": 2
+      },
+      "countsBySurface": {
+        "floor": 28,
+        "wall": 48,
+        "ceiling": 1
+      },
+      "meshPartsEstimate": 154,
+      "clearVistas": 2,
+      "budgetViolations": 0,
+      "wetCellsPreserved": 33,
+      "ecologyArtifact": {
+        "id": 15285431400,
+        "retentionDays": 7
+      },
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "a239463c6ddb834ddef6e8dc57d661267ae201cc019b7f29210a09043feb8ab9",
+      "runtimeContactVerified": false,
+      "clientRendered": false,
+      "audioAssetsResolved": false,
+      "nativeTerrainWritten": false
     }
   },
   "blockers": [

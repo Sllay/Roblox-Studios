@@ -194,22 +194,27 @@
       "dependsOn": [
         "T1-R07"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Reviewed vegetation, props, composition, lighting/audio and polish.",
       "evidence": [
         "checkpoints/T1-R08.md",
         "l1/ecology-profile.json",
-        "l1/ecology-composition.json"
+        "l1/ecology-composition.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46199443419",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46199443413",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46199443413/artifacts/15285431400"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "asset_pivot_contact_rights_and_target_access_unverified",
         "detail_prop_catalog_bridge_pending",
         "engine_client_unverified",
         "native_terrain_engine_roundtrip_unverified",
         "pine_and_bush_variant_security_review_pending"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "e8315bc6426bd802c8b82aae2853de26cb2e4999",
+      "mergeCommit": "173ef20561902eda8b40ece06be3d7c2b2cba731"
     },
     {
       "id": "T1-R09",
