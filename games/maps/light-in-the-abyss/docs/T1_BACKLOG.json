@@ -60,19 +60,23 @@
       "dependsOn": [
         "T1-R02"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Safe spawn, versioned saves/migration, death and continuous curse exposure.",
       "evidence": [
         "checkpoints/T1-R03.md",
-        "../game/tests/survival_policy.luau"
+        "../game/tests/survival_policy.luau",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46193559833",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46193559834"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "datastore_live_unverified",
         "motion_client_physics_unverified",
         "staging_remote_identity_and_access_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "30c4e3bc239f4404daa95c1dc68a35be2e268eda",
+      "mergeCommit": "9abe57735298f8066e69c53a26084dff664a631b"
     },
     {
       "id": "T1-R04",

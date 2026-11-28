@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R03-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R03-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "86e1cb1557b53d54c5598cb9a0f34691f77568e0",
   "engineering": {
     "season": "T1",
     "zone": "A03",
     "currentRun": "T1-R03",
-    "lastCheckpoint": "T1-R03-candidate",
+    "lastCheckpoint": "T1-R03-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -37,9 +37,10 @@
       "T0-R19",
       "T0-R20",
       "T1-R01",
-      "T1-R02"
+      "T1-R02",
+      "T1-R03"
     ],
-    "nextAction": "Validar política de exposição, morte idempotente, save versionado e spawn same-layer; preservar DataStore desabilitado, calibrar maldição em cliente real; T1-R04 após gate offline.",
+    "nextAction": "Iniciar T1-R04: áudio, iluminação, navegação multimodal e telemetria; reusar composição e runtime T0; fatia jogável candidata, gates reais pendentes.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -174,7 +175,7 @@
     "checkpoint": "docs/checkpoints/T1-R03.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -591,7 +592,21 @@
       "persistenceMode": "session-only",
       "engineVerified": false,
       "clientVerified": false,
-      "datastoreVerified": false
+      "datastoreVerified": false,
+      "commit": "9abe57735298f8066e69c53a26084dff664a631b",
+      "validatedCandidate": "30c4e3bc239f4404daa95c1dc68a35be2e268eda",
+      "validatedMergeRef": "5a1d567dce6d4839e7a8d13bfc3bd2a1b21998f5",
+      "runs": [
+        46193559833,
+        46193559834
+      ],
+      "unitTests": 373,
+      "survivalPolicyLuauPassed": true,
+      "artifact": {
+        "bytes": 96197,
+        "sha256": "b8b6d2a1f409b9666548353727382befb0bedd5ab050a30dbcad4b141537655c"
+      },
+      "regressionReceipt": "386e2ae5c3c2ad471180b6520c9074e142ac30d0998f4ef9130d0b5591ce5f1f"
     }
   },
   "blockers": [
