@@ -264,6 +264,14 @@ jobs:
           assert r["lab"]["allConnected"]
           print("GEOLOGY_LAB_PASS",json.dumps({"worldDigest":r["worldDigest"],"featureCount":r["featureCount"],"knownCells":r["lab"]["volume"]["knownCells"],"routes":[{"id":x["id"],"connected":x["connected"],"pathCells":len(x["pathCells"])} for x in r["lab"]["routes"]],"manifestDigest":r["observatoryManifestDigest"]}))
           PY
+      - name: Compile and inspect L1 macro candidate
+        run: python games/maps/light-in-the-abyss/game/tests/l1_macro_evidence.py --out dist/l1-macro-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-macro-offline
+          path: dist/l1-macro-evidence/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: geology-lab-offline

@@ -110,11 +110,21 @@
       "dependsOn": [
         "T1-R04"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Surface, rim, routes, vistas and L2 interface.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R05.md",
+        "l1/macro-world.json",
+        "l1/macro-plan.json",
+        "l1/macro-materials.json"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "vertical_coordinate_envelope_unverified",
+        "native_terrain_engine_roundtrip_unverified",
+        "staging_remote_identity_and_access_unverified"
+      ]
     },
     {
       "id": "T1-R06",
