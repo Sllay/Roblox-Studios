@@ -393,18 +393,23 @@
       "dependsOn": [
         "T0-R15"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Motion stack, IK, landing, climbing, ragdoll, passos material/marker, regressão e runtime gate.",
       "evidence": [
         "checkpoints/T0-R16.md",
-        "../../../../docs/CHARACTER_MOTION.md"
+        "../../../../docs/CHARACTER_MOTION.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46183480520",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46183480507"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "motion_client_physics_unverified",
-        "footstep_audio_assets_unresolved"
-      ]
+        "footstep_audio_assets_unresolved",
+        "no_provisioned_place_ids"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "8c38ffdfba6df1945af3f9aa7f31d82352ee42e1",
+      "mergeCommit": "5dcd0e870888b2098cf2c8851c31d3c4db477b6a"
     },
     {
       "id": "T0-R17",
@@ -421,11 +426,20 @@
         "T0-R15",
         "T0-R16"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Ativação 3D, multiplayer, spawn, saves/deltas/migração, envelope e benchmarks.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R17.md",
+        "../../../../docs/REGIONAL_RUNTIME.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "streaming_multiplayer_engine_unverified",
+        "datastore_live_unverified",
+        "native_delta_writer_unverified",
+        "no_provisioned_place_ids"
+      ]
     },
     {
       "id": "T0-R18",

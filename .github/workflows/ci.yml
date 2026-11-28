@@ -32,6 +32,14 @@ jobs:
         run: bash tools/install-luau.sh
       - name: Compile-check all Luau sources
         run: python tools/script_quality.py
+      - name: Execute R17 regional runtime regression and delta replay
+        run: python tools/regional_runtime.py lab --out dist/regional-runtime/receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regional-runtime-offline
+          path: dist/regional-runtime/
+          retention-days: 7
+          if-no-files-found: error
       - name: Execute R16 portable motion regression
         run: python tools/character_motion.py --out dist/character-motion/receipt.json
       - uses: actions/upload-artifact@v4

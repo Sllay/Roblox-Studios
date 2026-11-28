@@ -29,7 +29,13 @@
     },
     "Workspace": {
       "$className": "Workspace",
-      "$path": "src/Workspace"
+      "$path": "src/Workspace",
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 256,
+        "StreamingIntegrityMode": "MinimumRadiusPause"
+      }
     },
     "Players": {
       "$className": "Players",
