@@ -46,7 +46,7 @@
       "T1-R08",
       "T1-R09"
     ],
-    "nextAction": "Fechar gates reais da T1 antes de T2: expandir cobertura L1, materializar Terrain em sessão isolada, certificar personagem/physics/cliente, assets e áudio, staging baseline/rollback e autorização. Prévia offline não é publicação.",
+    "nextAction": "T1-RC01: autorização explícita do proprietário para publicar prévia de teste; executar Scene Sync oficial record=true no alvo staging, revisar versão e inventário, obter backup integral recuperável, preparar candidato real com boot staging-only e autorização restrita, publicar e readback apenas após gates. Nenhuma publicação confirmada.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -168,7 +168,14 @@
     "staging": {
       "universeId": "10769712427",
       "placeId": "8568801064842",
-      "version": null
+      "version": null,
+      "rc01": {
+        "requested": true,
+        "scope": "test_preview_only",
+        "baselineStatus": "dispatch_prepared",
+        "published": false,
+        "remoteMutationAuthorized": false
+      }
     },
     "production": {
       "universeId": null,

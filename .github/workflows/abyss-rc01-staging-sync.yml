@@ -1,0 +1,43 @@
+name: Abyss RC01 staging baseline (read-only dispatch)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/abyss-rc01-staging-sync.yml']
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: abyss-rc01-baseline-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact staging target, no production
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("games/maps/light-in-the-abyss/deploy.targets.json")
+          t=json.loads(p.read_text())["environments"]
+          assert str(t["staging"]["universeId"])=="10769712427"
+          assert str(t["staging"]["placeIds"]["main"])=="8568801064842"
+          assert t["production"]["universeId"] is None
+          assert t["production"]["placeIds"]["main"] is None
+          print("ABYSS_RC01_TARGET_CONFIG_VERIFIED")
+          PY
+      - name: Dispatch official read-only Scene Sync with record enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/scene-sync.yml/dispatches" --input - <<'JSON'
+          {"ref":"main","inputs":{"game":"light-in-the-abyss","place":"main","environment":"staging","record":true}}
+          JSON
+          echo "ABYSS_RC01_SCENE_SYNC_DISPATCHED; completion must be verified independently"
