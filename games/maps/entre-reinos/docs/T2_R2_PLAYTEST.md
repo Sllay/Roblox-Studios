@@ -1,6 +1,8 @@
 # Playtest T2-R2 · ER-028 a ER-035
 
-A prévia ativa no staging é a **v23**, com a correção da obstrução das pontes pelas docas, a vegetação aprovada e o mar frontal. [Jogar no Roblox](https://www.roblox.com/games/90623742498445) · [Publicação](https://github.com/Sllay/Roblox-Studios/actions/runs/46082052074)
+A prévia ativa no staging é a **v24**, com as dimensões nativas corrigidas e as árvores atrás do corredor. No celular, repita o trecho de escolta do duque até a muralha oeste. Confira se é possível ver o personagem e o caminho durante a caminhada e onde a câmera se aproxima. [Jogar no Roblox](https://www.roblox.com/games/90623742498445) · [Publicação](https://github.com/Sllay/Roblox-Studios/actions/runs/46168791017)
+
+## Regressão de pontes e mar da v23
 
 1. No celular, abra um slot de teste e chegue às docas. Inicie a prévia pelo terreno seco. Confirme a ponte provisória, observe a entrega de materiais e confira a travessia do jogador após o reforço.
 2. Siga o rio até o mar. Pela câmera lateral, confira a desembocadura, a continuidade da água entre chunks, a grama e a vegetação ao longo da costa.
