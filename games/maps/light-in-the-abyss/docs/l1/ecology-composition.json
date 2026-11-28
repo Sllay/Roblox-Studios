@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "regions": [
+    {
+      "id": "east-surface-stream",
+      "budget": {
+        "props": 120,
+        "meshParts": 240,
+        "landmarks": 2,
+        "lights": 0,
+        "audioCues": 4
+      },
+      "atmosphere": {
+        "ambientRGB": [
+          143,
+          153,
+          165
+        ],
+        "fogRGB": [
+          185,
+          210,
+          226
+        ],
+        "fogStartStuds": 80,
+        "fogEndStuds": 900,
+        "brightness": 2.2,
+        "audioCues": [
+          {
+            "cueId": "surface-wind",
+            "gain": 0.32
+          }
+        ]
+      },
+      "localAtmosphere": {
+        "ambientRGB": [
+          132,
+          151,
+          161
+        ],
+        "fogRGB": [
+          174,
+          201,
+          216
+        ],
+        "fogStartStuds": 60,
+        "fogEndStuds": 720,
+        "brightness": 2,
+        "audioCues": [
+          {
+            "cueId": "water-trickle",
+            "gain": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "southeast-terrace-drainage",
+      "budget": {
+        "props": 400,
+        "meshParts": 800,
+        "landmarks": 2,
+        "lights": 0,
+        "audioCues": 4
+      },
+      "atmosphere": {
+        "ambientRGB": [
+          94,
+          116,
+          126
+        ],
+        "fogRGB": [
+          110,
+          153,
+          163
+        ],
+        "fogStartStuds": 30,
+        "fogEndStuds": 420,
+        "brightness": 1.45,
+        "audioCues": [
+          {
+            "cueId": "abyss-air",
+            "gain": 0.3
+          }
+        ]
+      },
+      "localAtmosphere": {
+        "ambientRGB": [
+          83,
+          111,
+          119
+        ],
+        "fogRGB": [
+          99,
+          139,
+          149
+        ],
+        "fogStartStuds": 24,
+        "fogEndStuds": 350,
+        "brightness": 1.3,
+        "audioCues": [
+          {
+            "cueId": "water-trickle",
+            "gain": 0.25
+          }
+        ]
+      }
+    }
+  ],
+  "waterClearanceStuds": 4,
+  "vistaReserveStuds": 3,
+  "detailAssetsDeferred": [
+    "Stone",
+    "Stick",
+    "Log"
+  ],
+  "assetImportAuthorized": false
+}

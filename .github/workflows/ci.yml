@@ -344,6 +344,29 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  l1-ecology-evidence:
+    needs: l1-water-evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-water-offline
+          path: dist/l1-water-input
+      - name: Compile L1 ecology and composition from exact R07 wet packets
+        run: python games/maps/light-in-the-abyss/game/tests/l1_ecology_evidence.py --water dist/l1-water-input --out dist/l1-ecology-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-ecology-offline
+          path: dist/l1-ecology-evidence/
+          retention-days: 7
+          if-no-files-found: error
+
   hydrology-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 10
