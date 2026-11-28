@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "scope": "Roblox development toolchain",
   "capabilities": [
     {
@@ -12,7 +12,101 @@
       "produces": [
         "scene baseline",
         "changes"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.observe",
+        "aliases": [
+          "sincronizar cena",
+          "atualizar baseline",
+          "estado publicado",
+          "scene sync",
+          "observe published scene"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Inventário registrado, não backup nem cliente real."
+        ],
+        "effects": [
+          "repository.baseline"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "staging",
+                "production"
+              ]
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "expectedDigest": {
+              "type": "string"
+            },
+            "record": {
+              "type": "boolean"
+            },
+            "desired": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "place",
+            "environment"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.query",
@@ -25,7 +119,100 @@
       ],
       "produces": [
         "selected records"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.query",
+        "aliases": [
+          "consultar cena",
+          "buscar objeto",
+          "consultar inventario da cena",
+          "query scene"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Consulta baseline local, não estado vivo."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "staging",
+                "production"
+              ]
+            },
+            "service": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "cls": {
+              "type": "string"
+            },
+            "roots": {
+              "type": "boolean"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "game",
+            "place",
+            "environment"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.inventory",
@@ -37,7 +224,67 @@
       "produces": [
         "selectors",
         "component inventory"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.pack.inventory",
+        "aliases": [
+          "inventariar pacote",
+          "listar componentes do pack",
+          "abrir pacote",
+          "inventory pack"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não equivale ao inventário adquirido do usuário."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.import",
@@ -53,7 +300,70 @@
       "produces": [
         "preview",
         "verification"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.import",
+        "aliases": [
+          "importar modelo",
+          "importar asset",
+          "importar pacote aprovado",
+          "import approved model"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Revisão de direitos, acesso, plano e autorização staging; não executar scripts."
+        ],
+        "effects": [
+          "scene.instances"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.visual",
@@ -64,7 +374,90 @@
       "requires": [],
       "produces": [
         "visual evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.visual.lookup",
+        "aliases": [
+          "buscar arvore",
+          "buscar modelo existente",
+          "buscar asset existente",
+          "memoria visual",
+          "pesquisar asset catalogado",
+          "search reviewed asset",
+          "buscar uma arvore",
+          "procurar arvore",
+          "encontrar arvore existente"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Memória visual por jogo/pack; não catálogo global completo."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "pack": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "biome": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.code_audit",
@@ -78,7 +471,66 @@
       "produces": [
         "source hashes",
         "syntax report"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.code.audit",
+        "aliases": [
+          "auditar scripts de terceiros",
+          "auditar codigo de asset",
+          "audit asset code"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Compilação/auditoria sem executar código."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.build",
@@ -93,7 +545,106 @@
       "produces": [
         "terrain preview",
         "voxel verification"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.heightfield.build",
+        "aliases": [
+          "gerar terreno",
+          "criar terreno",
+          "criar montanha",
+          "generate terrain",
+          "native terrain"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Heightfield delimitado; não cavernas volumétricas, rios inclinados ou edição arbitrária."
+        ],
+        "effects": [
+          "terrain.occupancy",
+          "terrain.material",
+          "terrain.liquid"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "apply",
+                "verify"
+              ]
+            },
+            "plan": {
+              "type": "string"
+            },
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "expectedVersion": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "type": "string"
+            },
+            "confirmStaging": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "operation",
+            "plan",
+            "game",
+            "place"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.paint",
@@ -108,7 +659,108 @@
       "produces": [
         "material delta",
         "occupancy proof"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.paint",
+        "aliases": [
+          "pintar terreno",
+          "mudar cor da rocha",
+          "alterar material do terreno",
+          "trocar material",
+          "paint terrain",
+          "change ground material",
+          "pintar o terreno",
+          "mudar a cor da rocha",
+          "alterar a cor do terreno",
+          "pintar materiais"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Preserva sólidos, líquidos e posições de props; não escultura."
+        ],
+        "effects": [
+          "terrain.material"
+        ],
+        "forbiddenEffects": [
+          "terrain.occupancy",
+          "terrain.liquid",
+          "scene.transforms"
+        ],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "apply"
+              ]
+            },
+            "plan": {
+              "type": "string"
+            },
+            "baseline": {
+              "type": "string"
+            },
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "confirmStaging": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "operation",
+            "plan",
+            "game",
+            "place"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.place",
@@ -125,7 +777,77 @@
       "produces": [
         "layout",
         "verification"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.place",
+        "aliases": [
+          "distribuir vegetacao",
+          "criar floresta",
+          "colocar arvores",
+          "place vegetation",
+          "scatter props"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Layout piloto P4 específico, não gerador geral 3D."
+        ],
+        "effects": [
+          "scene.instances",
+          "scene.transforms"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Alias compartilhado: prévia sem escrita e layout piloto revisado possuem efeitos, escopo e operação distintos; não são substitutos universais.",
+          "compared": [
+            "scene.vegetation_regeneration_preview"
+          ]
+        }
+      }
     },
     {
       "id": "scene.support",
@@ -139,7 +861,108 @@
       ],
       "produces": [
         "contact evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.support",
+        "aliases": [
+          "corrigir arvores flutuantes",
+          "reposicionar props",
+          "reconciliar suporte",
+          "corrigir props afundados",
+          "reconcile prop support",
+          "corrigir as arvores flutuantes",
+          "corrigir arvores que estao flutuando"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Apenas regiões registradas e perfis suportados; pintura é diagnóstico."
+        ],
+        "effects": [
+          "scene.transforms"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "preview",
+                "apply"
+              ]
+            },
+            "region": {
+              "type": "string"
+            },
+            "intent": {
+              "type": "string",
+              "enum": [
+                "paint",
+                "sculpt"
+              ]
+            },
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "baseline": {
+              "type": "string"
+            },
+            "confirmStaging": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "operation",
+            "region",
+            "game",
+            "place"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.patch",
@@ -155,7 +978,71 @@
         "preview",
         "verification",
         "archive"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.patch",
+        "aliases": [
+          "alterar script publicado",
+          "corrigir script",
+          "patch scene",
+          "alterar instancia"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Operações explicitamente revisadas e suportadas; não publicação genérica."
+        ],
+        "effects": [
+          "scene.scripts",
+          "scene.instances"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "quality.gate",
@@ -166,7 +1053,66 @@
       "requires": [],
       "produces": [
         "test report"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "quality.typed",
+        "aliases": [
+          "validar luau",
+          "testar scripts",
+          "quality gate",
+          "testar logica tipada"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Gate atual possui acoplamentos específicos; não cobertura universal."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.inspect",
@@ -180,7 +1126,66 @@
       "produces": [
         "inventory",
         "script preview"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.inspect",
+        "aliases": [
+          "inspecionar colisor de arvore",
+          "auditar folhagem",
+          "inspect foliage"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Preflight P4.5, não visão geral."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "runtime.visual",
@@ -194,7 +1199,68 @@
       "produces": [
         "screenshots",
         "runtime metrics"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "runtime.visual",
+        "aliases": [
+          "capturar screenshot real",
+          "render real",
+          "capturar imagem do jogo",
+          "testar cliente",
+          "real client capture"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado; sem host gráfico conectado."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.transaction",
@@ -209,7 +1275,70 @@
       "produces": [
         "transaction receipt",
         "recovery plan"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.transaction",
+        "aliases": [
+          "transacao de cena",
+          "transacao de patch",
+          "scene transaction"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Preview verificado; caminho apply genérico não certificado."
+        ],
+        "effects": [
+          "scene.scripts",
+          "scene.instances"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.surface",
@@ -223,7 +1352,66 @@
       "produces": [
         "surface estimates",
         "altitude threshold"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.surface.estimate",
+        "aliases": [
+          "consultar inclinacao",
+          "estimar altura do terreno",
+          "altura de superficie",
+          "surface slope"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Biblioteca Luau 2.5D; não CLI nem hit físico."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "library",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "agent.mcp",
@@ -236,7 +1424,65 @@
       ],
       "produces": [
         "tool schemas"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "agent.mcp",
+        "aliases": [
+          "conectar mcp",
+          "servidor mcp",
+          "agent mcp"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado para R02+, sem endpoint."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.script_transaction",
@@ -253,7 +1499,69 @@
         "receipt",
         "scene baseline",
         "archive"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.script.transaction",
+        "aliases": [
+          "publicar patch de script",
+          "transacao de script",
+          "script transaction"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Escopo script-only, confirmação e baseline."
+        ],
+        "effects": [
+          "scene.scripts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "cloud.api_probe",
@@ -266,7 +1574,66 @@
       ],
       "produces": [
         "context-specific support evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "cloud.probe",
+        "aliases": [
+          "testar api roblox",
+          "verificar suporte api",
+          "probe api"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Evidência do contexto de execução testado."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.map_atlas",
@@ -283,7 +1650,67 @@
         "height/material samples",
         "placement map",
         "altitude evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.atlas",
+        "aliases": [
+          "mapa de terreno",
+          "mapa de altitude",
+          "atlas de terreno",
+          "terrain atlas"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Mapas 2.5D; não screenshot ou cortes volumétricos."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.default_forensics",
@@ -296,7 +1723,66 @@
       ],
       "produces": [
         "forensic report"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.defaults.forensics",
+        "aliases": [
+          "diagnosticar modulos duplicados",
+          "forense de player module",
+          "default module forensics"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Comparação versionada; não remover módulos."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "cloud.task_reconcile",
@@ -309,7 +1795,67 @@
       ],
       "produces": [
         "reconciliation report"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "cloud.reconcile",
+        "aliases": [
+          "retomar tarefa cloud",
+          "reconciliar timeout",
+          "consultar tarefa interrompida",
+          "resume cloud task"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "GET/reconciliação; não reexecutar save."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.spatial_index",
@@ -325,7 +1871,67 @@
         "native snapshot",
         "occupancy map",
         "placement candidates"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.index",
+        "aliases": [
+          "consultar terreno existente",
+          "indice espacial",
+          "posicao de suporte",
+          "spatial index"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Nove regiões de Black Islands; 2.5D."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.component_extract",
@@ -339,7 +1945,66 @@
       "produces": [
         "component geometry",
         "dependency and serialization receipt"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.component.extract",
+        "aliases": [
+          "extrair componente de pacote",
+          "extrair malha",
+          "extract pack component"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Extração inerte suportada; autorização de redistribuição separada."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.resource_preview",
@@ -354,7 +2019,66 @@
       "produces": [
         "resource plan",
         "placement summary"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.resource.preview",
+        "aliases": [
+          "distribuir gravetos",
+          "distribuir pedras",
+          "prever recursos",
+          "resource layout"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Prévia de recursos existente; sem publicação."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.physics_preview",
@@ -369,7 +2093,65 @@
       "produces": [
         "collider plan",
         "native geometry proof"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.collider.preview",
+        "aliases": [
+          "planejar colisores",
+          "colisor de arvore",
+          "plan tree collider"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Geometria destacada, não física cliente."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "runtime.wind_policy_probe",
@@ -382,7 +2164,65 @@
       ],
       "produces": [
         "wind policy evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "runtime.wind.policy",
+        "aliases": [
+          "testar politica de vento",
+          "wind policy probe"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Não prova movimento visual."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.coupled_p45_transaction",
@@ -402,7 +2242,70 @@
         "reviewed manifest",
         "publication receipt",
         "persisted verification"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "historical.p45",
+        "aliases": [
+          "transacao historica p45",
+          "p45 transaction"
+        ],
+        "scope": "historical",
+        "limitations": [
+          "Plano v14-v15 não reutilizável."
+        ],
+        "effects": [
+          "scene.instances",
+          "scene.transforms",
+          "scene.scripts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "runtime.resource_collision_probe",
@@ -417,7 +2320,65 @@
       "produces": [
         "physics matrix evidence",
         "script plan"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "runtime.resource.collision",
+        "aliases": [
+          "testar colisao de recursos",
+          "resource collision probe"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Diagnóstico headless, revisar modos."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.vegetation_regeneration_preview",
@@ -435,7 +2396,72 @@
         "before and after maps",
         "native geometry evidence",
         "budget report"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.forest.preview",
+        "aliases": [
+          "prever floresta",
+          "regenerar vegetacao",
+          "criar floresta",
+          "vegetation preview"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Prévia Black Islands; não publicação."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Alias compartilhado: prévia sem escrita e layout piloto revisado possuem efeitos, escopo e operação distintos; não são substitutos universais.",
+          "compared": [
+            "scene.place"
+          ]
+        }
+      }
     },
     {
       "id": "scene.resource_visibility_preview",
@@ -451,7 +2477,66 @@
         "resource plan",
         "paint inverse proof",
         "geometry proof"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.visibility.preview",
+        "aliases": [
+          "clareiras para recursos",
+          "visibilidade de gravetos",
+          "resource visibility preview"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Prévia e prova de inverso; não render."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "runtime.branch_wind_prototype",
@@ -466,7 +2551,68 @@
         "original GLB",
         "native bone proof",
         "asset permission receipt"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "prototype.branch.wind",
+        "aliases": [
+          "prototipo vento galhos",
+          "branch wind prototype"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Pode envolver upload de asset; revisar fonte e permissões, não executar automaticamente."
+        ],
+        "effects": [
+          "unknown.legacy"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context",
+          "review_asset_write"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.sync_sharded",
@@ -480,7 +2626,66 @@
       "produces": [
         "shard parity proof",
         "default clone forensics"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.observe.sharded",
+        "aliases": [
+          "sincronizar cena em partes",
+          "inventario grande",
+          "sharded sync"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Paridade em versão fixada; não autorização de escrita."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.installed_dependency_audit",
@@ -494,7 +2699,66 @@
       "produces": [
         "dependency fetch proof",
         "catalog reconciliation"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.dependencies.audit",
+        "aliases": [
+          "auditar texturas instaladas",
+          "verificar dependencias de mesh",
+          "installed asset audit"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Preload não prova visibilidade no cliente."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.default_cleanup_preview",
@@ -508,7 +2772,65 @@
       "produces": [
         "native inverse proof",
         "budget evidence"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.defaults.preview",
+        "aliases": [
+          "prever limpeza de modulos duplicados",
+          "default cleanup preview"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Sessão descartável, não remoção live."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "asset.original_canopy_import_probe",
@@ -521,7 +2843,65 @@
       ],
       "produces": [
         "imported model structure proof"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "prototype.canopy.import",
+        "aliases": [
+          "verificar canopy importado",
+          "canopy import probe"
+        ],
+        "scope": "historical",
+        "limitations": [
+          "Modelo específico já importado, não gerador genérico."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "runtime.owned_canopy_vertex_probe",
@@ -535,7 +2915,65 @@
       "produces": [
         "owned vertex proof",
         "update timing"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "prototype.canopy.vertex",
+        "aliases": [
+          "testar vertices de copa",
+          "canopy vertex probe"
+        ],
+        "scope": "historical",
+        "limitations": [
+          "Modelo específico em sessão descartável."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.s06_integrated_transaction",
@@ -554,7 +2992,71 @@
         "reviewed baseline and expected state",
         "publication receipt",
         "native persisted verification"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "historical.s06",
+        "aliases": [
+          "transacao historica s06",
+          "s06 transaction"
+        ],
+        "scope": "historical",
+        "limitations": [
+          "Plano v16-v17 não reutilizável."
+        ],
+        "effects": [
+          "terrain.material",
+          "scene.instances",
+          "scene.transforms",
+          "scene.scripts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.resource_contact_audit",
@@ -569,7 +3071,66 @@
         "resource contact evidence",
         "asset fetch proof",
         "client visibility limitations"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.contact.audit",
+        "aliases": [
+          "auditar contato de recursos",
+          "verificar pedras no chao",
+          "resource contact audit"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Geometria e preload não são pixel visibility."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "terrain.surface_rebuild_probe",
@@ -583,7 +3144,65 @@
       "produces": [
         "actual surface ray samples",
         "exact terrain inverse"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.rebuild.probe",
+        "aliases": [
+          "testar reidratacao voxel",
+          "terrain rebuild probe"
+        ],
+        "scope": "legacy",
+        "limitations": [
+          "Mutação descartável com inverso; nunca mutação live."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     },
     {
       "id": "scene.resource_contact_fix_preview",
@@ -598,7 +3217,1840 @@
       "produces": [
         "reviewable v17 contact plan",
         "terrain and resource inverse proof"
-      ]
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.contact.preview",
+        "aliases": [
+          "prever correcao de contato",
+          "resource contact fix preview"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Plano v17, não publicação."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.discover",
+      "entry": "tools/assets/discover.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Pesquisar candidatos Model no Creator Store e gerar galeria",
+      "requires": [],
+      "produces": [
+        "candidates.json",
+        "contact sheet"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.discover",
+        "aliases": [
+          "pesquisar creator store",
+          "buscar modelos no creator store",
+          "buscar asset externo",
+          "creator store search"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Apenas candidatos, sem aprovação ou importação."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "biome": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.access",
+      "entry": "tools/assets/access.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Preflight de acesso por asset e Place",
+      "requires": [],
+      "produces": [
+        "access report"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.access",
+        "aliases": [
+          "verificar permissao de asset",
+          "testar acesso ao asset",
+          "asset access"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Acesso específico não é licença."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "staging",
+                "production"
+              ]
+            },
+            "assetIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "game",
+            "place",
+            "environment",
+            "assetIds"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.catalog",
+      "entry": "tools/assets/catalog.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Registrar shortlist revisada em catálogo local",
+      "requires": [
+        "asset.discover"
+      ],
+      "produces": [
+        "catalog.json"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.catalog",
+        "aliases": [
+          "catalogar asset",
+          "registrar candidato",
+          "shortlist asset"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não aprova segurança/licença nem importa."
+        ],
+        "effects": [
+          "repository.asset_catalog"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "candidateJson": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "biome": {
+              "type": "string"
+            },
+            "reviewNote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "candidateJson",
+            "id",
+            "biome",
+            "reviewNote"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "scene.overview",
+      "entry": "tools/scene_inspector.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Inspeção espacial estrutural e diagrama",
+      "requires": [],
+      "produces": [
+        "scene.json",
+        "scene-map.png",
+        "report.md"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.overview",
+        "aliases": [
+          "inspecionar mapa",
+          "ver mapa atual",
+          "inspecionar geometria",
+          "scene inspector"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Diagrama não é screenshot; explicitamente escolher ambiente."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "staging",
+                "production"
+              ]
+            },
+            "execute": {
+              "type": "boolean"
+            },
+            "fromJson": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "place",
+            "environment"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "scene.structural_snapshot",
+      "entry": "tools/scene_snapshot.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Snapshot estrutural e diff de versões",
+      "requires": [],
+      "produces": [
+        "snapshot",
+        "diff"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "scene.structural.snapshot",
+        "aliases": [
+          "snapshot estrutural",
+          "comparar versoes da cena",
+          "scene snapshot"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não é backup completo ou restore."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "environment": {
+              "type": "string",
+              "enum": [
+                "staging",
+                "production"
+              ]
+            },
+            "before": {
+              "type": "string"
+            },
+            "after": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "place",
+            "environment"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "project.scaffold",
+      "entry": "tools/scaffold.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Criar jogo/Place local pelo template ou associar IDs verificados",
+      "requires": [],
+      "produces": [
+        "project files"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "project.scaffold",
+        "aliases": [
+          "criar novo jogo",
+          "criar pasta do mapa",
+          "criar place local",
+          "new game scaffold"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não cria Universe remoto; set-ids exige IDs reais."
+        ],
+        "effects": [
+          "repository.project"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "project.workspace",
+      "entry": "tools/workspace.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Listar, validar ou compilar projetos Rojo",
+      "requires": [],
+      "produces": [
+        "validation report",
+        "rbxlx build"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "project.workspace",
+        "aliases": [
+          "compilar mapa",
+          "validar workspace",
+          "build rojo",
+          "listar jogos"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Build não publica."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.generate",
+      "entry": "tools/asset_factory/run.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Executar job de autoria de asset existente",
+      "requires": [],
+      "produces": [
+        "job checkpoint",
+        "generated asset"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.generate",
+        "aliases": [
+          "gerar modelo 3d",
+          "criar asset original",
+          "gerar asset",
+          "asset factory"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Autoria offline; dependências do job; não prometer qualidade visual."
+        ],
+        "effects": [
+          "local.artifacts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "job": {
+              "type": "string"
+            },
+            "out": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "job",
+            "out"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "props.plan_library",
+      "entry": "tools/prop_framework.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Biblioteca determinística de planejamento de props",
+      "requires": [],
+      "produces": [
+        "placement plan"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.plan",
+        "aliases": [
+          "planejar distribuicao de props",
+          "gerar pontos de vegetacao",
+          "prop planning"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Biblioteca 2.5D, não executável direto."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "library",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.uv_audit",
+      "entry": "tools/asset_factory/uv_audit.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Auditar sobreposições UV de GLB em Blender",
+      "requires": [],
+      "produces": [
+        "uv audit"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.uv.audit",
+        "aliases": [
+          "auditar uv",
+          "verificar ilhas uv",
+          "uv overlap"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Exige Blender; não é CLI Python comum."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "cloud.staging_readiness",
+      "entry": "tools/staging_readiness.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Verificar identidade do staging",
+      "requires": [],
+      "produces": [
+        "staging readiness"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "cloud.staging.readiness",
+        "aliases": [
+          "verificar staging",
+          "validar identidade do place",
+          "staging readiness"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não provisiona ou publica."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "place": {
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "game",
+            "place"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "scene.forest_pilot",
+      "entry": "tools/scene_builder.py",
+      "mode": "staging_write",
+      "status": "implemented",
+      "purpose": "Piloto de floresta nativa com plano revisado",
+      "requires": [
+        "scene.sync",
+        "quality.gate",
+        "asset.inventory"
+      ],
+      "produces": [
+        "preview",
+        "verification"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.forest.pilot",
+        "aliases": [
+          "piloto de floresta",
+          "forest pilot"
+        ],
+        "scope": "mapa-principal",
+        "limitations": [
+          "Fluxo legado, revisar versão e plano; não forest compiler 3D."
+        ],
+        "effects": [
+          "scene.instances"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "world.legacy_test",
+      "entry": "tools/world_test.py",
+      "mode": "staging_write",
+      "status": "implemented",
+      "purpose": "Migração histórica do world test P4",
+      "requires": [
+        "scene.sync",
+        "quality.gate"
+      ],
+      "produces": [
+        "verification"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "historical.world.test",
+        "aliases": [
+          "world test v8",
+          "migracao historica p4"
+        ],
+        "scope": "historical",
+        "limitations": [
+          "Migração v7→v8; não reexecutar."
+        ],
+        "effects": [
+          "terrain.occupancy",
+          "terrain.liquid",
+          "terrain.material",
+          "scene.instances"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "terrain.volume_sculpt",
+      "entry": null,
+      "mode": "staging_write",
+      "status": "planned",
+      "purpose": "Escultura volumétrica SDF e patches em regiões",
+      "requires": [
+        "scene.sync",
+        "quality.gate"
+      ],
+      "produces": [
+        "voxel patch"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.volume.sculpt",
+        "aliases": [
+          "esculpir terreno volumetrico",
+          "criar caverna",
+          "aumentar montanha",
+          "criar teto",
+          "perfurar pilar",
+          "volumetric terrain",
+          "aumentar a montanha",
+          "escavar caverna",
+          "esculpir uma montanha"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R07/R08/R10; não confundir com heightfield."
+        ],
+        "effects": [
+          "terrain.occupancy"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "world.restore",
+      "entry": null,
+      "mode": "staging_write",
+      "status": "planned",
+      "purpose": "Restaurar snapshot integral por digest",
+      "requires": [
+        "scene.sync",
+        "quality.gate"
+      ],
+      "produces": [
+        "restore receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.restore",
+        "aliases": [
+          "restaurar mundo",
+          "restaurar mapa anterior",
+          "rollback do mundo",
+          "restore world"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R04/R18; snapshot estrutural insuficiente."
+        ],
+        "effects": [
+          "terrain.occupancy",
+          "terrain.material",
+          "terrain.liquid",
+          "scene.instances",
+          "scene.scripts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "reviewed_staging_authorization",
+          "current_baseline",
+          "quality_gate"
+        ],
+        "approvalRequired": true,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "hydrology.solve",
+      "entry": null,
+      "mode": "offline",
+      "status": "planned",
+      "purpose": "Resolver grafo de drenagem e perfil de rios",
+      "requires": [],
+      "produces": [
+        "hydrology plan"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "hydrology.solve",
+        "aliases": [
+          "criar riacho",
+          "criar rio inclinado",
+          "gerar cachoeira",
+          "hydrology solve",
+          "criar um riacho",
+          "gerar um rio",
+          "fazer um rio"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R12."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "asset.owned_inventory",
+      "entry": null,
+      "mode": "read",
+      "status": "planned",
+      "purpose": "Catálogo global de assets próprios/adquiridos com cobertura explícita",
+      "requires": [],
+      "produces": [
+        "owned asset registry"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.owned.inventory",
+        "aliases": [
+          "meu inventario de assets",
+          "listar assets adquiridos",
+          "buscar pack comprado",
+          "owned inventory"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R06; cobertura da API não assumida."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "character.rig",
+      "entry": null,
+      "mode": "offline",
+      "status": "planned",
+      "purpose": "Criar rig blocky fixo com contratos de articulação",
+      "requires": [],
+      "produces": [
+        "rig profile"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "character.rig",
+        "aliases": [
+          "criar personagem articulado",
+          "criar rig r15",
+          "rig blocky"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R15."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "character.motion",
+      "entry": null,
+      "mode": "offline",
+      "status": "planned",
+      "purpose": "Pipeline de animação, rig e validação de movimento",
+      "requires": [
+        "character.rig"
+      ],
+      "produces": [
+        "motion clip",
+        "motion validation"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "character.motion",
+        "aliases": [
+          "animar personagem",
+          "criar animacao de escalada",
+          "animacao de aterrissagem",
+          "character animation"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R16."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "world.vertical_observatory",
+      "entry": null,
+      "mode": "offline",
+      "status": "planned",
+      "purpose": "Cortes verticais e análise volumétrica de mundo",
+      "requires": [],
+      "produces": [
+        "vertical slices"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.vertical.inspect",
+        "aliases": [
+          "corte vertical",
+          "inspecionar caverna",
+          "mapa volumetrico",
+          "vertical slice"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R09, sem render real."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "agent.capability_registry",
+      "entry": "tools/capabilities.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Descoberta de capacidades, inventário histórico, contratos e guard de reutilização",
+      "requires": [],
+      "produces": [
+        "discovery matches",
+        "dependency order",
+        "inventory",
+        "contract validation"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "agent.capability.discovery",
+        "aliases": [
+          "descobrir ferramenta",
+          "buscar ferramenta existente",
+          "listar capacidades",
+          "verificar duplicacao de ferramenta",
+          "capability registry",
+          "tool discovery"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Não executa, não concede autorização, busca lexical; schemas de request não são adaptadores de CLI."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "type": "string"
+            },
+            "project": {
+              "type": "string"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "forbidden": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "intent"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "props.scatter_3d",
+      "entry": null,
+      "mode": "offline",
+      "status": "planned",
+      "purpose": "Distribuição ecológica de props em superfícies 3D de chão, parede e teto",
+      "requires": [
+        "terrain.volume_sculpt",
+        "asset.owned_inventory"
+      ],
+      "produces": [
+        "3d placement plan"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "props.scatter.3d",
+        "aliases": [
+          "gerar floresta volumetrica",
+          "fazer floresta",
+          "vegetacao em teto",
+          "distribuir props em 3d",
+          "plantar floresta"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Planejado T0-R13; layout 2.5D e prop framework existentes não constituem essa capacidade."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
     }
   ]
 }

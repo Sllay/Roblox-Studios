@@ -3,20 +3,20 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R00",
-  "checkpointType": "documental",
-  "status": "planning_baseline",
+  "checkpoint": "T0-R01-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
   "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
   "engineering": {
     "season": "T0",
     "zone": "Z01",
     "currentRun": "T0-R01",
-    "lastCheckpoint": "T0-R00",
+    "lastCheckpoint": "T0-R01-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
     "completedImplementation": [],
-    "nextAction": "Implementar Capability Registry v2 usando catálogo existente e contratos da auditoria; testes focados, checkpoint e handoff.",
+    "nextAction": "Validar CI do Registry v2 e corrigir falhas; após aprovação integrar na main, fechar R01 e avançar R02.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -122,10 +122,11 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R00.md",
+    "checkpoint": "docs/checkpoints/T0-R01.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "not_run_at_checkpoint"
+    "validationStatus": "ci_pending",
+    "registry": "tools/capabilities.json"
   },
   "blockers": [
     "no_connected_graphical_runtime",

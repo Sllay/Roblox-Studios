@@ -73,3 +73,13 @@ Para o trabalho P4.5/P5, leia `docs/NEXT_STEPS.md` antes de escolher tarefas; `d
 ## Original 3D asset concept images
 
 Before generating concept references for any original 3D asset, use `docs/ASSET_CONCEPT_PROMPT_TEMPLATE.md` (single hero or consistent multi-view). Default Black Islands style is intentional stylized low-poly, full asset on true transparent background, no UI/text/floor. Show actual images in chat for visual review; archive reviewed references and distinguish generated concepts from rendered mesh evidence. Follow the documented checkpoints before modeling/import. This is a visual format standard, not automatic approval.
+
+
+## T0-R01 — Descoberta de capacidades antes de implementar
+Antes de criar ou alterar ferramentas compartilhadas, consulte:
+- `python tools/capabilities.py --discover "intenção da tarefa" --project <slug>`
+- `python tools/capabilities.py --v2 --id <capability-id>`
+- `python tools/capabilities.py --gap "intenção" --project <slug>`
+- `python tools/capabilities.py --inventory-query "nome ou domínio"`
+
+Reutilize, estenda ou corrija a capacidade compatível; se não atender, registre a lacuna e comparação. Novos scripts em tools/ e workflows devem pertencer ao catálogo (entry/components/workflows) e passar `--guard`. A baseline histórica não é autorização de execução. Bloqueios de escopo, planos históricos, permissões, e validação visual/runtime permanecem obrigatórios. Descoberta é recomendação, não execução/autorização. Leia docs/CAPABILITY_REGISTRY_V2.md.
