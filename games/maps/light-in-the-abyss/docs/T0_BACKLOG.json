@@ -510,17 +510,21 @@
         "T0-R17",
         "T0-R18"
       ],
-      "status": "in_progress",
+      "status": "blocked",
       "acceptance": "Benchmark cego multiagente, reuso, sem duplicação, handoff.",
       "evidence": [
         "checkpoints/T0-R19.md",
-        "../../../../tests/test_agent_certification.py"
+        "../../../../tests/test_agent_certification.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46187409416",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46187409425",
+        "https://github.com/Sllay/Roblox-Studios/issues/35"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "independent_llm_agent_certification_pending"
-      ]
+      ],
+      "verifiedCommit": "6ba2e6bfbac2eceb450e842b2ca1a221b1140690",
+      "mergeCommit": "b8fb7141817f8a265086ce4d6138beba08f65f9e"
     },
     {
       "id": "T0-R20",
