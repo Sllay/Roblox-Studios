@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R05-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R05-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "2b7e21cf0a6e2c22431d1a5e8022c09914946565",
   "engineering": {
     "season": "T1",
     "zone": "B01",
     "currentRun": "T1-R05",
-    "lastCheckpoint": "T1-R05-candidate",
+    "lastCheckpoint": "T1-R05-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -39,9 +39,10 @@
       "T1-R01",
       "T1-R02",
       "T1-R03",
-      "T1-R04"
+      "T1-R04",
+      "T1-R05"
     ],
-    "nextAction": "Validar macrogeometria L1, duas rotas candidatas, vista e interface reservada; compilar ROIs nativos offline, medir costuras; R06 detalha formações e continuidade. Nenhum terreno remoto.",
+    "nextAction": "Iniciar T1-R06: detalhar terraços, rampas, pilares perfurados, ilhas, arcos e cavernas via operadores existentes; preservar interfaces e rotas aprovadas, ampliar evidência de ROIs, sem promover cobertura parcial ou build lab como terreno integral.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -183,7 +184,7 @@
     "checkpoint": "docs/checkpoints/T1-R05.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -645,7 +646,37 @@
       "fullVoxelCoverage": false,
       "engineVerified": false,
       "clientVerified": false,
-      "nativeTerrainWritten": false
+      "nativeTerrainWritten": false,
+      "commit": "fc73b6b20821cb4d29bcddfc7636c5810499a88f",
+      "validatedCandidate": "b5dd8988b1c0a2f77398b1dcd64924ebc1c52125",
+      "validatedMergeRef": "424e42d13e9fa856c86092bc71ff20b4ae2f977e",
+      "runs": [
+        46196640726,
+        46196640683
+      ],
+      "unitTests": 375,
+      "macroReceipt": "523003cd75dfa0c82a5682a939629bfbb6ea6bd7c497c63ffa2e80b797fab3b6",
+      "worldDigest": "ad180a7fee4c4a18d9e58def5601b5883c3f836382cd3aff6d144807b619b967",
+      "planDigest": "9f4fa48ea0984087717aabff035722020b9883fa73d79c101c4c7cfa02b6b3e2",
+      "features": 12,
+      "knownCells": 8192,
+      "worldCells": 50331648,
+      "packetCount": 16,
+      "routeSamples": 402,
+      "viewSamples": 205,
+      "interfaceOpenSamples": 197,
+      "interfaceConnected": false,
+      "seamMaxError": 0,
+      "macroArtifact": {
+        "id": 15283708889,
+        "bytes": 259792,
+        "retentionDays": 7
+      },
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "bdc07d55b454f8ecf823b0592e6d4b99badad2588d6a7b927b6a9d5ed0171839"
     }
   },
   "blockers": [
