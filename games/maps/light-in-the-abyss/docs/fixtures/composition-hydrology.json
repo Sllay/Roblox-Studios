@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ecology-lab",
+  "rivers": [
+    {
+      "id": "gallery-stream",
+      "sourceXZ": [
+        2,
+        1
+      ],
+      "outletXZ": [
+        5,
+        1
+      ],
+      "bedBandY": [
+        0,
+        2
+      ],
+      "depthStuds": 2,
+      "maxDropStuds": 4,
+      "relativeDischarge": 1
+    }
+  ],
+  "lakes": []
+}

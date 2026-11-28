@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R13-candidate",
+  "checkpoint": "T0-R14-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
   "engineering": {
     "season": "T0",
     "zone": "Z03",
-    "currentRun": "T0-R13",
-    "lastCheckpoint": "T0-R13-candidate",
+    "currentRun": "T0-R14",
+    "lastCheckpoint": "T0-R14-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -27,9 +27,10 @@
       "T0-R09",
       "T0-R10",
       "T0-R11",
-      "T0-R12"
+      "T0-R12",
+      "T0-R13"
     ],
-    "nextAction": "Validar R13, suporte, espaçamento, orientação e identidade; integrar e avançar R14.",
+    "nextAction": "Validar composição e gate Z03 integrado; integrar e avançar R15 Character Foundation.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -138,7 +139,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R13.md",
+    "checkpoint": "docs/checkpoints/T0-R14.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -319,7 +320,33 @@
         "manifestDigest": "b13b2a2898d93693921335997a443ed462ed508c9226f94511c5e64256df6d0d"
       }
     },
-    "ecology": "tools/ecology_compiler.py"
+    "ecology": "tools/ecology_compiler.py",
+    "r13": {
+      "commit": "dc888a9855c52d27710a56e5936ceea356a043e7",
+      "validatedCandidate": "e3c5cd2e08fc9618317e80790f9719d29521ab2c",
+      "runs": [
+        46179688946,
+        46179688943
+      ],
+      "unitTests": 339,
+      "ecology": {
+        "knownCells": 2048,
+        "candidates": 194,
+        "placements": 31,
+        "countsBySurface": {
+          "floor": 16,
+          "ceiling": 6,
+          "wall": 9
+        },
+        "assetNames": [
+          "Bush_01",
+          "Tree_01"
+        ],
+        "planDigest": "cf14a32979c1653a60257ce2a9cd0520dcce1a85de5a5d77d933ec7f1f883b17",
+        "manifestDigest": "dd1a17397a14498212e56487b711e92021273c4312a5645273507e7eaf024fea"
+      }
+    },
+    "composition": "tools/composition_atmosphere.py"
   },
   "blockers": [
     "no_connected_graphical_runtime",
@@ -329,7 +356,8 @@
     "durable_external_storage_not_configured",
     "native_voxel_roundtrip_not_executed",
     "native_water_and_waterfall_runtime_unverified",
-    "prop_pivot_and_runtime_contact_unverified"
+    "prop_pivot_and_runtime_contact_unverified",
+    "atmosphere_audio_runtime_unverified"
   ],
   "decisions": "docs/DECISIONS.md",
   "roadmap": "docs/ROADMAP.md",
