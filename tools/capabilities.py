@@ -124,9 +124,11 @@ def validate_registry(data, root=ROOT):
         require(type(c.get("approvalRequired")) is bool, "Invalid approval")
         if r["mode"] == "staging_write":
             require(c["approvalRequired"] and {"reviewed_staging_authorization","current_baseline","quality_gate"} <= set(c["permissions"]), "Missing writer policy")
-        require(c.get("binding") in {"manual","library","planned"}, "Invalid binding")
+        require(c.get("binding") in {"manual","library","planned","gateway_readonly"}, "Invalid binding")
         require((r["status"] == "planned") == (c["binding"] == "planned"), "Binding/status mismatch")
         require(c.get("inputKind") in {"typed_request","unbound"}, "Invalid input kind")
+        if c["binding"] == "gateway_readonly":
+            require(r["mode"]=="offline" and r["status"]!="planned" and c["inputKind"]=="typed_request" and not c["effects"] and not c["approvalRequired"] and c["scope"]=="any", "Unsafe gateway binding")
         for k in ("inputSchema","outputSchema"):
             validate_schema(c[k])
             require(c[k]["type"] == "object", "Expected object contract")

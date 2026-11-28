@@ -121,7 +121,7 @@
         "selected records"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "scene.query",
         "aliases": [
           "consultar cena",
@@ -131,7 +131,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Consulta baseline local, não estado vivo."
+          "Consulta baseline local, não estado vivo.",
+          "Gateway exige baseline local com identidade/digest verificados; scene.sync é pré-requisito de evidência, não execução automática."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -139,7 +140,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "manual",
+        "binding": "gateway_readonly",
         "inputKind": "typed_request",
         "inputSchema": {
           "type": "object",
@@ -376,7 +377,7 @@
         "visual evidence"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "asset.visual.lookup",
         "aliases": [
           "buscar arvore",
@@ -391,7 +392,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Memória visual por jogo/pack; não catálogo global completo."
+          "Memória visual por jogo/pack; não catálogo global completo.",
+          "Gateway exige pack explícito, sem defaults de outro mapa."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -399,7 +401,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "manual",
+        "binding": "gateway_readonly",
         "inputKind": "typed_request",
         "inputSchema": {
           "type": "object",
@@ -422,6 +424,7 @@
           },
           "required": [
             "game",
+            "pack",
             "query"
           ],
           "additionalProperties": false
@@ -3841,7 +3844,7 @@
         "rbxlx build"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "project.workspace",
         "aliases": [
           "compilar mapa",
@@ -3851,7 +3854,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Build não publica."
+          "Build não publica.",
+          "Gateway permite somente list/validate; build continua via CLI legada, não é executado pelo gateway."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -3859,12 +3863,22 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "manual",
-        "inputKind": "unbound",
+        "binding": "gateway_readonly",
+        "inputKind": "typed_request",
         "inputSchema": {
           "type": "object",
-          "properties": {},
-          "required": [],
+          "properties": {
+            "operation": {
+              "type": "string",
+              "enum": [
+                "list",
+                "validate"
+              ]
+            }
+          },
+          "required": [
+            "operation"
+          ],
           "additionalProperties": false
         },
         "outputSchema": {
@@ -4892,7 +4906,7 @@
         "contract validation"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "agent.capability.discovery",
         "aliases": [
           "descobrir ferramenta",
@@ -4912,7 +4926,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "manual",
+        "binding": "gateway_readonly",
         "inputKind": "typed_request",
         "inputSchema": {
           "type": "object",
@@ -5012,6 +5026,80 @@
         ],
         "approvalRequired": false,
         "binding": "planned",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": null
+      }
+    },
+    {
+      "id": "agent.gateway",
+      "entry": "tools/agent_gateway.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Planejar, validar e executar somente adaptadores locais de leitura explicitamente autorizados por código",
+      "requires": [
+        "agent.capability_registry"
+      ],
+      "produces": [
+        "typed plan",
+        "structured result",
+        "execution receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "agent.gateway.dispatch",
+        "aliases": [
+          "executar plano de ferramentas",
+          "agent gateway",
+          "planejar uso de ferramentas",
+          "gateway de agentes"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Execução local read-only de quatro bindings auditados; nenhuma mutação, publicação, transação durável ou MCP conectado."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
