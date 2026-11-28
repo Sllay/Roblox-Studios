@@ -5538,7 +5538,7 @@
         "surface crossings"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "world.spatial.core",
         "aliases": [
           "nucleo espacial 3d",
@@ -5549,7 +5549,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Campo narrow-band e amostragem offline, não Terrain compilado, colisão ou física. Escala final/chunk size dependem de benchmark."
+          "Campo narrow-band e amostragem offline, não Terrain compilado, colisão ou física. Escala final/chunk size dependem de benchmark.",
+          "R10 acrescenta elipsoide, coluna afunilada e rampa implícitos; culling narrow-band preservado."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -5848,6 +5849,92 @@
           "compared": [
             "terrain.compile_3d",
             "terrain.volume_sculpt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "world.geology_operators",
+      "entry": "tools/geology_operators.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Receitas geológicas parametrizadas e conectividade voxel, compiladas ao World R07",
+      "requires": [
+        "world.spatial_core",
+        "terrain.compile_3d",
+        "world.vertical_observatory"
+      ],
+      "produces": [
+        "expanded world spec",
+        "recipe provenance",
+        "connectivity report",
+        "observatory manifest"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.geology.operators",
+        "aliases": [
+          "operadores geologicos",
+          "gerar pilares naturais",
+          "gerar terracos",
+          "gerar arco geologico",
+          "gerar ilha suspensa",
+          "geology operators"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Receitas offline e conectividade 6-vizinhos por threshold; sem certificação de navegação, física, visual real ou writer remoto."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Expande features R07; R08 compila, R09 observa, sem segundo gerador ou writer.",
+          "compared": [
+            "world.spatial_core",
+            "terrain.volume_sculpt",
+            "world.vertical_observatory"
           ]
         }
       }

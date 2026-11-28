@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "worldId": "geology-lab",
+  "seed": 7301,
+  "bounds": [
+    -128,
+    -96,
+    -128,
+    128,
+    96,
+    128
+  ],
+  "chunkCells": 8,
+  "haloCells": 1,
+  "bandStuds": 8,
+  "nodes": [
+    {
+      "id": "lab",
+      "kind": "layer",
+      "parent": null,
+      "bounds": [
+        -128,
+        -96,
+        -128,
+        128,
+        96,
+        128
+      ]
+    },
+    {
+      "id": "region",
+      "kind": "region",
+      "parent": "lab",
+      "bounds": [
+        -120,
+        -88,
+        -120,
+        120,
+        88,
+        120
+      ]
+    }
+  ],
+  "features": []
+}
