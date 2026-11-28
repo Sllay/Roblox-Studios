@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R20-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T0-R20-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_complete_offline",
   "sourceBaselineCommit": "eaf65c7ab83debd0804d8644e7a16a2a5398235f",
   "engineering": {
     "season": "T0",
     "zone": "Z05",
     "currentRun": "T0-R20",
-    "lastCheckpoint": "T0-R20-candidate",
+    "lastCheckpoint": "T0-R20-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -34,9 +34,10 @@
       "T0-R16",
       "T0-R17",
       "T0-R18",
-      "T0-R19"
+      "T0-R19",
+      "T0-R20"
     ],
-    "nextAction": "Validar ciclo integrado de laboratório, edição, inspeção, CAS/restore, handoff e build; preservar gates Roblox remotos e certificação de agentes distintos como evolução futura.",
+    "nextAction": "Iniciar T1-R01 pelo contrato de mundo e probes read-only do staging; definir escala candidata por evidências, não inventar confirmação de engine. Preservar gates de backup, publicação, cliente e produção.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -148,7 +149,7 @@
     "checkpoint": "docs/checkpoints/T0-R20.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -464,6 +465,49 @@
       "scopeDecision": "owner_approved_single_agent_for_now",
       "scopeDecisionCheckpoint": "eaf65c7ab83debd0804d8644e7a16a2a5398235f",
       "deferredFutureValidation": "independent_llm_agent_certification"
+    },
+    "r20": {
+      "commit": "f5985cafe217470314a1f2034520fa8bd2ff3d23",
+      "validatedCandidate": "421c096f78d07c9bc4cf52e526e474379fba324e",
+      "validatedMergeRef": "647cc911370cd423287d36fef3ca55d76a2ab24a",
+      "runs": [
+        46188597598,
+        46188597613
+      ],
+      "unitTests": 371,
+      "motionAssertions": 4265,
+      "regionalRuntimeAssertions": 1324,
+      "knownCells": 2048,
+      "packetCount": 32,
+      "generatedMaterialChanges": 256,
+      "wetCells": 4,
+      "ecologyPlacements": 32,
+      "countsBySurface": {
+        "floor": 14,
+        "wall": 13,
+        "ceiling": 5
+      },
+      "edit": {
+        "material": 1,
+        "solid": 0,
+        "liquid": 0
+      },
+      "baselineVolumeSha256": "9e83190f8a3488da53255c9a7d9dbca5ca7bdafa16aad1c4475e97faa9fe628c",
+      "editedVolumeSha256": "d319c83785bb783abfbdd07594774436dc7be4217dfb0d2ab8a4938c66e5702b",
+      "baselineSnapshotId": "ef9b3c0b38f1b0195b1e3535afe84c2f36489f25b76a26cc97516dbe20960c23",
+      "editedSnapshotId": "e7d817f6e106320cf87103f0cb4551aea24e143b8a59773d545469874f7b38f0",
+      "bundleSha256": "8e1f06a01ae31812b6c4c08f4a635961b58b096590e6241a6f883804f8994a83",
+      "handoffDigest": "dfc4242f3fbb25c3e8136c1fb4c6d3046236b3c4babb168bae76c04196cb698a",
+      "receiptDigest": "d8ff8c09a43513788a3fad07ce81aa0cd4dc19b41ae7c0ff4d94243149f7ad11",
+      "artifact": {
+        "bytes": 81379,
+        "sha256": "333d6f4c3b20d2807e98715faf74206703c964e5afbd8acb02d3e96f53ec23c6"
+      },
+      "artifactRetentionDays": 7,
+      "labEmbeddedInPlace": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "remoteMutationAuthorized": false
     }
   },
   "blockers": [

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "season": "T0",
   "audit": "audit/T0-R00_AUDIT_2026-11-28.md",
-  "status": "baseline",
+  "status": "complete_offline",
   "maturity": {
     "M0": "concept",
     "M1": "contract",
@@ -535,17 +535,25 @@
       "dependsOn": [
         "T0-R19"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Mundo laboratório integrado, restore por digest, ciclo completo e gates runtime separados.",
       "evidence": [
         "checkpoints/T0-R20.md",
-        "../../../../tests/test_certification_world.py"
+        "../../../../tests/test_certification_world.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46188597598",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46188597613"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
-        "remote_runtime_certification_unavailable"
-      ]
+        "remote_runtime_certification_unavailable",
+        "staging_remote_identity_and_access_unverified",
+        "complete_remote_rollback_source_missing",
+        "remote_release_adapter_unverified",
+        "durable_external_storage_not_configured"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "421c096f78d07c9bc4cf52e526e474379fba324e",
+      "mergeCommit": "f5985cafe217470314a1f2034520fa8bd2ff3d23"
     }
   ]
 }

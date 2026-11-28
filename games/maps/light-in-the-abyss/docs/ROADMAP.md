@@ -52,3 +52,6 @@ A cada temporada: definir contrato de fronteira 3D com camada seguinte, expandir
 
 ## Ajuste aprovado — R19
 O dono definiu agente único no escopo atual e autorizou avançar para R20 com benchmark offline de processos. A comparação cega de LLMs independentes fica na issue #35 como evolução futura, sem bloquear a temporada. A certificação real de engine/cliente continua separada e obrigatória para as capacidades que a exigem.
+
+## Fechamento T0 — 2026-11-28
+R20 passou CI e foi integrada no PR #37. 21/21 RUNs encerradas no escopo offline/documental autorizado; T0 M3, sem afirmar engine M4/cliente M5. T1-R01 inicia contrato de mundo e staging read-only, com escala candidata condicionada a probes e segurança de publicação ainda bloqueada. Ver checkpoint T0-R20 e WORLD_STATE.
