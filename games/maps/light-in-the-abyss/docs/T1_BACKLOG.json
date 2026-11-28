@@ -36,11 +36,18 @@
       "dependsOn": [
         "T1-R01"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Fixed blocky rig, controls, camera, motion, climbing, impact and ragdoll.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R02.md",
+        "../game/tests/character_controls.luau"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "rig_engine_comparison_not_executed",
+        "motion_client_physics_unverified"
+      ]
     },
     {
       "id": "T1-R03",

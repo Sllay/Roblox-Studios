@@ -24,7 +24,10 @@
         "$path": "src/StarterPlayer/StarterPlayerScripts"
       },
       "$properties": {
-        "LoadCharacterAppearance": false
+        "LoadCharacterAppearance": false,
+        "CameraMinZoomDistance": 4,
+        "CameraMaxZoomDistance": 22,
+        "CameraMode": "Classic"
       }
     },
     "Workspace": {
