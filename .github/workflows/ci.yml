@@ -266,6 +266,14 @@ jobs:
           PY
       - name: Compile and inspect L1 macro candidate
         run: python games/maps/light-in-the-abyss/game/tests/l1_macro_evidence.py --out dist/l1-macro-evidence
+      - name: Compile and inspect L1 detail candidate
+        run: python games/maps/light-in-the-abyss/game/tests/l1_detail_evidence.py --out dist/l1-detail-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-detail-offline
+          path: dist/l1-detail-evidence/
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: l1-macro-offline

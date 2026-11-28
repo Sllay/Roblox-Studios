@@ -36,3 +36,6 @@ ExplorationPolicy reutiliza contrato RGB/fog/brightness/audioCues da composiçã
 
 ## T1-R05 — macrogeometria L1
 Fonte canônica: docs/l1/macro-world.json (Spatial Core CSG), macro-plan.json (rotas/vista/interface/ROIs), macro-materials.json (rocha provisória). Continental mass, quatro elevações, poço principal e dois lobos, duas descidas iniciais. Geração lazy por chunk e observatory em ROIs limitadas; nenhuma equivalência entre cobertura parcial e terreno integral. Interface L2 é abertura reservada, não conexão implementada. Lab R04 permanece no Place candidato, sem publish. R06 refina geologia, conexão e relevo, R07 materiais/água.
+
+## T1-R06 — Geologia detalhada L1
+Macro R05 preservada como baseline imutável; recipes R10 em docs/l1/detail-recipes.json e detail-plan.json geram campo composto e mapa de invalidação local. Conexão norte-oeste, pilar perfurado, terraços, ilha, arco, caverna e saliência. Probes de sólidos/ar, suporte/clearance amostrados, regressão das rotas/vista/interface R05 sobre campo detalhado, pacotes e observatory em ROIs limitadas. R07 deve consumir campo composto e não macro isolada. Sem materialização nativa ou certificação de física.

@@ -138,11 +138,20 @@
       "dependsOn": [
         "T1-R05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Terraces, ramps, perforated pillars, islands, arches and caves.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R06.md",
+        "l1/detail-recipes.json",
+        "l1/detail-plan.json"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "native_terrain_engine_roundtrip_unverified",
+        "staging_remote_identity_and_access_unverified",
+        "vertical_coordinate_envelope_unverified"
+      ]
     },
     {
       "id": "T1-R07",

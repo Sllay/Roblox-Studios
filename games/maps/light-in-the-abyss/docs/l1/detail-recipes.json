@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "recipes": [
+    {
+      "id": "north-extension",
+      "node": "l1",
+      "orderBase": 300,
+      "kind": "slope",
+      "parameters": {
+        "bounds": [
+          -32,
+          -152,
+          -68,
+          32,
+          0,
+          -32
+        ],
+        "axis": "z",
+        "lowTop": -110.44444444444444,
+        "highTop": -119.44444444444444,
+        "operation": "union"
+      }
+    },
+    {
+      "id": "west-connector",
+      "node": "l1",
+      "orderBase": 320,
+      "kind": "slope",
+      "parameters": {
+        "bounds": [
+          -116,
+          -132,
+          -56,
+          -96,
+          -94,
+          120
+        ],
+        "axis": "z",
+        "lowTop": -94,
+        "highTop": -94,
+        "operation": "union"
+      }
+    },
+    {
+      "id": "cross-descent",
+      "node": "l1",
+      "orderBase": 340,
+      "kind": "slope",
+      "parameters": {
+        "bounds": [
+          -100,
+          -152,
+          -56,
+          16,
+          -80,
+          -40
+        ],
+        "axis": "x",
+        "lowTop": -94,
+        "highTop": -118.87555555555555,
+        "operation": "union"
+      }
+    },
+    {
+      "id": "perforated-pillar",
+      "node": "l1",
+      "orderBase": 360,
+      "kind": "pillar",
+      "parameters": {
+        "centerXZ": [
+          -150,
+          -140
+        ],
+        "minY": -508,
+        "maxY": -64,
+        "bottomRadius": 76,
+        "topRadius": 34
+      },
+      "noise": {
+        "amplitude": 3,
+        "wavelength": 48,
+        "seedOffset": 601
+      }
+    },
+    {
+      "id": "pillar-window",
+      "node": "l1",
+      "orderBase": 380,
+      "kind": "cave",
+      "parameters": {
+        "points": [
+          [
+            -235,
+            -180,
+            -140
+          ],
+          [
+            -65,
+            -180,
+            -140
+          ]
+        ],
+        "radius": 14
+      }
+    },
+    {
+      "id": "southeast-terraces",
+      "node": "l1",
+      "orderBase": 400,
+      "kind": "terrace",
+      "parameters": {
+        "centerXZ": [
+          160,
+          168
+        ],
+        "minY": -352,
+        "stepHeight": 24,
+        "radii": [
+          68,
+          54,
+          40,
+          26
+        ]
+      },
+      "noise": {
+        "amplitude": 2,
+        "wavelength": 48,
+        "seedOffset": 602
+      }
+    },
+    {
+      "id": "suspended-island",
+      "node": "l1",
+      "orderBase": 420,
+      "kind": "island",
+      "parameters": {
+        "center": [
+          120,
+          -210,
+          -145
+        ],
+        "radii": [
+          36,
+          18,
+          28
+        ]
+      },
+      "noise": {
+        "amplitude": 3,
+        "wavelength": 36,
+        "seedOffset": 603
+      }
+    },
+    {
+      "id": "south-arch",
+      "node": "l1",
+      "orderBase": 440,
+      "kind": "arch",
+      "parameters": {
+        "bounds": [
+          128,
+          -326,
+          140,
+          208,
+          -260,
+          172
+        ],
+        "axis": "z",
+        "openingCenter": 168,
+        "openingRadius": 20,
+        "springY": -294
+      }
+    },
+    {
+      "id": "east-cave",
+      "node": "l1",
+      "orderBase": 460,
+      "kind": "cave",
+      "parameters": {
+        "points": [
+          [
+            180,
+            -128,
+            136
+          ],
+          [
+            316,
+            -128,
+            168
+          ],
+          [
+            320,
+            -128,
+            212
+          ],
+          [
+            188,
+            -128,
+            188
+          ]
+        ],
+        "radius": 16
+      },
+      "noise": {
+        "amplitude": 2,
+        "wavelength": 48,
+        "seedOffset": 604
+      }
+    },
+    {
+      "id": "south-overhang",
+      "node": "l1",
+      "orderBase": 480,
+      "kind": "overhang",
+      "parameters": {
+        "supportBounds": [
+          -56,
+          -296,
+          246,
+          8,
+          -252,
+          320
+        ],
+        "shelfCenter": [
+          -24,
+          -248,
+          246
+        ],
+        "shelfRadii": [
+          34,
+          12,
+          40
+        ]
+      },
+      "noise": {
+        "amplitude": 2,
+        "wavelength": 40,
+        "seedOffset": 605
+      }
+    }
+  ]
+}

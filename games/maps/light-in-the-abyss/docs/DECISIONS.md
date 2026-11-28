@@ -47,3 +47,6 @@ Bandas provisórias 0/128/512 studs, transição contínua, luz por cliente sem 
 
 ## T1-R05 — layout provisório
 Manter envelope 2048 x 2048, superfície Y=0, profundidade 512, seed 712, resolução 4, chunk 32, halo 2 células. Poço principal alarga em direção à superfície (raio 200 no fundo / 340 em Y128), dois lobos assimétricos, quatro elevações baixas e duas rotas iniciais norte/oeste. Macro rampas largas e vistas verificadas em amostras offline, não garantem jogabilidade; R06 elimina aparência geométrica e completa trajetos. Região central inferior livre reservada para L2, não definida nem acessível por transição. Não gerar tudo em memória, nem tratar desconhecido como ar; sem escrita nativa ou promoção de laboratório.
+
+## T1-R06 — Formações candidatas
+Detalhes via operadores geológicos R10; manter macro R05 intacta como ancestral. Conector entre descidas em torno de Y -96 a -119, pilar perfurado no quadrante noroeste, terraços/arco sudeste, ilha suspensa nordeste, caverna leste e saliência sul. Coordenadas e formas são escolhas provisórias sujeitas a inspeção de cliente, não design visual aprovado. Cavidade e ilha não implicam rota acessível; interface L2 segue aberta sem conexão. Material rocha, água/vegetação fora deste escopo.
