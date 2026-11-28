@@ -10,8 +10,9 @@ DOC=Path(__file__).resolve().parents[2]/"docs"
 def source():
     folder=DOC/"l1"
     return World(load(folder/"macro-world.json")),load(folder/"macro-plan.json"),load(folder/"macro-materials.json")
-def inspect():
-    world,plan,profile=source()
+def inspect(world=None):
+    baseline,plan,profile=source()
+    world=baseline if world is None else world
     manifest=load(DOC/"WORLD_MANIFEST.json")
     assert world.id==manifest["worldId"]==plan["worldId"]
     assert list(world.bounds)==manifest["bounds"] and world.seed==manifest["seed"]

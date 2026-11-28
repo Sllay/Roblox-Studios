@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R05-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "2b7e21cf0a6e2c22431d1a5e8022c09914946565",
+  "checkpoint": "T1-R06-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "6104238be6522af259a65cede59937e087729998",
   "engineering": {
     "season": "T1",
-    "zone": "B01",
-    "currentRun": "T1-R05",
-    "lastCheckpoint": "T1-R05-offline-verified",
+    "zone": "B02",
+    "currentRun": "T1-R06",
+    "lastCheckpoint": "T1-R06-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -42,7 +42,7 @@
       "T1-R04",
       "T1-R05"
     ],
-    "nextAction": "Iniciar T1-R06: detalhar terraços, rampas, pilares perfurados, ilhas, arcos e cavernas via operadores existentes; preservar interfaces e rotas aprovadas, ampliar evidência de ROIs, sem promover cobertura parcial ou build lab como terreno integral.",
+    "nextAction": "Validar receitas geológicas L1, ligação entre descidas, preservar rotas/vista/interface R05, compilar ROIs com costuras; R07 hidrologia/materiais após CI. Nenhuma escrita nativa.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -59,7 +59,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "macro_candidate_offline",
+        "status": "detail_candidate_offline",
         "bounds": [
           -1024,
           -512,
@@ -151,7 +151,9 @@
     ],
     "macroSpec": "docs/l1/macro-world.json",
     "macroPlan": "docs/l1/macro-plan.json",
-    "macroMaterials": "docs/l1/macro-materials.json"
+    "macroMaterials": "docs/l1/macro-materials.json",
+    "detailRecipes": "docs/l1/detail-recipes.json",
+    "detailPlan": "docs/l1/detail-plan.json"
   },
   "deployment": {
     "staging": {
@@ -181,10 +183,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R05.md",
+    "checkpoint": "docs/checkpoints/T1-R06.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -677,6 +679,14 @@
         "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
       },
       "regressionReceipt": "bdc07d55b454f8ecf823b0592e6d4b99badad2588d6a7b927b6a9d5ed0171839"
+    },
+    "t1r06": {
+      "recipes": "docs/l1/detail-recipes.json",
+      "plan": "docs/l1/detail-plan.json",
+      "fullVoxelCoverage": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "nativeTerrainWritten": false
     }
   },
   "blockers": [
