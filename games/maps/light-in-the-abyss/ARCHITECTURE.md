@@ -30,3 +30,6 @@ Rig R15 blocky fixo reutilizado; roupas-base via paletas internas (sem asset ext
 
 ## T1-R03 — Survival
 RuntimeService conserva única sessão, lease/fencing R17 e spawn com suporte, espaço e reserva. SurvivalPolicy adiciona validação da identidade de camada/âncora e exposição por episódio de ascensão, intensidade contínua em profundidade e alívio espacial opcional. Servidor amostra root real, rejeita descontinuidades, não aceita RemoteEvent de exposição/progresso. Atributos replicados de estágio/intensidade alimentam postura e velocidade; sem dano ou morte artificial por maldição no candidato. Reinício por vida, não persiste dose. Save lógico por anchor/version; DataStore permanece session-only.
+
+## T1-R04 — experiência ambiental
+ExplorationPolicy reutiliza contrato RGB/fog/brightness/audioCues da composição R14 em bandas de profundidade candidatas, interpoladas continuamente; cliente local aplica iluminação e mistura limitada de cues aprovados. MotionMode/DepthStuds/CurseStage existentes alimentam interface mínima. Telemetria local por janela (frame ms médio, p95 aproximado, >33 ms, estados, tempo) sem RemoteEvent. Laboratório separado do mundo sem geração L1; pool Terrain somente Studio Play com verificação de volume vazio, sem escrita persistente. Nenhuma certificação visual/áudio/runtime real.

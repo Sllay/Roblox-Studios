@@ -1,0 +1,488 @@
+{
+  "ClassName": "Model",
+  "Children": [
+    {
+      "Name": "GrassPath",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          0,
+          0,
+          -28
+        ],
+        "Size": [
+          16,
+          1,
+          24
+        ],
+        "Material": "Grass",
+        "Color": [
+          0.31,
+          0.49,
+          0.27
+        ]
+      }
+    },
+    {
+      "Name": "StonePath",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          0,
+          0,
+          -48
+        ],
+        "Size": [
+          16,
+          1,
+          16
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ClimbWall",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          0,
+          8,
+          -57
+        ],
+        "Size": [
+          16,
+          17,
+          2
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "UpperLanding",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          0,
+          16,
+          -66
+        ],
+        "Size": [
+          16,
+          1,
+          16
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "Descent0",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          20,
+          -2,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "Descent1",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          26,
+          -4,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "Descent2",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          32,
+          -6,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "Descent3",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          38,
+          -8,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "Descent4",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          44,
+          -10,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "Descent5",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          50,
+          -12,
+          0
+        ],
+        "Size": [
+          6,
+          1,
+          16
+        ],
+        "Material": "Slate",
+        "Color": [
+          0.36,
+          0.4,
+          0.42
+        ]
+      }
+    },
+    {
+      "Name": "PoolApproach",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          56,
+          -12,
+          0
+        ],
+        "Size": [
+          8,
+          1,
+          16
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "PoolFloor",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          72,
+          -24,
+          0
+        ],
+        "Size": [
+          24,
+          2,
+          24
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "PoolNorth",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          72,
+          -18,
+          -13
+        ],
+        "Size": [
+          28,
+          14,
+          2
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "PoolSouth",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          72,
+          -18,
+          13
+        ],
+        "Size": [
+          28,
+          14,
+          2
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "PoolWest",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          59,
+          -18,
+          0
+        ],
+        "Size": [
+          2,
+          14,
+          24
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "PoolEast",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          85,
+          -18,
+          0
+        ],
+        "Size": [
+          2,
+          14,
+          24
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ExitStep0",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          82,
+          -13,
+          7
+        ],
+        "Size": [
+          3,
+          1,
+          6
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ExitStep1",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          79,
+          -15,
+          7
+        ],
+        "Size": [
+          3,
+          1,
+          6
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ExitStep2",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          76,
+          -17,
+          7
+        ],
+        "Size": [
+          3,
+          1,
+          6
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ExitStep3",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          73,
+          -19,
+          7
+        ],
+        "Size": [
+          3,
+          1,
+          6
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    },
+    {
+      "Name": "ExitStep4",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Position": [
+          70,
+          -21,
+          7
+        ],
+        "Size": [
+          3,
+          1,
+          6
+        ],
+        "Material": "Rock",
+        "Color": [
+          0.42,
+          0.44,
+          0.43
+        ]
+      }
+    }
+  ]
+}

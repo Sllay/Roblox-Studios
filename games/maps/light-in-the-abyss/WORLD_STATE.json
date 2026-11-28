@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R03-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "86e1cb1557b53d54c5598cb9a0f34691f77568e0",
+  "checkpoint": "T1-R04-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "fa962619c3f9a4e37f84f53d0f697c749c7832ac",
   "engineering": {
     "season": "T1",
-    "zone": "A03",
-    "currentRun": "T1-R03",
-    "lastCheckpoint": "T1-R03-offline-verified",
+    "zone": "A04",
+    "currentRun": "T1-R04",
+    "lastCheckpoint": "T1-R04-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -40,7 +40,7 @@
       "T1-R02",
       "T1-R03"
     ],
-    "nextAction": "Iniciar T1-R04: áudio, iluminação, navegação multimodal e telemetria; reusar composição e runtime T0; fatia jogável candidata, gates reais pendentes.",
+    "nextAction": "Validar perfis contínuos, navegação, telemetria e percurso lab; engine/cliente e áudio real pendentes. T1-R05 inicia macrogeometria L1, sem promover lab como mapa final.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -172,10 +172,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R03.md",
+    "checkpoint": "docs/checkpoints/T1-R04.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -607,6 +607,14 @@
         "sha256": "b8b6d2a1f409b9666548353727382befb0bedd5ab050a30dbcad4b141537655c"
       },
       "regressionReceipt": "386e2ae5c3c2ad471180b6520c9074e142ac30d0998f4ef9130d0b5591ce5f1f"
+    },
+    "t1r04": {
+      "policy": "game/places/main/src/ReplicatedStorage/ExplorationPolicy.luau",
+      "lab": "game/places/main/src/Workspace/ExplorationLab.model.json",
+      "engineVerified": false,
+      "clientVerified": false,
+      "audioAssetsResolved": false,
+      "labPlayableVerified": false
     }
   },
   "blockers": [
