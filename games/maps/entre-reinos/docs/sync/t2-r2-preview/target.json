@@ -1,0 +1,9 @@
+{
+  "action": "publish",
+  "candidate": "8f30a1f54f233990347bf4d6c0bb454b6f974540",
+  "universeId": "10769712413",
+  "placeId": "90623742498445",
+  "expectedVersion": 23,
+  "expectedDigest": "ff78362c635837a28da635f2b8c177151f3753b121905737cc8b784509c1f583",
+  "confirmFullReplacement": true
+}
