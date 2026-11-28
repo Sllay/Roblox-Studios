@@ -187,6 +187,12 @@ local function update(s,dt,camera,now,allowIK)
     local strength=model:GetAttribute("LandingStrength") or 0
     local age=workspace:GetServerTimeNow()-(model:GetAttribute("LandingAt") or 0)
     local pose,y=Core.pose(mode,s.phase,s.clock,speed,strength,age)
+    local dose=math.clamp((model:GetAttribute("CurseDose") or 0)/100,0,1)
+    if mode=="idle" or mode=="walk" or mode=="run" then
+        pose.Waist[1]-=math.rad(7)*dose
+        pose.Neck[1]+=math.rad(3)*dose
+        pose.Waist[3]+=math.rad(1.5)*dose*math.sin(s.clock*2.8)
+    end
     local alpha=Core.alpha(C.blendRate,dt)
     s.rootY+=(y-s.rootY)*alpha
     for _,j in ipairs(profile.joints) do

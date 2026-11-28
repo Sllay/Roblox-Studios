@@ -4,6 +4,11 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local DataStoreService=game:GetService("DataStoreService")
 local HttpService=game:GetService("HttpService")
 local RunService=game:GetService("RunService")
+local CollectionService=game:GetService("CollectionService")
+local Game=ReplicatedStorage:WaitForChild("Game")
+local World=require(Game:WaitForChild("WorldManifest"))
+local Coordinates=require(Game:WaitForChild("WorldCoordinates"))
+local Survival=require(Game:WaitForChild("SurvivalPolicy"))
 local Core=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("RegionalRuntimeCore"))
 local C=require(script.Parent:WaitForChild("RuntimeProfile"))
 local Runtime={}
@@ -41,7 +46,11 @@ function Runtime.open(player)
     if closing or states[player] then return false,"closing_or_duplicate" end
     local s={token=HttpService:GenerateGUID(false),busy=true,closed=false,leaveRequested=false}
     states[player]=s
-    local r,why=perform(key(player),function(old,now)return Core.acquire(old,C,s.token,now) end)
+    local r,why=perform(key(player),function(old,now)
+        local value,reason=Core.acquire(old,C,s.token,now)
+        if value and not Survival.validAnchor(C,value.layerId,value.anchorId) then return nil,"unknown_layer_or_anchor" end
+        return value,reason
+    end)
     s.busy=false
     if not r then states[player]=nil;return false,why end
     s.record=r;s.progress=copyProgress(r)
@@ -60,6 +69,7 @@ local function save(player,s,release)
     local op=HttpService:GenerateGUID(false)
     local expected=s.record.revision
     local desired=table.clone(s.progress)
+    if not Survival.validAnchor(C,desired.layerId,desired.anchorId) then s.busy=false;return false,"unknown_layer_or_anchor" end
     local r,why=perform(key(player),function(old,now)return Core.commit(old,C,s.token,expected,op,desired,now,release) end)
     s.busy=false
     if not r then
@@ -71,7 +81,8 @@ local function save(player,s,release)
         return false,why
     end
     s.record=r
-    if release then s.closed=true end
+    if release then s.closed=true
+    elseif s.leaveRequested then task.defer(Runtime.close,player) end
     return true
 end
 function Runtime.close(player)
@@ -91,7 +102,16 @@ local function anchorPart(a)
     if part and part:IsA("SpawnLocation") and part.Anchored and part.CanCollide and part.Enabled then return part end
     return nil
 end
-local function clearSpawn(player,part,offset)
+local function unsafe(instance)
+    local current=instance
+    while current and current~=workspace do
+        if CollectionService:HasTag(current,"AbyssUnsafeSpawn") then return true end
+        current=current.Parent
+    end
+    return false
+end
+local function clearSpawn(player,part,offset,layer)
+    if not part.Parent or not part.Enabled or not part.Anchored or not part.CanCollide or unsafe(part) then return nil end
     local origin=part.Position+offset+Vector3.new(0,3,0)
     local rays=RaycastParams.new();rays.FilterType=Enum.RaycastFilterType.Exclude
     rays.FilterDescendantsInstances=if player.Character then {player.Character} else {}
@@ -101,6 +121,7 @@ local function clearSpawn(player,part,offset)
         or not (hit.Instance==workspace.Terrain or (hit.Instance:IsA("BasePart") and hit.Instance.Anchored)) then return nil end
     local floor=hit.Position
     local pos=floor+Vector3.new(0,3.15,0)
+    if unsafe(hit.Instance) or Coordinates.layer(World,{pos.X,pos.Y,pos.Z})~=layer then return nil end
     -- Check whole standing envelope and vertical terrain rays around it.
     local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude
     overlap.FilterDescendantsInstances=rays.FilterDescendantsInstances;overlap.RespectCanCollide=true
@@ -111,7 +132,7 @@ local function clearSpawn(player,part,offset)
             local q=floor+Vector3.new(x,.15,z)
             if workspace:Raycast(q,Vector3.new(0,5.5,0),rays) then return nil end
             local below=workspace:Raycast(q,Vector3.new(0,-.65,0),rays)
-            if not below or below.Normal.Y<.8 or below.Material==Enum.Material.Water then return nil end
+            if not below or below.Normal.Y<.8 or below.Material==Enum.Material.Water or unsafe(below.Instance) then return nil end
         end
     end
     local now=os.clock()
@@ -139,9 +160,9 @@ function Runtime.prepareSpawn(player,afterDeath)
                 local part=anchorPart(a)
                 if part then
                     for _,offset in ipairs(offsets) do
-                        local pos=clearSpawn(player,part,offset)
+                        local pos=clearSpawn(player,part,offset,s.progress.layerId)
                         if pos then
-                            local r={anchorId=id,part=part,offset=offset,position=pos,expires=os.clock()+20}
+                            local r={anchorId=id,layerId=s.progress.layerId,part=part,offset=offset,position=pos,expires=os.clock()+20}
                             reservations[player]=r;player.RespawnLocation=part
                             return r
                         end
@@ -155,26 +176,61 @@ end
 function Runtime.finishSpawn(player,model,r)
     local s=states[player]
     if not s or s.closed or reservations[player]~=r or r.expires<=os.clock() then return false end
-    local pos=clearSpawn(player,r.part,r.offset)
+    if r.layerId~=s.progress.layerId or not Survival.validAnchor(C,r.layerId,r.anchorId) then return false end
+    local pos=clearSpawn(player,r.part,r.offset,r.layerId)
     local root=model:FindFirstChild("HumanoidRootPart")
     if not pos or not root or player.Character~=model then reservations[player]=nil;return false end
     model:PivotTo(CFrame.new(pos)*root.CFrame:Inverse()*model:GetPivot())
     root.AssemblyLinearVelocity=Vector3.zero;root.AssemblyAngularVelocity=Vector3.zero
     s.progress.anchorId=r.anchorId;reservations[player]=nil
+    s.activeModel=model;s.dead=false;s.exposure=Survival.new()
+    model:SetAttribute("CurseDose",0);model:SetAttribute("CurseStage",0);model:SetAttribute("CurseIntensity",0)
+    player:SetAttribute("DeathCount",s.progress.deaths)
     return true
 end
-function Runtime.death(player)
+function Runtime.death(player,model)
     local s=states[player]
-    if s and not s.closed then s.progress.deaths=math.min(1000000000,s.progress.deaths+1) end
+    if s and not s.closed and Survival.deathOnce(s,model) then
+        s.progress.deaths=math.min(1000000000,s.progress.deaths+1)
+        s.exposure=nil;s.dirtyDeath=true
+        player:SetAttribute("DeathCount",s.progress.deaths)
+    end
+end
+local function updateExposure(player,s,now)
+    local model=s.activeModel
+    if s.closed or s.dead or not s.exposure or not model or model~=player.Character or not model.Parent then return end
+    local h=model:FindFirstChildOfClass("Humanoid");local root=model:FindFirstChild("HumanoidRootPart")
+    if not h or h.Health<=0 or not root or not root:IsA("BasePart") then return end
+    local p=root.Position;local xyz={p.X,p.Y,p.Z}
+    local mode=model:GetAttribute("MotionMode")
+    local eligible=Coordinates.layer(World,xyz)==s.progress.layerId and mode~="ragdoll"
+    local rest=mode=="idle" and h.FloorMaterial~=Enum.Material.Air and root.AssemblyLinearVelocity.Magnitude<1
+    Survival.advance(s.exposure,World,xyz,now,rest,eligible,C.curseRelief)
+    local dose=math.floor(s.exposure.dose*10+.5)/10
+    local intensity=if eligible then Survival.intensity(World,xyz,C.curseRelief) else 0
+    model:SetAttribute("CurseDose",dose);model:SetAttribute("CurseStage",Survival.stage(s.exposure.dose))
+    model:SetAttribute("CurseIntensity",math.floor(intensity*100+.5)/100)
 end
 function Runtime.start()
     assert(not started,"Runtime already started");started=true
     assert(C.persistenceMode=="session-only" or C.persistenceMode=="datastore","Unknown persistence mode")
     if C.persistenceMode=="datastore" then
-        assert(not RunService:IsStudio() and game.PlaceId~=0,"Persistent writes require reviewed live target")
+        assert(not RunService:IsStudio() and C.persistentTarget~=nil and game.PlaceId==C.persistentTarget.placeId and game.GameId==C.persistentTarget.universeId,"Persistent writes require reviewed exact live target")
         store=DataStoreService:GetDataStore(C.dataStoreName)
     end
     Players.PlayerRemoving:Connect(Runtime.close)
+    task.spawn(function()
+        while not closing do
+            local now=os.clock()
+            for player,s in pairs(states) do
+                updateExposure(player,s,now)
+                if s.dirtyDeath and s.record and not s.busy and not s.closed and not s.leaveRequested then
+                    s.dirtyDeath=false;task.spawn(save,player,s,false)
+                end
+            end
+            task.wait(Survival.Config.sampleInterval)
+        end
+    end)
     task.spawn(function()
         while not closing do
             task.wait(C.autosaveSeconds)
