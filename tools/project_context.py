@@ -177,7 +177,7 @@ def build(project,intent=None,budget=DEFAULT_BUDGET,*,db=None,jobs=(),store=None
             need(b["season"]=="T0" and all(r["status"] in COMPLETE for r in b["runs"]) and active.get("historicalBacklog")=="docs/T0_BACKLOG.json","Unclosed historical backlog")
             b={**active,"runs":b["runs"]+active["runs"]}
             load(path_for(project,"docs/WORLD_MANIFEST.json"))
-            for key in ("macroSpec","macroPlan","macroMaterials","detailRecipes","detailPlan","waterSearch","materialFields"):
+            for key in ("macroSpec","macroPlan","macroMaterials","detailRecipes","detailPlan","waterSearch","materialFields","ecologyProfile","ecologyComposition"):
                 if s["world"].get(key):load(path_for(project,s["world"][key]))
         engineering=validate_state(s,b,project)
         current=engineering["currentRun"]

@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R07-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "48741cd12722ec7a14266fac2a695b6e28be04d0",
+  "checkpoint": "T1-R08-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "aff7d884372871695abf3aca63640acd2b106a1e",
   "engineering": {
     "season": "T1",
-    "zone": "B03",
-    "currentRun": "T1-R07",
-    "lastCheckpoint": "T1-R07-offline-verified",
+    "zone": "B04",
+    "currentRun": "T1-R08",
+    "lastCheckpoint": "T1-R08-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -44,7 +44,7 @@
       "T1-R06",
       "T1-R07"
     ],
-    "nextAction": "Iniciar T1-R08: ecologia e composição sobre pacotes finais R07 e campo composto R06; catálogo autorizado, contatos, vegetação, props, landmarks e orçamento. Resolver ou registrar campos desconhecidos e manter lago, cachoeira visual, engine e publicação como gates pendentes.",
+    "nextAction": "Validar ecologia e composição sobre os mesmos pacotes finais R07, preservar água e vistas, auditar orçamentos. R09 integra evidências e materialização com gates reais explícitos.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -61,7 +61,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "hydrology_candidate_offline",
+        "status": "ecology_candidate_offline",
         "bounds": [
           -1024,
           -512,
@@ -157,7 +157,9 @@
     "detailRecipes": "docs/l1/detail-recipes.json",
     "detailPlan": "docs/l1/detail-plan.json",
     "waterSearch": "docs/l1/water-search.json",
-    "materialFields": "docs/l1/material-fields.json"
+    "materialFields": "docs/l1/material-fields.json",
+    "ecologyProfile": "docs/l1/ecology-profile.json",
+    "ecologyComposition": "docs/l1/ecology-composition.json"
   },
   "deployment": {
     "staging": {
@@ -187,10 +189,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R07.md",
+    "checkpoint": "docs/checkpoints/T1-R08.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -770,6 +772,21 @@
       },
       "regressionReceipt": "bcad5fc2d58e75aa5b805fbf645acb61fb79ef717e0e5cc5367c3c5711485010",
       "clientVerified": false
+    },
+    "t1r08": {
+      "profile": "docs/l1/ecology-profile.json",
+      "composition": "docs/l1/ecology-composition.json",
+      "assetImportAuthorized": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "fullVoxelCoverage": false,
+      "deferredAssets": [
+        "Stone",
+        "Stick",
+        "Log",
+        "Tree_10",
+        "Bush_03"
+      ]
     }
   },
   "blockers": [

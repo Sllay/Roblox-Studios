@@ -194,11 +194,22 @@
       "dependsOn": [
         "T1-R07"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Reviewed vegetation, props, composition, lighting/audio and polish.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R08.md",
+        "l1/ecology-profile.json",
+        "l1/ecology-composition.json"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "asset_pivot_contact_rights_and_target_access_unverified",
+        "detail_prop_catalog_bridge_pending",
+        "engine_client_unverified",
+        "native_terrain_engine_roundtrip_unverified",
+        "pine_and_bush_variant_security_review_pending"
+      ]
     },
     {
       "id": "T1-R09",

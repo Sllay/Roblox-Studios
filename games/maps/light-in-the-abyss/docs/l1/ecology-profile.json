@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "project": "light-in-the-abyss",
+  "worldId": "light-in-the-abyss",
+  "seed": 712,
+  "chunkCells": 8,
+  "reservedBounds": [],
+  "rules": [
+    {
+      "id": "surface-tree",
+      "assetModelKey": "9d80edf1cdfbd1d60be5158456042a1ea229e24f6baab5f08abbd61f2009469f",
+      "surfaces": [
+        "floor"
+      ],
+      "materials": [
+        "Grass",
+        "Ground"
+      ],
+      "ranges": {
+        "normalY": [
+          0.65,
+          1
+        ],
+        "lightExposure": [
+          1,
+          1
+        ]
+      },
+      "density": 0.12,
+      "scaleRange": [
+        0.18,
+        0.24
+      ],
+      "supportRadiusStuds": 1,
+      "spacingStuds": 5,
+      "resource": null
+    },
+    {
+      "id": "surface-columnar-tree",
+      "assetModelKey": "73dd4136967d9ff65ed25fa88e5f72ff9827ff87479c088efd405b3f38a5b101",
+      "surfaces": [
+        "floor"
+      ],
+      "materials": [
+        "Grass",
+        "Ground"
+      ],
+      "ranges": {
+        "normalY": [
+          0.65,
+          1
+        ],
+        "lightExposure": [
+          1,
+          1
+        ]
+      },
+      "density": 0.04,
+      "scaleRange": [
+        0.14,
+        0.18
+      ],
+      "supportRadiusStuds": 1,
+      "spacingStuds": 5,
+      "resource": null
+    },
+    {
+      "id": "floor-bush",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
+      "surfaces": [
+        "floor"
+      ],
+      "materials": [
+        "Grass",
+        "Ground",
+        "Rock",
+        "Slate"
+      ],
+      "ranges": {
+        "normalY": [
+          0.5,
+          1
+        ],
+        "moisture": [
+          0.2,
+          1
+        ]
+      },
+      "density": 0.22,
+      "scaleRange": [
+        0.23,
+        0.32
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": null
+    },
+    {
+      "id": "wall-bush",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
+      "surfaces": [
+        "wall"
+      ],
+      "materials": [
+        "Rock",
+        "Slate"
+      ],
+      "ranges": {
+        "altitude": [
+          -350,
+          -32
+        ],
+        "biome": [
+          "southeast-sheltered"
+        ]
+      },
+      "density": 0.15,
+      "scaleRange": [
+        0.22,
+        0.3
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": null
+    },
+    {
+      "id": "ceiling-bush",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
+      "surfaces": [
+        "ceiling"
+      ],
+      "materials": [
+        "Rock",
+        "Slate"
+      ],
+      "ranges": {
+        "altitude": [
+          -350,
+          -32
+        ],
+        "biome": [
+          "southeast-sheltered"
+        ]
+      },
+      "density": 0.15,
+      "scaleRange": [
+        0.22,
+        0.3
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": null
+    }
+  ]
+}
