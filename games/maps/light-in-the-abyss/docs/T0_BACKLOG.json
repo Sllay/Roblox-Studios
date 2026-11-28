@@ -54,16 +54,19 @@
       "dependsOn": [
         "T0-R01"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "CLI JSON, plano tipado, planner/executor, MCP opcional sobre mesma interface.",
       "evidence": [
         "checkpoints/T0-R02.md",
-        "../../../../docs/AGENT_GATEWAY.md"
+        "../../../../docs/AGENT_GATEWAY.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46171799319",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46171799472"
       ],
-      "maturity": null,
-      "blockers": [
-        "ci_pending"
-      ]
+      "maturity": "M3",
+      "blockers": [],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "7d3617a146ca0920c7e23e8e9199643430328b9b",
+      "mergeCommit": "02bd166c78c87c70cd6703fe426ffa4aaf41473f"
     },
     {
       "id": "T0-R03",
@@ -72,11 +75,16 @@
       "dependsOn": [
         "T0-R02"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Locks, baseline, idempotência, checkpoints, reconciliação após timeout e receipts testados.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R03.md",
+        "../../../../docs/AGENT_JOURNAL.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending"
+      ]
     },
     {
       "id": "T0-R04",
