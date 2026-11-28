@@ -325,6 +325,25 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  l1-water-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile L1 composed geology, solve supported drainage and paint environmental fields
+        run: python games/maps/light-in-the-abyss/game/tests/l1_water_evidence.py --out dist/l1-water-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-water-offline
+          path: dist/l1-water-evidence/
+          retention-days: 7
+          if-no-files-found: error
+
   hydrology-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 10
