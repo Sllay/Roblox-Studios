@@ -39,6 +39,13 @@ def payload(packets,policy):
 def name(item):
     p=item.find("./Properties/string[@name='Name']")
     return p.text if p is not None else None
+def script_source(item):
+    # Rojo/rbx_xml may serialize Source as string, while Studio XML commonly
+    # uses ProtectedString. Preserve the observed encoding, reject ambiguity.
+    nodes=item.findall("./Properties/*[@name='Source']")
+    need(len(nodes)==1 and nodes[0].tag in ("string","ProtectedString") and bool(nodes[0].text),
+         "Missing/unsupported script source: "+str([(p.tag,p.get("name")) for p in item.findall("./Properties/*")]))
+    return nodes[0]
 def preview_place(source,destination,cfg):
     tree=ET.parse(source);root=tree.getroot()
     ss=next(i for i in root.findall("Item") if i.get("class")=="ServerScriptService")
@@ -46,11 +53,14 @@ def preview_place(source,destination,cfg):
     lab=next(i for i in workspace.findall("Item") if name(i)=="ExplorationLab")
     workspace.remove(lab)
     boot=next(i for i in ss.findall("Item") if name(i)=="Boot")
-    source_node=boot.find("./Properties/ProtectedString[@name='Source']")
-    need(source_node is not None and source_node.text,"Missing boot source")
+    source_node=script_source(boot)
     hook='require(script.Parent:WaitForChild("ExplorationLab")).start()'
     need(source_node.text.count(hook)==1,"Unexpected boot hook")
-    source_node.text='if not game:GetService("RunService"):IsStudio() then error("L1 preview is Studio-only") end\n'+source_node.text.replace(hook,'require(script.Parent:WaitForChild("L1Preview")).start()')
+    original=source_node.text.replace(hook,'require(script.Parent:WaitForChild("L1Preview")).start()')
+    guard='if not game:GetService("RunService"):IsStudio() then error("L1 preview is Studio-only") end\n'
+    if original.startswith("--!strict\n"):
+        source_node.text="--!strict\n"+guard+original[len("--!strict\n"):]
+    else:source_node.text=guard+original
     template=(Path(__file__).parent/"l1_preview_template.luau").read_text()
     marker='"__L1_PREVIEW_PAYLOAD__"'
     need(template.count(marker)==1,"Payload marker")
@@ -59,12 +69,12 @@ def preview_place(source,destination,cfg):
     need(not any(i.get("referent")=="RBXL1PREVIEW" for i in root.iter("Item")),"Referent collision")
     module=ET.SubElement(ss,"Item",{"class":"ModuleScript","referent":"RBXL1PREVIEW"})
     props=ET.SubElement(module,"Properties");ET.SubElement(props,"string",{"name":"Name"}).text="L1Preview"
-    ET.SubElement(props,"ProtectedString",{"name":"Source"}).text=lua
+    ET.SubElement(props,source_node.tag,{"name":"Source"}).text=lua
     tree.write(destination,encoding="utf-8",xml_declaration=True)
     # Verify embedded data after serialization rather than assuming XML succeeded.
     again=ET.parse(destination).getroot()
     item=next(i for i in again.iter("Item") if name(i)=="L1Preview")
-    actual=item.find("./Properties/ProtectedString[@name='Source']").text
+    actual=script_source(item).text
     need(actual==lua and json.loads(actual.split("[=[",1)[1].split("]=]",1)[0])==cfg,"Preview data mismatch")
     need(not any(name(i)=="ExplorationLab" and i.get("class")=="Model" for i in again.iter("Item")),"Lab leaked into preview")
     return lua,source_node.text
