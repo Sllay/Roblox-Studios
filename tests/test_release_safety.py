@@ -42,7 +42,9 @@ class ReleaseTests(unittest.TestCase):
         self.candidate.write_bytes(b"changed")
         with self.assertRaises(ValueError):R.verify_bundle(self.root)
     def test_hashes_do_not_grant_authority(self):
-        result=R.plan(self.root,"staging",self.games,self.targets)
+        absent=copy.deepcopy(self.targets)
+        absent[R.GAME]["environments"]["staging"]={"universeId":None,"placeIds":{"main":None}}
+        result=R.plan(self.root,"staging",self.games,absent)
         self.assertIn("target_not_provisioned",result["blockers"])
         self.assertFalse(result["remoteMutationAuthorized"])
         targets=copy.deepcopy(self.targets)

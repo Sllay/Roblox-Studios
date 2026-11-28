@@ -158,7 +158,7 @@
       "maturity": "M3",
       "blockers": [
         "asset_inventory_coverage_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": true,
       "verifiedCommit": "502f7b897bf6632f32f76168af3dc80abe104642",
@@ -182,7 +182,7 @@
       "maturity": "M3",
       "blockers": [
         "vertical_coordinate_envelope_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": true,
       "verifiedCommit": "8a7c071cbd923e0c80b556d56a1bb83da5c4f36c",
@@ -206,7 +206,7 @@
       "maturity": "M3",
       "blockers": [
         "native_voxel_roundtrip_not_executed",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "b3a9c583bf578d5b3fa4efd0ad4fa172229d6153",
@@ -297,7 +297,7 @@
       "maturity": "M3",
       "blockers": [
         "native_water_and_waterfall_runtime_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "7098979e668e89d8eeb0006e2c58d7708ac5e606",
@@ -328,7 +328,7 @@
       "blockers": [
         "prop_pivot_and_runtime_contact_unverified",
         "asset_inventory_coverage_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "e3c5cd2e08fc9618317e80790f9719d29521ab2c",
@@ -356,7 +356,7 @@
       "maturity": "M3",
       "blockers": [
         "atmosphere_audio_runtime_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "94d4227dfdd906840d12f948559fc6b4d9cb9bc4",
@@ -380,7 +380,7 @@
       "maturity": "M3",
       "blockers": [
         "rig_engine_comparison_not_executed",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "69f4173bddad16769ba23a215e92812fdf065610",
@@ -405,7 +405,7 @@
       "blockers": [
         "motion_client_physics_unverified",
         "footstep_audio_assets_unresolved",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "8c38ffdfba6df1945af3f9aa7f31d82352ee42e1",
@@ -439,7 +439,7 @@
         "streaming_multiplayer_engine_unverified",
         "datastore_live_unverified",
         "native_delta_writer_unverified",
-        "no_provisioned_place_ids"
+        "staging_remote_identity_and_access_unverified"
       ],
       "runtimeNotApplicable": false,
       "verifiedCommit": "b5f1ec52ca2243e76e62091b2512a8a36c15a8fc",
@@ -466,19 +466,24 @@
         "T0-R16",
         "T0-R17"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Build reproduzível, staging autorizado, gates, rollback e contratos comerciais/permissões.",
       "evidence": [
         "checkpoints/T0-R18.md",
-        "../../../../docs/RELEASE_SAFETY.md"
+        "../../../../docs/RELEASE_SAFETY.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46184759594",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46184759598"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
-        "no_provisioned_place_ids",
+        "staging_remote_identity_and_access_unverified",
+        "production_place_ids_unconfigured",
         "complete_remote_rollback_source_missing",
         "remote_release_adapter_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "dde9474f4223b6af811d6d91a2757f255106c110",
+      "mergeCommit": "eaa8859f4f4ca0a4294a9c6cd44d0af25d2dc48c"
     },
     {
       "id": "T0-R19",
@@ -505,11 +510,17 @@
         "T0-R17",
         "T0-R18"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Benchmark cego multiagente, reuso, sem duplicação, handoff.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R19.md",
+        "../../../../tests/test_agent_certification.py"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "independent_llm_agent_certification_pending"
+      ]
     },
     {
       "id": "T0-R20",
