@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "samplesPerAxis": 2,
+  "defaultMaterial": "Rock",
+  "materialVolumes": [
+    {
+      "bounds": [
+        -24,
+        16,
+        -24,
+        24,
+        40,
+        24
+      ],
+      "material": "Grass"
+    }
+  ],
+  "waterVolumes": [
+    {
+      "bounds": [
+        -20,
+        -8,
+        -8,
+        20,
+        6,
+        8
+      ]
+    }
+  ]
+}

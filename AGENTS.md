@@ -102,3 +102,6 @@ Antes de gerar ou buscar assets externos, consulte `python tools/assets/intellig
 
 ## T0-R07 — Spatial Core 3D
 Use tools/spatial_core.py e docs/SPATIAL_CORE_3D.md para geração volumétrica, ownership, halo e invalidação. Preserve SurfaceIndex legado. Densidade não equivale a occupancy; R08 compila canais nativos. Limite documentado não certifica física/streaming. Probe envelope somente staging configurado, versão pinada, journal sem replay. Não fixar escala final por fixture.
+
+## T0-R08 — Terrain Compiler
+Use tools/terrain_compiler.py e docs/TERRAIN_COMPILER_3D.md. Patches offline exigem baseline exato; halo não é escrita. Probe nativo somente staging/versão pinada/journal, roundtrip explicitamente confirmado em sessão sem persistência, core+halo vazios. Não confundir CI com engine. Sem writer persistente ou restauração integral autorizada.

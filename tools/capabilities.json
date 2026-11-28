@@ -4403,7 +4403,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R07/R08/R10; não confundir com heightfield."
+          "Planejado T0-R07/R08/R10; não confundir com heightfield.",
+          "R08 compila e aplica patches offline; writer persistente permanece planejado, exige engine roundtrip e gate R18."
         ],
         "effects": [
           "terrain.occupancy"
@@ -5666,6 +5667,173 @@
           "compared": [
             "terrain.spatial_index",
             "world.spatial_core"
+          ]
+        }
+      }
+    },
+    {
+      "id": "terrain.compile_3d",
+      "entry": "tools/terrain_compiler.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Compilar canais voxel sólidos/material/líquido, diff e patch reversível, benchmark CPU",
+      "requires": [
+        "world.spatial_core",
+        "world.repository"
+      ],
+      "produces": [
+        "native-channel packet",
+        "reversible voxel patch",
+        "benchmark receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.compile.3d",
+        "aliases": [
+          "compilar terreno volumetrico",
+          "converter sdf em voxels",
+          "compilar canais nativos",
+          "terrain compiler 3d"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Offline; subvoxel sampling aproxima occupancy; água estática explícita; não garante malha/render/physics ou custom terrain slots."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação.",
+          "compared": [
+            "world.spatial_core",
+            "terrain.volume_sculpt",
+            "world.restore"
+          ]
+        }
+      }
+    },
+    {
+      "id": "terrain.native_voxel_probe",
+      "entry": "tools/terrain_native_probe.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Leitura nativa e roundtrip em sessão isolada staging sem persistência",
+      "requires": [
+        "terrain.compile_3d",
+        "world.envelope_probe"
+      ],
+      "produces": [
+        "engine readback packet",
+        "roundtrip and restore receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "terrain.native.voxel.probe",
+        "aliases": [
+          "ler canais voxel nativos",
+          "testar roundtrip voxel",
+          "probe nativo de terreno"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Roundtrip altera apenas sessão isolada sem SavePlaceAsync; exige confirmação, core e halo vazios, versão pinada e journal. Não executado ao vivo. Sem writer persistente."
+        ],
+        "effects": [
+          "session.terrain"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context",
+          "explicit_unsaved_lab_confirmation"
+        ],
+        "approvalRequired": true,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [
+          "tools/terrain_native_probe.luau"
+        ],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Reusa cloud_tasks e compile_task; versão pinada, leitura e roundtrip específicos. Não habilita volume_sculpt planejado.",
+          "compared": [
+            "terrain.compile_3d",
+            "terrain.volume_sculpt"
           ]
         }
       }

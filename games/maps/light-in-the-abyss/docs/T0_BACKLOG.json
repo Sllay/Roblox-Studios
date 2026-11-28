@@ -171,18 +171,22 @@
       "dependsOn": [
         "T0-R04"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Coordenadas, estruturas, chunks/halo, ownership, SDF/query, determinismo; probe de limites/precisão.",
       "evidence": [
         "checkpoints/T0-R07.md",
-        "../../../../docs/SPATIAL_CORE_3D.md"
+        "../../../../docs/SPATIAL_CORE_3D.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46175749185",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46175749217"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "vertical_coordinate_envelope_unverified",
         "no_provisioned_place_ids"
-      ]
+      ],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "8a7c071cbd923e0c80b556d56a1bb83da5c4f36c",
+      "mergeCommit": "ebb2882957d4d52c4c6855eecdaf312a66dc105f"
     },
     {
       "id": "T0-R08",
@@ -191,11 +195,18 @@
       "dependsOn": [
         "T0-R07"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Canais voxel nativos, patch localizado, roundtrip e seams verificados; throughput.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R08.md",
+        "../../../../docs/TERRAIN_COMPILER_3D.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "native_voxel_roundtrip_not_executed",
+        "no_provisioned_place_ids"
+      ]
     },
     {
       "id": "T0-R09",
