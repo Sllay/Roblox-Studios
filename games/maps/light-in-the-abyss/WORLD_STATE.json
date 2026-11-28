@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R06-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "6104238be6522af259a65cede59937e087729998",
+  "checkpoint": "T1-R07-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "48741cd12722ec7a14266fac2a695b6e28be04d0",
   "engineering": {
     "season": "T1",
-    "zone": "B02",
-    "currentRun": "T1-R06",
-    "lastCheckpoint": "T1-R06-offline-verified",
+    "zone": "B03",
+    "currentRun": "T1-R07",
+    "lastCheckpoint": "T1-R07-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -43,7 +43,7 @@
       "T1-R05",
       "T1-R06"
     ],
-    "nextAction": "Iniciar T1-R07: hidrologia e materiais sobre campo composto R06, preservar sólidos e rotas, validar contenção e drenagem; cobertura parcial, sem escrita Terrain remota.",
+    "nextAction": "Validar drenagem de leitos existentes, seleção determinística, cascata descrita quando suportada, materiais e umidade; R08 após CI. Lago contido, água/terrain real e cobertura integral permanecem pendentes.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -60,7 +60,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "detail_candidate_offline",
+        "status": "hydrology_candidate_offline",
         "bounds": [
           -1024,
           -512,
@@ -154,7 +154,9 @@
     "macroPlan": "docs/l1/macro-plan.json",
     "macroMaterials": "docs/l1/macro-materials.json",
     "detailRecipes": "docs/l1/detail-recipes.json",
-    "detailPlan": "docs/l1/detail-plan.json"
+    "detailPlan": "docs/l1/detail-plan.json",
+    "waterSearch": "docs/l1/water-search.json",
+    "materialFields": "docs/l1/material-fields.json"
   },
   "deployment": {
     "staging": {
@@ -184,10 +186,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R06.md",
+    "checkpoint": "docs/checkpoints/T1-R07.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -717,6 +719,15 @@
         "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
       },
       "regressionReceipt": "d5b93e0e8ee35a1325c470fc05f1482e900f1aba8812081aaab630d3f68a6502"
+    },
+    "t1r07": {
+      "waterSearch": "docs/l1/water-search.json",
+      "materialFields": "docs/l1/material-fields.json",
+      "fullVoxelCoverage": false,
+      "engineVerified": false,
+      "nativeTerrainWritten": false,
+      "physicsSimulated": false,
+      "containedLakeVerified": false
     }
   },
   "blockers": [

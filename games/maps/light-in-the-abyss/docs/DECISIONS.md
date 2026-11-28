@@ -50,3 +50,6 @@ Manter envelope 2048 x 2048, superfície Y=0, profundidade 512, seed 712, resolu
 
 ## T1-R06 — Formações candidatas
 Detalhes via operadores geológicos R10; manter macro R05 intacta como ancestral. Conector entre descidas em torno de Y -96 a -119, pilar perfurado no quadrante noroeste, terraços/arco sudeste, ilha suspensa nordeste, caverna leste e saliência sul. Coordenadas e formas são escolhas provisórias sujeitas a inspeção de cliente, não design visual aprovado. Cavidade e ilha não implicam rota acessível; interface L2 segue aberta sem conexão. Material rocha, água/vegetação fora deste escopo.
+
+## T1-R07 — água e materiais candidatos
+Não fabricar lago nem cortar maciço para forçar água. Canais candidatos selecionados de leitos sólidos completamente suportados, sem cruzar corredores de descida protegidos. Região superficial leste e terraços sudeste são amostras locais; água sem simulação e cascatas apenas descritores. Se não houver queda suportada, a busca falha fechada para revisão. Água quantizada, perfil de umidade derivado dos voxels, lama/grama/ardósia/solo e rocha, sem inventar incidência solar nas regiões com céu fora da cobertura. Lago contido pendente de bacia adequada; nenhuma geometria L2, nenhuma promoção para Place.

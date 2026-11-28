@@ -39,3 +39,6 @@ Fonte canônica: docs/l1/macro-world.json (Spatial Core CSG), macro-plan.json (r
 
 ## T1-R06 — Geologia detalhada L1
 Macro R05 preservada como baseline imutável; recipes R10 em docs/l1/detail-recipes.json e detail-plan.json geram campo composto e mapa de invalidação local. Conexão norte-oeste, pilar perfurado, terraços, ilha, arco, caverna e saliência. Probes de sólidos/ar, suporte/clearance amostrados, regressão das rotas/vista/interface R05 sobre campo detalhado, pacotes e observatory em ROIs limitadas. R07 deve consumir campo composto e não macro isolada. Sem materialização nativa ou certificação de física.
+
+## T1-R07 — hidrologia e materiais L1
+docs/l1/water-search.json seleciona leitos no campo composto R06, não corta nem nivela terreno. Uma rota de âncoras explícitas e uma busca determinística por maior queda suportada, com cobertura completa de cada ROI. R12 aplica líquido apenas em ar suportado, descreve cascata sem voxels suspensos; R11 deriva umidade, normal, profundidade de superfície e luz conhecida, pinta sólidos sem alterar ocupação. Preserve patches inversíveis, manifests e imagens de inspeção, contagem de desconhecidos. Lago aguardando bacia certificada; nenhuma simulação física/mesh de cascata ou Terrain nativo aplicado. R08 consome pacotes finais e campo composto.

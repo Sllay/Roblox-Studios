@@ -165,11 +165,21 @@
       "dependsOn": [
         "T1-R06"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Natural waterways, native materials and environment fields.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R07.md",
+        "l1/water-search.json",
+        "l1/material-fields.json"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "contained_basin_unverified",
+        "native_terrain_engine_roundtrip_unverified",
+        "native_waterfall_render_unverified",
+        "staging_remote_identity_and_access_unverified"
+      ]
     },
     {
       "id": "T1-R08",

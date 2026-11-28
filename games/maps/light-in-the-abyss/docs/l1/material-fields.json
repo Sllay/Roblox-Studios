@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "solidThreshold": 128,
+  "liquidThreshold": 128,
+  "radiusCells": 3,
+  "skyPlaneStuds": 32,
+  "defaultBiome": {
+    "id": "abyss-rockland",
+    "ambientMoisture": 0.2
+  },
+  "biomes": [
+    {
+      "id": "southeast-sheltered",
+      "bounds": [
+        96,
+        -352,
+        128,
+        224,
+        -224,
+        224
+      ],
+      "ambientMoisture": 0.42
+    }
+  ],
+  "rules": [
+    {
+      "id": "wet-floor",
+      "material": "Mud",
+      "ranges": {
+        "normalY": [
+          0.55,
+          1
+        ],
+        "moisture": [
+          0.65,
+          1
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "surface-grass",
+      "material": "Grass",
+      "ranges": {
+        "altitude": [
+          -8,
+          128
+        ],
+        "normalY": [
+          0.65,
+          1
+        ],
+        "lightExposure": [
+          1,
+          1
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "exposed-wall",
+      "material": "Slate",
+      "ranges": {
+        "normalY": [
+          -1,
+          0.35
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "shallow-soil",
+      "material": "Ground",
+      "ranges": {
+        "normalY": [
+          0.55,
+          1
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "base-rock",
+      "material": "Rock",
+      "ranges": {}
+    }
+  ]
+}

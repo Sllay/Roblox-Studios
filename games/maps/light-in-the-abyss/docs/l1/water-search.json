@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "status": "candidate_offline",
+  "regions": [
+    {
+      "id": "east-surface-stream",
+      "bounds": [
+        384,
+        -32,
+        96,
+        448,
+        32,
+        160
+      ],
+      "bedBandY": [
+        -7,
+        3
+      ],
+      "sourceXZ": [
+        98,
+        26
+      ],
+      "outletXZ": [
+        109,
+        36
+      ],
+      "depthStuds": 2.5,
+      "maxDropStuds": 16,
+      "relativeDischarge": 1,
+      "minimumPathCells": 8,
+      "selection": "authored_anchors"
+    },
+    {
+      "id": "southeast-terrace-drainage",
+      "bounds": [
+        96,
+        -352,
+        128,
+        224,
+        -224,
+        224
+      ],
+      "bedBandY": [
+        -87,
+        -57
+      ],
+      "depthStuds": 2,
+      "maxDropStuds": 48,
+      "relativeDischarge": 0.6,
+      "minimumPathCells": 4,
+      "selection": "maximum_supported_drop"
+    }
+  ],
+  "lakePolicy": "deferred_until_contained_basin_is_verified",
+  "waterfalls": "descriptors_only",
+  "protectOriginalRoutes": true
+}
