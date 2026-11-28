@@ -223,11 +223,29 @@
       "dependsOn": [
         "T1-R08"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Integrated L1, real client gates, restore and reviewed staging release.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R09.md",
+        "l1/certification-policy.json"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "full_l1_coverage",
+        "native_terrain_roundtrip",
+        "client_mobile_performance",
+        "character_physics_and_spawn",
+        "datastore_persistence",
+        "contained_lake",
+        "waterfall_visual",
+        "material_field_coverage",
+        "asset_rights_pivot_and_target_access",
+        "resolved_audio",
+        "staging_baseline_and_rollback",
+        "reviewed_staging_authorization",
+        "verified_staging_publish_adapter"
+      ]
     }
   ]
 }

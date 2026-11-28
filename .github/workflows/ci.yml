@@ -367,6 +367,49 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  l1-certification-evidence:
+    needs: [validate-and-build, geology-evidence, l1-water-evidence, l1-ecology-evidence]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0
+      - run: bash tools/install-luau.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-macro-offline
+          path: dist/input-macro
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-detail-offline
+          path: dist/input-detail
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-water-offline
+          path: dist/input-water
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-ecology-offline
+          path: dist/input-ecology
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-safety-offline
+          path: dist/input-release
+      - name: Certify L1 partial world chain and generate isolated Studio preview
+        run: |
+          python games/maps/light-in-the-abyss/game/tests/l1_certification.py --macro dist/input-macro --detail dist/input-detail --water dist/input-water --ecology dist/input-ecology --release dist/input-release --out dist/l1-certification
+          luau-compile --null dist/l1-certification/L1Preview.generated.luau
+          luau-compile --null dist/l1-certification/Boot.generated.luau
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-certification-offline
+          path: dist/l1-certification/
+          retention-days: 7
+          if-no-files-found: error
+
   hydrology-evidence:
     runs-on: ubuntu-latest
     timeout-minutes: 10

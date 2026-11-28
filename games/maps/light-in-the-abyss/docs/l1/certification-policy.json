@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "preview": {
+    "bounds": [
+      -32,
+      -160,
+      -384,
+      32,
+      32,
+      -32
+    ],
+    "spawnStuds": [
+      0,
+      0,
+      -368
+    ],
+    "maxChunks": 192,
+    "mode": "studio_play_only",
+    "waterRegionsIncluded": true,
+    "assetPlacementMode": "offline_descriptors_only"
+  },
+  "requiredGates": [
+    "full_l1_coverage",
+    "native_terrain_roundtrip",
+    "client_mobile_performance",
+    "character_physics_and_spawn",
+    "datastore_persistence",
+    "contained_lake",
+    "waterfall_visual",
+    "material_field_coverage",
+    "asset_rights_pivot_and_target_access",
+    "resolved_audio",
+    "staging_baseline_and_rollback",
+    "reviewed_staging_authorization",
+    "verified_staging_publish_adapter"
+  ],
+  "staging": {
+    "universeId": "10769712427",
+    "placeId": "8568801064842"
+  },
+  "remoteMutationAuthorized": false
+}

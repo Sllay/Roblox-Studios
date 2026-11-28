@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R08-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "aff7d884372871695abf3aca63640acd2b106a1e",
+  "checkpoint": "T1-R09-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "40d5e058dc3c4e3a660223e0d93beedcf5568089",
   "engineering": {
     "season": "T1",
-    "zone": "B04",
-    "currentRun": "T1-R08",
-    "lastCheckpoint": "T1-R08-offline-verified",
+    "zone": "B05",
+    "currentRun": "T1-R09",
+    "lastCheckpoint": "T1-R09-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -45,7 +45,7 @@
       "T1-R07",
       "T1-R08"
     ],
-    "nextAction": "Iniciar T1-R09: certificar cadeia L1 integrada, cobertura real e recuperação, distinguir artefato offline de Place materializado; resolver ou registrar gates pendentes, sem declarar runtime/publicação aprovados sem evidência.",
+    "nextAction": "Validar cadeia R05-R08 na mesma CI, snapshot/restauração, gerar Place de prévia Studio Play-only com trecho contínuo, manter gates reais explícitos e release bloqueado. Não iniciar T2 como se L1 estivesse publicada.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -62,7 +62,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "ecology_candidate_offline",
+        "status": "certification_candidate_offline",
         "bounds": [
           -1024,
           -512,
@@ -160,7 +160,8 @@
     "waterSearch": "docs/l1/water-search.json",
     "materialFields": "docs/l1/material-fields.json",
     "ecologyProfile": "docs/l1/ecology-profile.json",
-    "ecologyComposition": "docs/l1/ecology-composition.json"
+    "ecologyComposition": "docs/l1/ecology-composition.json",
+    "certificationPolicy": "docs/l1/certification-policy.json"
   },
   "deployment": {
     "staging": {
@@ -190,10 +191,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R08.md",
+    "checkpoint": "docs/checkpoints/T1-R09.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -828,6 +829,15 @@
       "clientRendered": false,
       "audioAssetsResolved": false,
       "nativeTerrainWritten": false
+    },
+    "t1r09": {
+      "policy": "docs/l1/certification-policy.json",
+      "fullVoxelCoverage": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "nativeTerrainWritten": false,
+      "previewPlaceGenerated": false,
+      "remoteMutationAuthorized": false
     }
   },
   "blockers": [

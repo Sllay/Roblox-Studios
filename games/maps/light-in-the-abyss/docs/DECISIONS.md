@@ -56,3 +56,6 @@ Não fabricar lago nem cortar maciço para forçar água. Canais candidatos sele
 
 ## T1-R08 — seleção candidata de vegetação
 Reusar catálogo com referências explícitas a mapa-principal, sem confundir revisão de geometria com direitos, acesso no target ou pivô real. Bush_01, Tree_01, Tree_08; chão iluminado com árvores, arbustos em superfícies elegíveis e pequenos candidatos em paredes/tetos de terraços, sem transformar L1 na floresta invertida de L2. Escalas provisórias, espaçamento conservador, margem de 4 studs em células de água e reservas de vista. Luz/cues por zona como metadados, sem IDs fabricados. Props Stone/Stick/Log do S08 aguardam ponte de proveniência/dimensões/pivô, não simular importação. Orçamentos estimados não são FPS medidos.
+
+## T1-R09 — separação de prévia e release
+Prévia isolada no Studio, não alterar o Place oficial nem gerar dados falsos de Terrain. Trecho contínuo norte [-32,-160,-384..32,32,-32], duas ROIs de água separadas, spawn em superfície; limites artificiais de segurança somente na prévia. Não representar os recortes como toda a L1. Dados offline recuperáveis, verificação nativa preparada e não executada. Sem conta/segredo ou autorização de mutação; produção não provisionada. Se faltar runtime real, R09 não é certificação jogável completa e T2 não substitui fechamento dessas lacunas.
