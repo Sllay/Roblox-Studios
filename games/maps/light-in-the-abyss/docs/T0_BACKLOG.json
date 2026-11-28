@@ -147,18 +147,22 @@
         "T0-R04",
         "T0-R05"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Catálogo global, acesso, direitos, cobertura real, packs seguros e busca semântica/visual.",
       "evidence": [
         "checkpoints/T0-R06.md",
-        "../../../../docs/ASSET_INTELLIGENCE.md"
+        "../../../../docs/ASSET_INTELLIGENCE.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46175144334",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46175144353"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "asset_inventory_coverage_unverified",
         "no_provisioned_place_ids"
-      ]
+      ],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "502f7b897bf6632f32f76168af3dc80abe104642",
+      "mergeCommit": "030ff0f909601e20249a6261890446ec551d95f1"
     },
     {
       "id": "T0-R07",
@@ -167,11 +171,18 @@
       "dependsOn": [
         "T0-R04"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Coordenadas, estruturas, chunks/halo, ownership, SDF/query, determinismo; probe de limites/precisão.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R07.md",
+        "../../../../docs/SPATIAL_CORE_3D.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "vertical_coordinate_envelope_unverified",
+        "no_provisioned_place_ids"
+      ]
     },
     {
       "id": "T0-R08",

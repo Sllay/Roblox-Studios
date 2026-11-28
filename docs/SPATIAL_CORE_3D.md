@@ -1,0 +1,20 @@
+# T0-R07 — Spatial Core 3D
+
+## Contrato
+Núcleo offline em tools/spatial_core.py, sem substituir SurfaceIndex/terrain_builder de Black Islands. Coordenadas XYZ em studs, Y para cima, voxel nativo 4 studs, centro global cell*4+2. AABB half-open, floor division para coordenada negativa, ownership único por chunk. Bounds do mundo alinhados a chunks, origem global zero; chunkCells potência de 2 de 4 a 32, haloCells 1..4, bandStuds 4..64. São limites do laboratório CPU, não escolha de escala final. World ID estável, node layer->region->structure com parent e bounds contidos; regiões podem se sobrepor semanticamente (não são ownership de voxel), feature pertence a nó explícito. Ordem inteira única CSG, union/subtract de box/sphere/capsule, ruído 3D determinístico com seed inteiro e hash lattice global. Campo negativo sólido/positivo ar, CSG narrow-band, não distância métrica exata após ruído/Boolean; evitar sphere tracing. Não confundir densidade com occupancy/material/água. R08 compila canais separados.
+
+Chunk core único, halo somente leitura; dados f32 LE X outer/Y middle/Z fastest, sampleOriginCell, side, payloadSha256 e dependencyDigest; sem worldVersion global invalidando todo cache. Culling conservador por AABB + amplitude + banda; dependências incluem ancestrais. Diff compara feature/node IDs e old/new influence com halo; alteração grid/seed/band pede fullRebuild. Limite de 4096 chunks por consulta/diff e 8M avaliações por chunk/query; subdividir e nunca truncar silenciosamente. O campo fora dos bounds é recortado pelo SDF do envelope; halo pode ultrapassar bounds para consultar ar, não escrever. Chunk payload é insumo do CAS da R04 via arquivo explicitamente salvo (CLI stdout); restore e material/occupancy roundtrip R08. Query crossings amostra e bissecta mudanças de sinal, encontra múltiplos pisos/tetos, não garante detectar feature fina/tangente. Normais por gradiente, null em ponto degenerado. Sem física engine.
+
+## CLI
+```sh
+python tools/spatial_core.py --spec games/maps/light-in-the-abyss/docs/fixtures/spatial-lab.json validate
+python tools/spatial_core.py --spec games/maps/light-in-the-abyss/docs/fixtures/spatial-lab.json chunk -1 0 0
+python tools/spatial_core.py --spec games/maps/light-in-the-abyss/docs/fixtures/spatial-lab.json crossings 0 60 0 0 -60 0
+python tools/spatial_core.py --spec OLD.json diff NEW.json
+```
+Fixture demonstra sólido com túnel e ilha suspensa; não é mapa real nem escala final. Testes: coordenadas negativas, faces/diagonais, equivalência global/culling, ruído e ordem, cavidades empilhadas, normal piso/teto, invalidação localizada, integridade e orçamento. Sem claims de visual. CLI manual, não adapter Gateway automático.
+
+## Envelope e probe
+Documentação oficial consultada: https://create.roblox.com/docs/reference/engine/classes/Terrain e https://create.roblox.com/docs/reference/engine/datatypes/Region3int16. MaxExtents documentado -32000..32000 células em cada eixo, -128000..128000 studs; ReadVoxelChannels/WriteVoxelChannels alinhados a 4, máximo documentado 4194304 voxels por chamada. O limite editável não é limite de precisão, gameplay ou desempenho seguro. Não usar isso como prova de queda, colisão, câmera, streaming ou estabilidade de um único Place.
+
+`python tools/spatial_envelope_probe.py --game SLUG --place PLACE --read-version VERSION --journal dist/envelope-attempt.json` usa resolve staging, compile_task, cloud_tasks.run_task com journal exclusivo sem replay POST. Probe Luau lê MaxExtents, sete regiões de 1 voxel (centro e faces internas), quantização Vector3 em alturas e FallenPartsDestroyHeight. Não cria instâncias, não grava terreno, não salva Place. Relatório indica physicsTested/clientTested=false. Não executar com IDs inventados ou em produção. Alvo Light in the Abyss não provisionado; probe ainda não executado. Medir física/queda/streaming real em R17/R20 e volume roundtrip em R08. Não definir escala, seed, chunk size final, single Place ou geometryGenerated no WORLD_STATE a partir deste laboratório.

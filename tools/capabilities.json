@@ -5506,6 +5506,169 @@
           ]
         }
       }
+    },
+    {
+      "id": "world.spatial_core",
+      "entry": "tools/spatial_core.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Núcleo volumétrico XYZ, grafo semântico, ownership, halo, SDF CSG, consultas e invalidação localizada",
+      "requires": [
+        "world.repository"
+      ],
+      "produces": [
+        "world digest",
+        "density chunk",
+        "local invalidation",
+        "surface crossings"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.spatial.core",
+        "aliases": [
+          "nucleo espacial 3d",
+          "campo sdf volumetrico",
+          "chunks volumetricos",
+          "consultar densidade 3d",
+          "spatial core 3d"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Campo narrow-band e amostragem offline, não Terrain compilado, colisão ou física. Escala final/chunk size dependem de benchmark."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "SurfaceIndex legado é 2.5D nativo e não representa tetos ou cavernas empilhadas. Preservar consumidores; novo núcleo XYZ fornece contrato ao compilador R08.",
+          "compared": [
+            "terrain.spatial_index",
+            "terrain.volume_sculpt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "world.envelope_probe",
+      "entry": "tools/spatial_envelope_probe.py",
+      "mode": "read",
+      "status": "implemented",
+      "purpose": "Probe read-only de Terrain.MaxExtents e precisão Vector3 em versão staging fixada",
+      "requires": [
+        "world.spatial_core"
+      ],
+      "produces": [
+        "engine envelope receipt"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.envelope.probe",
+        "aliases": [
+          "medir limites verticais roblox",
+          "probe maxextents",
+          "verificar precisao vertical",
+          "terrain envelope probe"
+        ],
+        "scope": "any",
+        "limitations": [
+          "CLI implementado, não executado no motor. Não testa física, queda, streaming ou cliente."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "verify_target_and_access",
+          "review_cloud_context"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [
+          "tools/spatial_envelope_probe.luau"
+        ],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Reusa transporte cloud_tasks e validação deploy existentes; probe específico de limites sem writes.",
+          "compared": [
+            "terrain.spatial_index",
+            "world.spatial_core"
+          ]
+        }
+      }
     }
   ]
 }

@@ -99,3 +99,6 @@ Antes de retomar, use `python tools/project_context.py build --project <slug> --
 
 ## T0-R06 — Asset Intelligence
 Antes de gerar ou buscar assets externos, consulte `python tools/assets/intelligence.py --game <slug> --query <termo>` ou capability asset.intelligence no Gateway. Reutilize fichas e receipts, respeite referência explícita, verifique direitos/acesso/segurança no alvo. Índice não autoriza compra/importação. Probe de inventário público não é cobertura completa. Leia docs/ASSET_INTELLIGENCE.md.
+
+## T0-R07 — Spatial Core 3D
+Use tools/spatial_core.py e docs/SPATIAL_CORE_3D.md para geração volumétrica, ownership, halo e invalidação. Preserve SurfaceIndex legado. Densidade não equivale a occupancy; R08 compila canais nativos. Limite documentado não certifica física/streaming. Probe envelope somente staging configurado, versão pinada, journal sem replay. Não fixar escala final por fixture.
