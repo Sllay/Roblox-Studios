@@ -36,18 +36,22 @@
       "dependsOn": [
         "T1-R01"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Fixed blocky rig, controls, camera, motion, climbing, impact and ragdoll.",
       "evidence": [
         "checkpoints/T1-R02.md",
-        "../game/tests/character_controls.luau"
+        "../game/tests/character_controls.luau",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46191116253",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46191116248"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "rig_engine_comparison_not_executed",
         "motion_client_physics_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "60d1815daa3f0b5f16e57330d35924c2f92a270a",
+      "mergeCommit": "86c05b5a26c94745013c1e556fa4239b5b3a152e"
     },
     {
       "id": "T1-R03",

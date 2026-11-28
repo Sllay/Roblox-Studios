@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R02-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R02-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "e58e3e70da9460d04367074cb5c1039c573bcc1c",
   "engineering": {
     "season": "T1",
     "zone": "A02",
     "currentRun": "T1-R02",
-    "lastCheckpoint": "T1-R02-candidate",
+    "lastCheckpoint": "T1-R02-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -36,9 +36,10 @@
       "T0-R18",
       "T0-R19",
       "T0-R20",
-      "T1-R01"
+      "T1-R01",
+      "T1-R02"
     ],
-    "nextAction": "Validar controles, rig, câmera e stack de movimento integrado; manter comparação real engine/cliente pendente; T1-R03 após gate offline.",
+    "nextAction": "Iniciar T1-R03: spawn, save versionado, morte, respawn e campo contínuo de exposição à ascensão; reusar RuntimeService e RegionalRuntimeCore sem duplicação; DataStore remoto permanece bloqueado.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -173,7 +174,7 @@
     "checkpoint": "docs/checkpoints/T1-R02.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -566,7 +567,24 @@
       "rigProfile": "abyss-blocky-v1",
       "controls": "game/places/main/src/ReplicatedStorage/CharacterControls.luau",
       "engineVerified": false,
-      "clientVerified": false
+      "clientVerified": false,
+      "commit": "86c05b5a26c94745013c1e556fa4239b5b3a152e",
+      "validatedCandidate": "60d1815daa3f0b5f16e57330d35924c2f92a270a",
+      "validatedMergeRef": "3ce443904b87302a440837623202c3f97050f96a",
+      "runs": [
+        46191116253,
+        46191116248
+      ],
+      "unitTests": 373,
+      "controlsLuauPassed": true,
+      "motionAssertions": 4265,
+      "motionStates": 8,
+      "motionReceipt": "3628a56675c2934486f5fda3f376c436bf984a16cecbb55b27ea43880af42110",
+      "artifact": {
+        "bytes": 88852,
+        "sha256": "4bf1d2dc901e1670792b07c4e5fded863bdc6998ab91d1342cc3d248a256f4c5"
+      },
+      "regressionReceipt": "84df5a8f141894e42477946305b6b9ee39d8f0aa7c9988df8c8ec35116e750a1"
     }
   },
   "blockers": [
