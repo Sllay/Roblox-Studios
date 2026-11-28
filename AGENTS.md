@@ -93,3 +93,6 @@ Use tools/agent_journal.py para DAG read-only, checkpoints, locks e retomada con
 
 ## T0-R04 — World Repository
 Use tools/world_repository.py e docs/WORLD_REPOSITORY.md para CAS, snapshots, diff, transferência e restore isolado. Nunca tratar snapshot estrutural como backup integral. Sem overwrite de jogo ativo, sem copiar SQLite live, sem publicar dados privados ou assets sem direitos. Artifacts CI expiram; manter armazenamento externo aprovado para persistência permanente.
+
+## T0-R05 — Contexto e handoff
+Antes de retomar, use `python tools/project_context.py build --project <slug> --intent "tarefa"` e docs/PROJECT_CONTEXT.md. Verifique pacote no checkout atual; consulte regras/fontes completas, bloqueios e checkpoint. Não inventar estado a partir de contexto antigo; não autoriza execução ou deploy. Contexto sem World State é básico, não inventar RUN.

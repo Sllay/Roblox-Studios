@@ -138,12 +138,16 @@ def validate_manifest(body):
     return body
 
 class Store:
-    def __init__(self,path):
+    def __init__(self,path,*,readonly=False):
         self.root=checked_root(path)
-        self.root.mkdir(parents=True,exist_ok=True)
+        self.readonly=readonly
+        if not readonly:
+            self.root.mkdir(parents=True,exist_ok=True)
         for name in ("objects","manifests","tmp"):
-            p=self.root/name;p.mkdir(exist_ok=True)
-            need(p.resolve()==p,"Symlinked store directory")
+            p=self.root/name
+            if not readonly:
+                p.mkdir(exist_ok=True)
+            need(p.is_dir() and p.resolve()==p,"Missing or symlinked store directory")
 
     def object_path(self,id):
         hash_id(id)
@@ -153,6 +157,7 @@ class Store:
         return self.root/"manifests"/(hash_id(id)+".json")
 
     def put(self,path):
+        need(not self.readonly,"Read-only store")
         # Spool once to derive address, then verify the immutable object at publish.
         fd,temp=tempfile.mkstemp(dir=self.root/"tmp")
         try:
@@ -196,6 +201,7 @@ class Store:
         return {"snapshotId":id,"project":rows[0][1]["project"],"coverage":rows[0][1]["coverage"],"historyDepth":len(rows),"verifiedObjects":len(objects),"verifiedBytes":sum(objects.values()),"remoteMutationAuthorized":False}
 
     def snapshot(self,source,request):
+        need(not self.readonly,"Read-only store")
         gateway.checked_fields(request,["schemaVersion","project","sourceCommit","parent","coverage","files"])
         root=checked_root(source)
         need(root.is_dir() and not self.root.is_relative_to(root),"Source must be separate from store")
@@ -221,6 +227,7 @@ class Store:
         return self._publish(body)
 
     def _publish(self,body):
+        need(not self.readonly,"Read-only store")
         import io
         raw=canonical(validate_manifest(body))
         id=hashlib.sha256(raw).hexdigest()
@@ -239,6 +246,7 @@ class Store:
         return {"before":before,"after":after,"added":sorted(y.keys()-x.keys()),"removed":sorted(x.keys()-y.keys()),"changed":sorted(k for k in x.keys()&y.keys() if x[k]!=y[k]),"unchanged":sum(x[k]==y[k] for k in x.keys()&y.keys())}
 
     def restore(self,id,destination):
+        need(not self.readonly,"Read-only store")
         proof=self.verify(id,history=True)
         dest=checked_root(destination)
         need(not dest.exists() and not dest.is_symlink(),"Restore destination must not exist")
@@ -268,6 +276,7 @@ class Store:
             if tmp.exists(): shutil.rmtree(tmp)
 
     def export(self,id,destination):
+        need(not self.readonly,"Read-only store")
         proof=self.verify(id,history=True)
         dest=checked_root(destination)
         need(not dest.exists() and not dest.is_relative_to(self.root),"Bundle destination must be new and outside store")
@@ -289,6 +298,7 @@ class Store:
         finally: os.unlink(temp)
 
     def import_bundle(self,path,expected_head,expected_bundle=None):
+        need(not self.readonly,"Read-only store")
         hash_id(expected_head)
         path=checked_root(path)
         if expected_bundle is not None:
@@ -330,6 +340,7 @@ class Store:
         return self.verify(expected_head,history=True)
 
     def backup_journal(self,db,project,source_commit,parent=None):
+        need(not self.readonly,"Read-only store")
         """Backup SQLite via its native online API, never copy live WAL files."""
         db=checked_root(db)
         need(db.is_file(),"Missing journal DB")

@@ -3,24 +3,25 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R04-candidate",
+  "checkpoint": "T0-R05-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
   "engineering": {
     "season": "T0",
     "zone": "Z01",
-    "currentRun": "T0-R04",
-    "lastCheckpoint": "T0-R04-candidate",
+    "currentRun": "T0-R05",
+    "lastCheckpoint": "T0-R05-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
     "completedImplementation": [
       "T0-R01",
       "T0-R02",
-      "T0-R03"
+      "T0-R03",
+      "T0-R04"
     ],
-    "nextAction": "Validar CI e transferência CAS entre runners; integrar R04 e iniciar R05.",
+    "nextAction": "Validar R05 e regressão integrada Z01; integrar e registrar fechamento antes de iniciar R06 Asset Intelligence.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -126,7 +127,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R04.md",
+    "checkpoint": "docs/checkpoints/T0-R05.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -160,7 +161,25 @@
       ],
       "unitTests": 236
     },
-    "repository": "tools/world_repository.py"
+    "repository": "tools/world_repository.py",
+    "r04": {
+      "commit": "40c7ba906dd731c1ba6f2802bae08ddd2c9c1a72",
+      "validatedCandidate": "ec3ee3c413140543e8d9ed34e0fa86fb022ebb63",
+      "runs": [
+        46173477150,
+        46173477059
+      ],
+      "unitTests": 249,
+      "transfer": {
+        "snapshotId": "ad0105f87001c98a5ddaad8bde8a6a106169d3f3c53d2fd47836a6bd1fb3a013",
+        "historyDepth": 2,
+        "verifiedObjects": 3,
+        "verifiedBytes": 4337,
+        "coverage": "mixed_offline",
+        "retentionDays": 7
+      }
+    },
+    "context": "tools/project_context.py"
   },
   "blockers": [
     "no_connected_graphical_runtime",
