@@ -1,21 +1,25 @@
 {
   "classes": {
+    "AnimationController": 2,
     "Atmosphere": 1,
     "BloomEffect": 1,
+    "Bone": 33,
+    "CFrameValue": 165,
     "Camera": 1,
     "Clouds": 1,
     "Decal": 1,
     "DepthOfFieldEffect": 1,
-    "Folder": 50,
-    "InputAction": 570,
-    "InputBinding": 1330,
-    "InputContext": 76,
-    "LocalScript": 10,
-    "MeshPart": 2403,
-    "Model": 2402,
-    "ModuleScript": 1033,
-    "Part": 538,
-    "Script": 84,
+    "Folder": 57,
+    "InputAction": 660,
+    "InputBinding": 1540,
+    "InputContext": 88,
+    "LocalScript": 13,
+    "MeshPart": 2413,
+    "Model": 2406,
+    "ModuleScript": 1238,
+    "Motor6D": 9,
+    "Part": 539,
+    "Script": 97,
     "Sky": 1,
     "SpawnLocation": 63,
     "StarterCharacterScripts": 1,
@@ -27,14 +31,16 @@
   },
   "coverageNote": "Complete scoped sharded inventory; not full backup",
   "defaultForensics": {
-    "allIdentical": true,
+    "allIdentical": false,
     "deletionAuthorized": false,
     "identicalGroups": [
       [
         1,
         2,
         3,
-        4,
+        4
+      ],
+      [
         5,
         6,
         7,
@@ -49,13 +55,16 @@
         16,
         17,
         18,
-        19
+        19,
+        20,
+        21,
+        22
       ]
     ],
     "note": "Observed equality in scoped record coverage only; does not prove safe deletion or source of cloning.",
-    "rootCount": 19,
+    "rootCount": 22,
     "subtreeSizes": {
-      "1": 162,
+      "1": 164,
       "10": 162,
       "11": 162,
       "12": 162,
@@ -66,9 +75,12 @@
       "17": 162,
       "18": 162,
       "19": 162,
-      "2": 162,
-      "3": 162,
-      "4": 162,
+      "2": 164,
+      "20": 162,
+      "21": 162,
+      "22": 162,
+      "3": 164,
+      "4": 164,
       "5": 162,
       "6": 162,
       "7": 162,
@@ -76,7 +88,7 @@
       "9": 162
     }
   },
-  "loadedVersion": 25,
+  "loadedVersion": 34,
   "pages": [
     {
       "count": 6576,
@@ -91,21 +103,21 @@
       "service": "ReplicatedStorage"
     },
     {
-      "count": 6,
-      "identityDigest": "g9LiMTQuCx+zSKwJVN+tZE0eGemTKcH/Zp5KqqMN23Y=",
+      "count": 42,
+      "identityDigest": "x0P3Gz85ZrB9z8ouM2c9u0i0cTuQO6lmB9iIYW9R0wY=",
       "pages": 1,
       "service": "ServerScriptService"
     },
     {
-      "count": 28,
-      "identityDigest": "JJ81T62bg3kgqgz9uIHEOrFCCaZ8aLkIwbmPuLnAsdI=",
+      "count": 255,
+      "identityDigest": "0G1gvKs8FYIBimmMVH0MbwUF5Zen8RSWNzBRhne+GBM=",
       "pages": 1,
       "service": "ServerStorage"
     },
     {
-      "count": 3105,
-      "identityDigest": "gCZyIEAh9OSaxXCDSUqQ2qDN9M9M9fLksuyuHeaDDxA=",
-      "pages": 8,
+      "count": 3606,
+      "identityDigest": "PhIRxq1Oz37ounbjo0UdfO7SMiL3MhMWhjZhdbEcclY=",
+      "pages": 10,
       "service": "StarterPlayer"
     },
     {
@@ -147,7 +159,7 @@
   ],
   "placeId": "93428341652658",
   "schemaVersion": 1,
-  "stateDigest": "cba2d30569d4d298c6cbb5667ec0a8fedaa8caef5462e85851e2e668a014b926",
+  "stateDigest": "29af2f75165e8a0f96b10db285adbd59621abb5af391f80b50cd71ecb0c2441b",
   "terrain": {
     "terrain:chunk--1--1": {
       "bounds": [
@@ -836,7 +848,7 @@
       "waterVoxels": 0
     }
   },
-  "total": 9724,
+  "total": 10488,
   "universeId": "10769712441",
   "workspaceRoots": [
     {
