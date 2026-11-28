@@ -321,3 +321,35 @@ jobs:
           path: dist/ecology-evidence/
           retention-days: 7
           if-no-files-found: error
+
+  composition-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile integrated Z03 laboratory
+        run: |
+          python tools/composition_atmosphere.py lab --out dist/composition-z03
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out=Path("dist/composition-z03")
+          r=json.loads((out/"composition.json").read_text())
+          p=json.loads((out/"integrated-pipeline.json").read_text())
+          m=json.loads((out/"manifest.json").read_text())
+          assert r["status"]=="offline_pass" and not r["budgetViolations"] and not r["blockedRequiredVistas"]
+          assert p["wetCells"]==4 and p["materialChanges"]>0 and p["solidPreserved"] and p["liquidPreserved"]
+          assert set(p["countsBySurface"])=={"floor","wall","ceiling"}
+          print("COMPOSITION_Z03_PASS",json.dumps({"manifestDigest":m["manifestDigest"],"pipeline":p,"zones":len(r["zones"]),"landmarks":len(r["landmarks"]),"clearVistas":sum(x["visible"] for x in r["vistas"]),"lights":len(r["lights"]),"budgetViolations":len(r["budgetViolations"])}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: composition-z03-offline
+          path: dist/composition-z03/
+          retention-days: 7
+          if-no-files-found: error

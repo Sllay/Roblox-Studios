@@ -6056,6 +6056,95 @@
           ]
         }
       }
+    },
+    {
+      "id": "world.composition_atmosphere",
+      "entry": "tools/composition_atmosphere.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Composição de landmarks, vistas e perfis ambientais com orçamento hierárquico e prova integrada Z03",
+      "requires": [
+        "world.vertical_observatory",
+        "world.geology_operators",
+        "world.environment_fields",
+        "hydrology.solve",
+        "props.scatter_3d",
+        "asset.intelligence"
+      ],
+      "produces": [
+        "composition plan",
+        "vista occlusion and reservations",
+        "hierarchical budget receipt",
+        "atmosphere profiles and cue blends",
+        "integrated Z03 evidence"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.composition.atmosphere",
+        "aliases": [
+          "composicao visual do mundo",
+          "planejar vistas panoramicas",
+          "planejar atmosfera por zona",
+          "world composition atmosphere"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Offline: conservative voxel/AABB visibility; mesh count estimate, semantic audio cues unresolved, no engine lighting/audio/render or publishing."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Consumes R10-R13 and R06 provenance; does not duplicate terrain/prop generators or scene writers.",
+          "compared": [
+            "world.vertical_observatory",
+            "world.environment_fields",
+            "props.scatter_3d",
+            "scene.place"
+          ]
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "solidThreshold": 128,
+  "liquidThreshold": 128,
+  "radiusCells": 2,
+  "skyPlaneStuds": 32,
+  "defaultBiome": {
+    "id": "cavern-lab",
+    "ambientMoisture": 0.65
+  },
+  "biomes": [],
+  "rules": [
+    {
+      "id": "floor-ground",
+      "material": "Ground",
+      "ranges": {
+        "altitude": [
+          2,
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -316,18 +316,23 @@
         "T0-R11",
         "T0-R12"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Surface points 3D, chão/parede/teto, suporte e reuso de assets, identities.",
       "evidence": [
         "checkpoints/T0-R13.md",
-        "../../../../docs/ECOLOGY_COMPILER.md"
+        "../../../../docs/ECOLOGY_COMPILER.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46179688946",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46179688943"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "prop_pivot_and_runtime_contact_unverified",
-        "asset_inventory_coverage_unverified"
-      ]
+        "asset_inventory_coverage_unverified",
+        "no_provisioned_place_ids"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "e3c5cd2e08fc9618317e80790f9719d29521ab2c",
+      "mergeCommit": "dc888a9855c52d27710a56e5936ceea356a043e7"
     },
     {
       "id": "T0-R14",
@@ -340,11 +345,17 @@
         "T0-R12",
         "T0-R13"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Landmarks, vistas, luz/áudio por zona, budgets hierárquicos.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R14.md",
+        "../../../../docs/COMPOSITION_ATMOSPHERE.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "atmosphere_audio_runtime_unverified"
+      ]
     },
     {
       "id": "T0-R15",

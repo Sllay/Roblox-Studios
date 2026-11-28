@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "worldId": "ecology-lab",
+  "recipes": [
+    {
+      "id": "landmark-pillar",
+      "node": "lab",
+      "orderBase": 100,
+      "kind": "pillar",
+      "parameters": {
+        "centerXZ": [
+          48,
+          48
+        ],
+        "minY": 4,
+        "maxY": 20,
+        "bottomRadius": 8,
+        "topRadius": 6
+      }
+    }
+  ]
+}

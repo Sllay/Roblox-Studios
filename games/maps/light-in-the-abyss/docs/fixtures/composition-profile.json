@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "project": "light-in-the-abyss",
+  "worldId": "ecology-lab",
+  "bounds": [
+    0,
+    0,
+    0,
+    64,
+    32,
+    64
+  ],
+  "zones": [
+    {
+      "id": "lab",
+      "parent": null,
+      "bounds": [
+        0,
+        0,
+        0,
+        64,
+        32,
+        64
+      ],
+      "budget": {
+        "props": 100,
+        "meshParts": 200,
+        "landmarks": 8,
+        "lights": 8,
+        "audioCues": 8
+      },
+      "blendStuds": 0,
+      "atmosphere": {
+        "ambientRGB": [
+          90,
+          110,
+          130
+        ],
+        "fogRGB": [
+          65,
+          90,
+          120
+        ],
+        "fogStartStuds": 16,
+        "fogEndStuds": 128,
+        "brightness": 0.8,
+        "audioCues": [
+          {
+            "cueId": "cave-air",
+            "gain": 0.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "west-gallery",
+      "parent": "lab",
+      "bounds": [
+        0,
+        0,
+        0,
+        32,
+        32,
+        64
+      ],
+      "budget": {
+        "props": 60,
+        "meshParts": 120,
+        "landmarks": 4,
+        "lights": 4,
+        "audioCues": 4
+      },
+      "blendStuds": 4,
+      "atmosphere": {
+        "ambientRGB": [
+          80,
+          120,
+          100
+        ],
+        "fogRGB": [
+          45,
+          75,
+          65
+        ],
+        "fogStartStuds": 12,
+        "fogEndStuds": 88,
+        "brightness": 0.6,
+        "audioCues": [
+          {
+            "cueId": "cave-air",
+            "gain": 0.3
+          },
+          {
+            "cueId": "water-trickle",
+            "gain": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "east-gallery",
+      "parent": "lab",
+      "bounds": [
+        32,
+        0,
+        0,
+        64,
+        32,
+        64
+      ],
+      "budget": {
+        "props": 60,
+        "meshParts": 120,
+        "landmarks": 4,
+        "lights": 4,
+        "audioCues": 4
+      },
+      "blendStuds": 4,
+      "atmosphere": {
+        "ambientRGB": [
+          120,
+          105,
+          95
+        ],
+        "fogRGB": [
+          65,
+          65,
+          90
+        ],
+        "fogStartStuds": 12,
+        "fogEndStuds": 96,
+        "brightness": 0.7,
+        "audioCues": [
+          {
+            "cueId": "cave-air",
+            "gain": 0.4
+          }
+        ]
+      }
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "west-cliff",
+      "cell": [
+        0,
+        3,
+        8
+      ],
+      "label": "West cliff",
+      "kind": "geology"
+    },
+    {
+      "id": "stone-pillar",
+      "cell": [
+        12,
+        2,
+        12
+      ],
+      "label": "Stone pillar",
+      "kind": "geology"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "gallery-view",
+      "originCell": [
+        8,
+        3,
+        8
+      ],
+      "landmarkId": "west-cliff",
+      "required": true,
+      "reserveStuds": 1
+    }
+  ],
+  "lights": [
+    {
+      "id": "gallery-light",
+      "cell": [
+        8,
+        3,
+        10
+      ],
+      "rgb": [
+        130,
+        190,
+        230
+      ],
+      "intensity": 0.8,
+      "radiusStuds": 20
+    }
+  ]
+}

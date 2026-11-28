@@ -120,3 +120,6 @@ Use tools/hydrology.py e docs/HYDROLOGY.md. Drenagem descende, suporte e bacia d
 
 ## T0-R13 — Prop/Ecology Compiler
 Use tools/ecology_compiler.py e docs/ECOLOGY_COMPILER.md. Reuse fichas R06; suporte/clearance, IDs e proteção de volumes obrigatórios. Planejamento offline não autoriza importação, escrita ou contato físico. Reconcile escopo completo, preservar recursos e archive, não delete.
+
+## T0-R14 — Composition & Atmosphere
+Use tools/composition_atmosphere.py e docs/COMPOSITION_ATMOSPHERE.md. Reserve vistas antes de ecologia; verifique ray/AABB, budgets hierárquicos, digests e cadeia Z03. Áudio semântico/luz offline não são runtime. Não publicar sem autorização/certificação.
