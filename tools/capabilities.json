@@ -4784,19 +4784,25 @@
     },
     {
       "id": "character.motion",
-      "entry": null,
+      "entry": "tools/character_motion.py",
       "mode": "offline",
-      "status": "planned",
+      "status": "implemented",
       "purpose": "Pipeline de animação, rig e validação de movimento",
       "requires": [
-        "character.rig"
+        "character.rig",
+        "character.rig_probe"
       ],
       "produces": [
-        "motion clip",
-        "motion validation"
+        "portable motion policy",
+        "procedural pose stack",
+        "validated climb intent",
+        "two-bone IK",
+        "bounded ragdoll lifecycle",
+        "material footstep cues",
+        "executable Luau receipt"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "character.motion",
         "aliases": [
           "animar personagem",
@@ -4806,7 +4812,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R16."
+          "Portable math and build evidence only; Roblox client/physics/animation/contact/replication not certified, audio asset IDs unresolved. No publication."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -4814,7 +4820,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -4852,7 +4858,13 @@
         },
         "components": [],
         "workflows": [],
-        "reuseReview": null
+        "reuseReview": {
+          "reason": "Reuses R15 shared Motor6D factory, Humanoid locomotion and server lifecycle; client local poses avoid joint replication. No independent rig or imported animation pipeline.",
+          "compared": [
+            "character.rig",
+            "character.rig_probe"
+          ]
+        }
       }
     },
     {

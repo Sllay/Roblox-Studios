@@ -4,6 +4,7 @@ local StarterPlayer=game:GetService("StarterPlayer")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Rig=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("FixedBlockyRig"))
 local Profile=require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("CharacterProfile"))
+local Motion=require(script.Parent:WaitForChild("MotionServer"))
 local Controller={}
 local started=false
 local active={}
@@ -33,6 +34,7 @@ function Controller.start()
                 return -- fail closed; do not spin respawn on malformed engine output
             end
             Rig.applyPalette(model,Profile,Profile.defaultPalette)
+            Motion.attach(player,model)
             h.Died:Once(function()
                 task.delay(Players.RespawnTime,function()
                     if active[player]==state and state.generation==generation and player.Parent==Players then
