@@ -170,6 +170,13 @@ def build(project,intent=None,budget=DEFAULT_BUDGET,*,db=None,jobs=(),store=None
             load(path_for(project,name),inline=name in {"docs/DECISIONS.md","docs/CHECKPOINT_PROTOCOL.md"})
         s=json.loads(observed[path_for(project,"WORLD_STATE.json")])
         b=json.loads(observed[path_for(project,"docs/T0_BACKLOG.json")])
+        active_backlog=s["engineering"]["backlog"]
+        if active_backlog!="docs/T0_BACKLOG.json":
+            need(active_backlog=="docs/T1_BACKLOG.json" and s["engineering"]["season"]=="T1","Unknown active backlog")
+            active=json.loads(load(path_for(project,active_backlog)))
+            need(b["season"]=="T0" and all(r["status"] in COMPLETE for r in b["runs"]) and active.get("historicalBacklog")=="docs/T0_BACKLOG.json","Unclosed historical backlog")
+            b={**active,"runs":b["runs"]+active["runs"]}
+            load(path_for(project,"docs/WORLD_MANIFEST.json"))
         engineering=validate_state(s,b,project)
         current=engineering["currentRun"]
         load(path_for(project,"docs/checkpoints/"+current+".md"),inline=True)

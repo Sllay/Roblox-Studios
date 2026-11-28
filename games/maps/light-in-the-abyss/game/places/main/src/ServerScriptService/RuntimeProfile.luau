@@ -1,18 +1,19 @@
--- Explicit laboratory configuration. Never enable persistent writes implicitly.
+-- T1 world candidate; laboratory spawn and session-only saves remain explicit.
+local W=require(game:GetService("ReplicatedStorage"):WaitForChild("Game"):WaitForChild("WorldManifest"))
 return {
     project="light-in-the-abyss",
-    worldVersion="lab-v1",
+    worldVersion=W.worldVersion,
     persistenceMode="session-only",
     dataStoreName="LightInTheAbyss_Player_v2",
     leaseSeconds=120,
     autosaveSeconds=35,
-    defaultLayer="lab",
+    defaultLayer="L1",
     defaultAnchor="lab-start",
     migrations={}, -- explicit version -> oldLayer:oldAnchor -> {layerId,anchorId}
     activation={
-        bounds={-128,-128,-128,128,128,128}, -- laboratory, NOT world envelope
-        regionStuds=64,budget=64,nearRadius=1,fallSamples=8,
+        bounds=W.bounds, -- provisional logical envelope, NOT engine-certified
+        regionStuds=W.regionStuds,budget=64,nearRadius=1,fallSamples=8,
         gravity=196.2,lookaheadSeconds=1.5,graceSeconds=5,
     },
-    anchors={{id="lab-start",layerId="lab",enabled=true,modelName="StartArea",partName="Spawn"}},
+    anchors={{id="lab-start",layerId="L1",enabled=true,modelName="StartArea",partName="Spawn"}},
 }

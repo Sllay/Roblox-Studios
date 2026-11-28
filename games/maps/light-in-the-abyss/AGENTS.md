@@ -3,7 +3,7 @@
 As regras do AGENTS.md raiz prevalecem. Este projeto não concede autorização para publicação, gastos, novas permissões ou alteração de outros mapas.
 
 Antes de executar:
-- Leia WORLD_STATE.json, GDD.md, ARCHITECTURE.md, docs/ROADMAP.md, docs/T0_BACKLOG.json, docs/DECISIONS.md e docs/CHECKPOINT_PROTOCOL.md. Consulte a auditoria integral conforme a tarefa.
+- Leia WORLD_STATE.json, GDD.md, ARCHITECTURE.md, docs/ROADMAP.md, docs/T0_BACKLOG.json, backlog da temporada ativa indicado em WORLD_STATE.json, docs/DECISIONS.md e docs/CHECKPOINT_PROTOCOL.md. Consulte a auditoria integral conforme a tarefa.
 - Consulte tools/capabilities.json, tools/capabilities.py e docs/NEXT_STEPS.md antes de escrever nova ferramenta. Reuse, estenda ou corrija; nova capacidade exige justificativa registrada, contrato, testes e registro. Não crie segundo pipeline paralelo.
 - T0: ferramentas e contratos reutilizáveis em tools/ e packages/; apenas fixtures e documentação específicos neste mapa. Não modifique outros jogos por conveniência. Preserve compatibilidade e teste os consumidores afetados.
 - Use Terrain nativo, canais sólidos/líquidos separados, geração 3D determinística, edições regionais com suporte de props reconciliado; nunca Terrain:Clear nem água plana cortando montanhas.

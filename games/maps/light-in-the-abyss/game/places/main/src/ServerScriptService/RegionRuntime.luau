@@ -3,6 +3,8 @@ local Players=game:GetService("Players")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Core=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("RegionalRuntimeCore"))
 local C=require(script.Parent:WaitForChild("RuntimeProfile"))
+local World=require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("WorldManifest"))
+local Coordinates=require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("WorldCoordinates"))
 local Region={}
 local active={}
 local started=false
@@ -20,8 +22,15 @@ function Region.start()
                 local h=m and m:FindFirstChildOfClass("Humanoid")
                 if root and h and h.Health>0 then
                     local p,v=root.Position,root.AssemblyLinearVelocity
+                    local xyz={p.X,p.Y,p.Z}
+                    local layer=Coordinates.layer(World,xyz)
+                    player:SetAttribute("ObservedLayerId",layer)
+                    player:SetAttribute("DepthStuds",Coordinates.depth(World,xyz))
                     table.insert(samples,{id=tostring(player.UserId),position={p.X,p.Y,p.Z},velocity={v.X,v.Y,v.Z},
                         falling=(h.FloorMaterial==Enum.Material.Air and v.Y<0 and m:GetAttribute("MotionMode")~="climb" and h:GetState()~=Enum.HumanoidStateType.Swimming)})
+                else
+                    player:SetAttribute("ObservedLayerId",nil)
+                    player:SetAttribute("DepthStuds",nil)
                 end
             end
             local r=Core.activation(C.activation,samples,active,os.clock())
