@@ -46,7 +46,7 @@
       "T1-R08",
       "T1-R09"
     ],
-    "nextAction": "T1-RC01: autorização explícita do proprietário para publicar prévia de teste; executar Scene Sync oficial record=true no alvo staging, revisar versão e inventário, obter backup integral recuperável, preparar candidato real com boot staging-only e autorização restrita, publicar e readback apenas após gates. Nenhuma publicação confirmada.",
+    "nextAction": "RC01: confirmar Scene Sync no Place inicial corrigido pelo proprietário (85688010648427), revisar inventário/backup e preparar release jogável. Nenhuma publicação confirmada.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -167,12 +167,12 @@
   "deployment": {
     "staging": {
       "universeId": "10769712427",
-      "placeId": "8568801064842",
+      "placeId": "85688010648427",
       "version": null,
       "rc01": {
         "requested": true,
         "scope": "test_preview_only",
-        "baselineStatus": "dispatch_prepared",
+        "baselineStatus": "corrected_place_id_pending_remote_verification",
         "published": false,
         "remoteMutationAuthorized": false
       }
