@@ -20,7 +20,7 @@ jobs:
     environment: staging
     timeout-minutes: 20
     env:
-      CANDIDATE: 46594201fe56d6f49707088e3a919d20977d8f13
+      CANDIDATE: 8f30a1f54f233990347bf4d6c0bb454b6f974540
       PLAN: games/maps/entre-reinos/docs/sync/t2-r2-preview/target.json
       PREVIEW_TOOL: games/maps/entre-reinos/ops/t2_r2_preview.py
       EVIDENCE: dist/entre-reinos-t2-r2-preview
@@ -31,13 +31,13 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 46594201fe56d6f49707088e3a919d20977d8f13
+          ref: 8f30a1f54f233990347bf4d6c0bb454b6f974540
           path: preview-candidate
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: b712a6f6c44e3d91a891ab4db73294aa0e1dcaf9
+          ref: 46594201fe56d6f49707088e3a919d20977d8f13
           path: preview-rollback
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -50,10 +50,10 @@ jobs:
           test "$(jq -er .action "$PLAN")" = publish
           test "$(jq -er .candidate "$PLAN")" = "$CANDIDATE"
           test "$(git -C preview-candidate rev-parse HEAD)" = "$CANDIDATE"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46066704982" \
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46163091490" \
             --jq '.conclusion + " " + .head_sha + " " + .path' \
             | grep -Fx "success $CANDIDATE .github/workflows/ci.yml"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46066704862" \
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46163091485" \
             --jq '.conclusion + " " + .head_sha + " " + .path' \
             | grep -Fx "success $CANDIDATE .github/workflows/entre-reinos-t2-r2-engine-probe.yml"
       - run: python -m pip install Pillow==11.3.0
@@ -63,24 +63,24 @@ jobs:
       - name: Build only the approved Entre Reinos Place
         working-directory: preview-candidate
         run: python tools/workspace.py build --game entre-reinos --place main
-      - name: Build the exact v22 rollback file
+      - name: Build the exact v23 rollback file
         run: |
           (cd preview-rollback && python tools/workspace.py build --game entre-reinos --place main)
           mkdir -p "$EVIDENCE"
-          cp preview-rollback/dist/entre-reinos/main.rbxlx "$EVIDENCE/entre-reinos-v22-rollback.rbxlx"
-          printf 'cc9f62b5fdb13652474ce2b967d39a1869181f082ae598324c528e540483c126  %s\n' \
-            "$EVIDENCE/entre-reinos-v22-rollback.rbxlx" | sha256sum --check
-      - name: Archive v22 rollback before publishing
+          cp preview-rollback/dist/entre-reinos/main.rbxlx "$EVIDENCE/entre-reinos-v23-rollback.rbxlx"
+          printf '6c0ee657110082c5ed9e3b7a79a581632b1f6c34a0c795a173b537f1159b0dc7  %s\n' \
+            "$EVIDENCE/entre-reinos-v23-rollback.rbxlx" | sha256sum --check
+      - name: Archive v23 rollback before publishing
         uses: actions/upload-artifact@v4
         with:
-          name: entre-reinos-v22-rollback
-          path: dist/entre-reinos-t2-r2-preview/entre-reinos-v22-rollback.rbxlx
+          name: entre-reinos-v23-rollback
+          path: dist/entre-reinos-t2-r2-preview/entre-reinos-v23-rollback.rbxlx
           if-no-files-found: error
-      - name: Verify v22 backup and Scene Sync, then publish staging through Open Cloud
+      - name: Verify v23 backup and Scene Sync, then publish staging through Open Cloud
         env:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
         run: python "$PREVIEW_TOOL" publish --plan "$PLAN" --output "$EVIDENCE"
-      - name: Independently read the published revision, Scene Sync and script hashes
+      - name: Independently verify published revision, script hashes and native mesh sizes
         env:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
         run: python "$PREVIEW_TOOL" readback --plan "$PLAN" --output "$EVIDENCE"

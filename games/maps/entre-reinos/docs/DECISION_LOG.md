@@ -269,3 +269,4 @@ Correção v9 em desenvolvimento:
 ## 28/11/2026 — Árvores atrás do corredor
 
 - [FIXADO PELO CRIADOR] O playtest mobile da v23 mostrou a cena encoberta. Retirar as árvores do primeiro plano e manter os modelos visíveis atrás do corredor. Revisar a escala das copas. Preservar a coleta e o estado das fontes nos saves.
+- [AUTORIZADO PELO CRIADOR] Publicar `8f30a1f54f233990347bf4d6c0bb454b6f974540` no staging existente, substituindo a v23 para repetir o playtest da escolta. Preservar o rollback da v23, o ruleset 5 e os seis slots. [Protocolo](RUNNER_PROTOCOL.md#exceção-autorizada-para-a-escala-das-árvores)

@@ -9,6 +9,7 @@ from contextlib import redirect_stdout
 import hashlib
 import io
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -22,16 +23,33 @@ import scene_sync
 
 
 GAME = "entre-reinos"
-CANDIDATE = "46594201fe56d6f49707088e3a919d20977d8f13"
+CANDIDATE = "8f30a1f54f233990347bf4d6c0bb454b6f974540"
 STAGING_UNIVERSE = "10769712413"
 STAGING_PLACE = "90623742498445"
 # Verified with the official Place Provision inventory run 45681890920.
 OWNER = ("User", "8136365379")
 SCRIPT_CLASSES = {"Script", "LocalScript", "ModuleScript"}
-BASELINE_VERSION = 22
-BASELINE_DIGEST = "3e815508daf96d1faace1f57d6bbe24342a6bcb854e221dadfd4d629c1f48aa9"
-ROLLBACK_SHA = "b712a6f6c44e3d91a891ab4db73294aa0e1dcaf9"
-ROLLBACK_BUILD_SHA = "cc9f62b5fdb13652474ce2b967d39a1869181f082ae598324c528e540483c126"
+BASELINE_VERSION = 23
+BASELINE_DIGEST = "ff78362c635837a28da635f2b8c177151f3753b121905737cc8b784509c1f583"
+ROLLBACK_SHA = "46594201fe56d6f49707088e3a919d20977d8f13"
+ROLLBACK_BUILD_SHA = "6c0ee657110082c5ed9e3b7a79a581632b1f6c34a0c795a173b537f1159b0dc7"
+
+VEGETATION_READBACK = """
+do
+    local report = inventory()
+    local sizes = {}
+    local templates = assert(game:GetService("ServerStorage"):FindFirstChild("ERVegetation"))
+    for _, model in ipairs(templates:GetChildren()) do
+        for _, part in ipairs(model:GetChildren()) do
+            if part:IsA("MeshPart") then
+                sizes[model.Name .. "/" .. part.Name] = vec(part.MeshSize)
+            end
+        end
+    end
+    report.vegetationMeshSizes = sizes
+    return syncResult(report)
+end
+"""
 
 require = scene_sync.require
 
@@ -107,12 +125,16 @@ def vegetation_meshes(artifact):
         model_name = model.findtext("Properties/string[@name='Name']")
         for mesh in model.findall("Item[@class='MeshPart']"):
             name = mesh.findtext("Properties/string[@name='Name']")
-            meshes[f"{model_name}/{name}"] = mesh.findtext("Properties/Content[@name='MeshContent']/uri")
-    require(len(models) == 8 and len(meshes) == 12 and all(meshes.values()), "Incomplete vegetation templates")
+            size = [float(mesh.findtext(f"Properties/Vector3[@name='InitialSize']/{axis}", "0")) for axis in "XYZ"]
+            require(all(math.isfinite(value) and value > 0 for value in size), f"Invalid original mesh size: {name}")
+            uri = mesh.findtext("Properties/Content[@name='MeshContent']/uri")
+            require(bool(uri), f"Missing mesh reference: {name}")
+            meshes[f"{model_name}/{name}"] = {"uri": uri, "originalSize": size}
+    require(len(models) == 8 and len(meshes) == 12, "Incomplete vegetation templates")
     return meshes
 
 
-def verify_vegetation(expected, observed):
+def verify_vegetation(expected, observed, sizes):
     meshes = {}
     grass = False
     for row in observed["records"].values():
@@ -123,7 +145,13 @@ def verify_vegetation(expected, observed):
         path = [part["name"] for part in row["path"]]
         if len(path) == 3 and path[0] == "ERVegetation":
             meshes["/".join(path[1:])] = row["properties"].get("meshId")
-    require(meshes == expected, "Published vegetation mesh references differ from the checked build")
+    require(meshes == {name: mesh["uri"] for name, mesh in expected.items()},
+            "Published vegetation mesh references differ from the checked build")
+    require(sizes.keys() == expected.keys(), "Published original mesh sizes are incomplete")
+    for name, size in sizes.items():
+        require(len(size) == 3 and all(math.isclose(actual, planned, abs_tol=0.002)
+                    for actual, planned in zip(size, expected[name]["originalSize"])),
+                f"Published original mesh size differs from the checked build: {name}")
     require(grass, "Native grass is disabled in the published Terrain")
 
 
@@ -179,16 +207,19 @@ def readback(target, key, out):
     require(receipt["isPublished"] is True and receipt["candidate"] == CANDIDATE
             and receipt["universeId"] == target["universeId"] and receipt["placeId"] == target["placeId"],
             "Invalid publication receipt")
-    observed = scene_sync.capture(target, key)
+    report = scene_sync.task(target, key, VEGETATION_READBACK)
+    observed = scene_sync.normalize(report)
     scene_sync.write(out / "post-publish-inventory.json", observed)
     require(observed["loadedVersion"] == receipt["revision"], "Independent readback loaded a different revision")
     verify_scripts(receipt["scriptHashes"], observed)
-    verify_vegetation(receipt["vegetationMeshes"], observed)
+    sizes = report["vegetationMeshSizes"]
+    verify_vegetation(receipt["vegetationMeshes"], observed, sizes)
+    scene_sync.write(out / "vegetation-readback.json", sizes)
     require(observed["records"]["environment:workspace"]["StreamingEnabled"] is True,
             "Streaming disabled in published preview")
     proof = {k: receipt[k] for k in ("candidate", "universeId", "placeId", "revision", "artifactSha256")}
     proof.update(scriptsVerified=len(receipt["scriptHashes"]), vegetationMeshesVerified=len(receipt["vegetationMeshes"]),
-                 nativeGrass=True, sceneDigest=observed["stateDigest"],
+                 nativeMeshSizesVerified=len(sizes), nativeGrass=True, sceneDigest=observed["stateDigest"],
                  playUrl=f"https://www.roblox.com/games/{target['placeId']}")
     scene_sync.write(out / "readback.json", proof)
     print("PREVIEW_READBACK", json.dumps(proof), flush=True)

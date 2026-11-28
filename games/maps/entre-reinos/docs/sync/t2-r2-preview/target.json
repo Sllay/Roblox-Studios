@@ -1,9 +1,9 @@
 {
   "action": "publish",
-  "candidate": "46594201fe56d6f49707088e3a919d20977d8f13",
+  "candidate": "8f30a1f54f233990347bf4d6c0bb454b6f974540",
   "universeId": "10769712413",
   "placeId": "90623742498445",
-  "expectedVersion": 22,
-  "expectedDigest": "3e815508daf96d1faace1f57d6bbe24342a6bcb854e221dadfd4d629c1f48aa9",
+  "expectedVersion": 23,
+  "expectedDigest": "ff78362c635837a28da635f2b8c177151f3753b121905737cc8b784509c1f583",
   "confirmFullReplacement": true
 }
