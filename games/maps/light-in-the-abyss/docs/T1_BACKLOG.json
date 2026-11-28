@@ -138,20 +138,25 @@
       "dependsOn": [
         "T1-R05"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Terraces, ramps, perforated pillars, islands, arches and caves.",
       "evidence": [
         "checkpoints/T1-R06.md",
         "l1/detail-recipes.json",
-        "l1/detail-plan.json"
+        "l1/detail-plan.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198103942",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198103912",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46198103912/artifacts/15284950103"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "native_terrain_engine_roundtrip_unverified",
         "staging_remote_identity_and_access_unverified",
         "vertical_coordinate_envelope_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "35e420d1d3b9bb654261ffd6f44c12dddcf946dc",
+      "mergeCommit": "bbc8a3aa6e6aaa5475998feebf27ab6f4b8e86d6"
     },
     {
       "id": "T1-R07",

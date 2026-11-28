@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R06-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R06-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "6104238be6522af259a65cede59937e087729998",
   "engineering": {
     "season": "T1",
     "zone": "B02",
     "currentRun": "T1-R06",
-    "lastCheckpoint": "T1-R06-candidate",
+    "lastCheckpoint": "T1-R06-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -40,9 +40,10 @@
       "T1-R02",
       "T1-R03",
       "T1-R04",
-      "T1-R05"
+      "T1-R05",
+      "T1-R06"
     ],
-    "nextAction": "Validar receitas geológicas L1, ligação entre descidas, preservar rotas/vista/interface R05, compilar ROIs com costuras; R07 hidrologia/materiais após CI. Nenhuma escrita nativa.",
+    "nextAction": "Iniciar T1-R07: hidrologia e materiais sobre campo composto R06, preservar sólidos e rotas, validar contenção e drenagem; cobertura parcial, sem escrita Terrain remota.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -186,7 +187,7 @@
     "checkpoint": "docs/checkpoints/T1-R06.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -681,12 +682,41 @@
       "regressionReceipt": "bdc07d55b454f8ecf823b0592e6d4b99badad2588d6a7b927b6a9d5ed0171839"
     },
     "t1r06": {
-      "recipes": "docs/l1/detail-recipes.json",
+      "recipes": 10,
       "plan": "docs/l1/detail-plan.json",
       "fullVoxelCoverage": false,
       "engineVerified": false,
       "clientVerified": false,
-      "nativeTerrainWritten": false
+      "nativeTerrainWritten": false,
+      "commit": "bbc8a3aa6e6aaa5475998feebf27ab6f4b8e86d6",
+      "validatedCandidate": "35e420d1d3b9bb654261ffd6f44c12dddcf946dc",
+      "validatedMergeRef": "aac3c106fc2148f6913b40d0f6b38e8625109ae0",
+      "runs": [
+        46198103942,
+        46198103912
+      ],
+      "unitTests": 377,
+      "detailReceipt": "6714e19501b00350c716260a435aef8088d5a15f9e9cbf4a6b3f2f92090e594b",
+      "worldDigest": "dad88ffef371319a74d182dfb09fda88f0a3ee189d5ac126ac6d2b9b3a290379",
+      "recipeDigest": "941ef570fcf035199151ae17f57881ddb6816317bf27d0d1d4a2d9e87cd6f1e1",
+      "planDigest": "cc4929fbbfc5ff57ca87b617cfa25e0e07c2e06cf38c39ccf9b139b7f796d18a",
+      "features": 30,
+      "knownCells": 4608,
+      "packetCount": 9,
+      "formationProbes": 20,
+      "connectionSamples": 387,
+      "macroRouteSamples": 402,
+      "invalidatedChunks": 1307,
+      "seamMaxError": 0,
+      "detailArtifact": {
+        "id": 15284950103,
+        "retentionDays": 7
+      },
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "d5b93e0e8ee35a1325c470fc05f1482e900f1aba8812081aaab630d3f68a6502"
     }
   },
   "blockers": [
