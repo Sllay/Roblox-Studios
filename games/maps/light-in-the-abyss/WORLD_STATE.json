@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R18-candidate",
+  "checkpoint": "T0-R19-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
-  "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
+  "sourceBaselineCommit": "eaa8859f4f4ca0a4294a9c6cd44d0af25d2dc48c",
   "engineering": {
     "season": "T0",
     "zone": "Z05",
-    "currentRun": "T0-R18",
-    "lastCheckpoint": "T0-R18-candidate",
+    "currentRun": "T0-R19",
+    "lastCheckpoint": "T0-R19-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -32,9 +32,10 @@
       "T0-R14",
       "T0-R15",
       "T0-R16",
-      "T0-R17"
+      "T0-R17",
+      "T0-R18"
     ],
-    "nextAction": "Validar build reproduzível e rollback offline R18; avançar R19 sem liberar promoção remota.",
+    "nextAction": "Validar benchmark automatizado de descoberta e handoff R19; manter certificação de agentes LLM independentes e publicação remota bloqueadas até evidência real.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -117,8 +118,8 @@
   },
   "deployment": {
     "staging": {
-      "universeId": null,
-      "placeId": null,
+      "universeId": "10769712427",
+      "placeId": "8568801064842",
       "version": null
     },
     "production": {
@@ -143,7 +144,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R18.md",
+    "checkpoint": "docs/checkpoints/T0-R19.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -437,11 +438,19 @@
         "clientVerified": false
       }
     },
-    "releaseSafety": "tools/release_safety.py"
+    "releaseSafety": "tools/release_safety.py",
+    "r18": {
+      "commit": "eaa8859f4f4ca0a4294a9c6cd44d0af25d2dc48c",
+      "validatedCandidate": "dde9474f4223b6af811d6d91a2757f255106c110",
+      "runs": [
+        46184759594,
+        46184759598
+      ],
+      "remoteRollbackVerified": false
+    }
   },
   "blockers": [
     "no_connected_graphical_runtime",
-    "no_provisioned_place_ids",
     "asset_inventory_coverage_unverified",
     "vertical_coordinate_envelope_unverified",
     "durable_external_storage_not_configured",
@@ -456,7 +465,10 @@
     "datastore_live_unverified",
     "native_delta_writer_unverified",
     "complete_remote_rollback_source_missing",
-    "remote_release_adapter_unverified"
+    "remote_release_adapter_unverified",
+    "staging_remote_identity_and_access_unverified",
+    "production_place_ids_unconfigured",
+    "independent_llm_agent_certification_pending"
   ],
   "decisions": "docs/DECISIONS.md",
   "roadmap": "docs/ROADMAP.md",

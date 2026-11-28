@@ -16,3 +16,6 @@ commerce --request request.json --out dist/commerce-plan.json. Schema 1 fechado 
 
 ## Gate
 CI verifica build byte-idêntico, export/import/restore de CAS, negativas de tampering, target inexistente, baseline estrutural, produção, orçamento e bloqueio do deploy legado. Plan de staging/produção bloqueado é o resultado esperado enquanto faltam evidências. Esta RUN entrega preflight e proteção offline, não certificação runtime ou publicação.
+
+## Destino fornecido após R18
+O staging de Light in the Abyss foi indicado pelo dono e cadastrado na R19. A validação local dos IDs não prova associação Universe/Place, acesso Open Cloud, baseline nem backup completo. O gate fail-closed e a proibição do writer legado permanecem inalterados. Produção permanece sem IDs.

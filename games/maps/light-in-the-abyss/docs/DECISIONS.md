@@ -24,3 +24,6 @@ Gateway CLI/JSON e MCP opcional; SDF/CSG com Terrain nativo; chunks 3D; água h�
 - Q10: relatório auditou arquivos seletivos e docs, não árvore integral nem provas visuais; R01 revalidar baseline de código focado na tarefa; não refazer toda pesquisa.
 - Q11: limitações de água nativa e comportamento anômalo da L2; R12 laboratório e regra explícita de fluxo.
 - Q12: políticas de deltas persistentes, mundo-base compartilhado versus alterações por servidor, conflitos de jogadores; R17 contratos, implementação de destruição posterior.
+
+## 2026-11-28 — destino de testes informado pelo dono
+Light in the Abyss: Universe 10769712427, Place 8568801064842, staging/main, para testes e avaliação por temporada. Q09 parcialmente resolvida; produção sem IDs. Não é comprovação de acesso, publicação, backup ou autorização de gastos. A fonte operacional é deploy.targets.json; WORLD_STATE espelha os IDs e mantém versão desconhecida.

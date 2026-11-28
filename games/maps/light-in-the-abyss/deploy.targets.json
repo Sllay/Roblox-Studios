@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "environments": {
     "staging": {
-      "universeId": null,
+      "universeId": "10769712427",
       "placeIds": {
-        "main": null
+        "main": "8568801064842"
       }
     },
     "production": {

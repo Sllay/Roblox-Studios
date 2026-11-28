@@ -13,7 +13,7 @@ Status: planejada (não implementação). A arquitetura raiz do Roblox Studios I
 - Character: rig blocky fixo, animação por Animator/camadas, IK, queda/impacto, escalada, ragdoll, material footsteps, sockets. Fábrica e validadores em plataforma; perfil, clips, parâmetros e feedback do jogo em T1A.
 - CurseField: contrato de amostragem e exposição acumulada separado de feedback visual; comportamento original do jogo calibrado em T1A e por camada.
 - Segurança: read-only e staging-write separados, produção e gastos exigem gates próprios. Nenhuma credencial em Git. Sem executar scripts de packs.
-- Place: local template main apenas, nenhum Universe/Place provisionado ou associado. Preferir continuidade de um Place até benchmark; alternativa multi-Place com transições explícitas e estado compartilhado dentro da experiência.
+- Place: local template main apenas, staging designado pelo dono em deploy.targets.json; identidade/acesso e baseline remotos ainda não verificados. Produção não configurada. Preferir continuidade de um Place até benchmark; alternativa multi-Place com transições explícitas e estado compartilhado dentro da experiência.
 
 ## Contratos a implementar (nomes ilustrativos, não comandos disponíveis)
 CapabilitySpec, TypedPlan, JobReceipt, EvidenceRef, ProjectContext, WorldManifest, WorldChunk, StructureRef, MaterialField, HydroGraph, SurfacePoint, PropInstance, AssetRef, RigProfile, MotionClip, FootstepProfile, ZoneProfile, LayerBoundary, SpawnAnchor, PlayerSave, TerrainDelta, MigrationReceipt.
