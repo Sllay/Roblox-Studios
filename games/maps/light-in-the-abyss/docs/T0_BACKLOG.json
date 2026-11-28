@@ -510,8 +510,8 @@
         "T0-R17",
         "T0-R18"
       ],
-      "status": "blocked",
-      "acceptance": "Benchmark cego multiagente, reuso, sem duplicação, handoff.",
+      "status": "complete",
+      "acceptance": "Escopo atual aprovado pelo dono: agente único, descoberta, reuso, sem duplicação e handoff por processos independentes. Certificação por LLMs distintos adiada.",
       "evidence": [
         "checkpoints/T0-R19.md",
         "../../../../tests/test_agent_certification.py",
@@ -520,11 +520,13 @@
         "https://github.com/Sllay/Roblox-Studios/issues/35"
       ],
       "maturity": "M3",
-      "blockers": [
-        "independent_llm_agent_certification_pending"
-      ],
+      "blockers": [],
       "verifiedCommit": "6ba2e6bfbac2eceb450e842b2ca1a221b1140690",
-      "mergeCommit": "b8fb7141817f8a265086ce4d6138beba08f65f9e"
+      "mergeCommit": "b8fb7141817f8a265086ce4d6138beba08f65f9e",
+      "runtimeNotApplicable": true,
+      "deferredValidation": [
+        "independent_llm_agent_certification"
+      ]
     },
     {
       "id": "T0-R20",
@@ -533,11 +535,17 @@
       "dependsOn": [
         "T0-R19"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Mundo laboratório integrado, restore por digest, ciclo completo e gates runtime separados.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R20.md",
+        "../../../../tests/test_certification_world.py"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "remote_runtime_certification_unavailable"
+      ]
     }
   ]
 }

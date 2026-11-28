@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R19-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "eaa8859f4f4ca0a4294a9c6cd44d0af25d2dc48c",
+  "checkpoint": "T0-R20-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "eaf65c7ab83debd0804d8644e7a16a2a5398235f",
   "engineering": {
     "season": "T0",
     "zone": "Z05",
-    "currentRun": "T0-R19",
-    "lastCheckpoint": "T0-R19-offline-verified",
+    "currentRun": "T0-R20",
+    "lastCheckpoint": "T0-R20-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -33,9 +33,10 @@
       "T0-R15",
       "T0-R16",
       "T0-R17",
-      "T0-R18"
+      "T0-R18",
+      "T0-R19"
     ],
-    "nextAction": "Executar e comparar duas sessões independentes de agentes no gate https://github.com/Sllay/Roblox-Studios/issues/35 antes de R20. Staging configurado, sem autoridade de publicação.",
+    "nextAction": "Validar ciclo integrado de laboratório, edição, inspeção, CAS/restore, handoff e build; preservar gates Roblox remotos e certificação de agentes distintos como evolução futura.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -144,10 +145,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R19.md",
+    "checkpoint": "docs/checkpoints/T0-R20.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -459,7 +460,10 @@
       "unitTests": 370,
       "processHandoffVerified": true,
       "independentAgentVerified": false,
-      "issue": "https://github.com/Sllay/Roblox-Studios/issues/35"
+      "issue": "https://github.com/Sllay/Roblox-Studios/issues/35",
+      "scopeDecision": "owner_approved_single_agent_for_now",
+      "scopeDecisionCheckpoint": "eaf65c7ab83debd0804d8644e7a16a2a5398235f",
+      "deferredFutureValidation": "independent_llm_agent_certification"
     }
   },
   "blockers": [
@@ -480,8 +484,7 @@
     "complete_remote_rollback_source_missing",
     "remote_release_adapter_unverified",
     "staging_remote_identity_and_access_unverified",
-    "production_place_ids_unconfigured",
-    "independent_llm_agent_certification_pending"
+    "production_place_ids_unconfigured"
   ],
   "decisions": "docs/DECISIONS.md",
   "roadmap": "docs/ROADMAP.md",

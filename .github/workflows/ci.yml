@@ -105,6 +105,15 @@ jobs:
             dist/release-staging-plan.json
           retention-days: 7
           if-no-files-found: error
+      - name: R20 integrated certification world and release binding
+        run: |
+          R20_RELEASE_BUNDLE=dist/release-r18 R20_EVIDENCE_DIR=dist/certification-r20 python tests/test_certification_world.py -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: certification-world-r20-offline
+          path: dist/certification-r20/
+          retention-days: 7
+          if-no-files-found: error
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:

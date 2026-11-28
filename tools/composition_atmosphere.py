@@ -284,7 +284,7 @@ def output(report,out,extra=None):
     finally:
         if tmp.exists():shutil.rmtree(tmp)
 
-def lab(fix,index=None):
+def lab(fix,index=None,*,include_packets=False):
     # One genuine dependency chain, rather than five unrelated success flags.
     p=load(fix/"composition-profile.json");base=load(fix/"ecology-lab.json")
     w,geo=compile_recipes(base,load(fix/"composition-geology.json"))
@@ -311,7 +311,8 @@ def lab(fix,index=None):
            "ecologyPlanDigest":eco["planDigest"],"ecologyPlacements":len(eco["placements"]),
            "countsBySurface":eco["countsBySurface"],"compositionDigest":r["compositionDigest"],
            "knownCells":v.known,"runtimeCertified":False}
-    return v,eco,r,proof,idx
+    result=(v,eco,r,proof,idx)
+    return (*result,packets) if include_packets else result
 
 def read_json(path):
     with Path(path).open("rb") as f:raw=f.read(64*1024*1024+1)
