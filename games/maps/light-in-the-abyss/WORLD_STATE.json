@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R02-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "e58e3e70da9460d04367074cb5c1039c573bcc1c",
+  "checkpoint": "T1-R03-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "86e1cb1557b53d54c5598cb9a0f34691f77568e0",
   "engineering": {
     "season": "T1",
-    "zone": "A02",
-    "currentRun": "T1-R02",
-    "lastCheckpoint": "T1-R02-offline-verified",
+    "zone": "A03",
+    "currentRun": "T1-R03",
+    "lastCheckpoint": "T1-R03-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -39,7 +39,7 @@
       "T1-R01",
       "T1-R02"
     ],
-    "nextAction": "Iniciar T1-R03: spawn, save versionado, morte, respawn e campo contínuo de exposição à ascensão; reusar RuntimeService e RegionalRuntimeCore sem duplicação; DataStore remoto permanece bloqueado.",
+    "nextAction": "Validar política de exposição, morte idempotente, save versionado e spawn same-layer; preservar DataStore desabilitado, calibrar maldição em cliente real; T1-R04 após gate offline.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -171,10 +171,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R02.md",
+    "checkpoint": "docs/checkpoints/T1-R03.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -585,6 +585,13 @@
         "sha256": "4bf1d2dc901e1670792b07c4e5fded863bdc6998ab91d1342cc3d248a256f4c5"
       },
       "regressionReceipt": "84df5a8f141894e42477946305b6b9ee39d8f0aa7c9988df8c8ec35116e750a1"
+    },
+    "t1r03": {
+      "policy": "game/places/main/src/ReplicatedStorage/SurvivalPolicy.luau",
+      "persistenceMode": "session-only",
+      "engineVerified": false,
+      "clientVerified": false,
+      "datastoreVerified": false
     }
   },
   "blockers": [

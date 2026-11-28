@@ -9,7 +9,9 @@ return {
     autosaveSeconds=35,
     defaultLayer=W.layers[1].id,
     defaultAnchor="lab-start",
-    migrations={}, -- explicit version -> oldLayer:oldAnchor -> {layerId,anchorId}
+    migrations={["lab-v1"]={["lab:lab-start"]={layerId=W.layers[1].id,anchorId="lab-start"}}},
+    persistentTarget=nil, -- explicit reviewed target required before enabling DataStore
+    curseRelief={}, -- no fabricated safe zone geometry
     activation={
         bounds=W.bounds, -- provisional logical envelope, NOT engine-certified
         regionStuds=W.regionStuds,budget=64,nearRadius=1,fallSamples=8,

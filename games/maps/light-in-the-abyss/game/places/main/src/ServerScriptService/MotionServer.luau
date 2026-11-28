@@ -5,6 +5,7 @@ local RunService=game:GetService("RunService")
 local PhysicsService=game:GetService("PhysicsService")
 local Core=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("CharacterMotionCore"))
 local C=Core.Config
+local Survival=require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("SurvivalPolicy"))
 local Motion={}
 local states={}
 local started=false
@@ -242,7 +243,7 @@ local function step(s,dt,now)
     else
         s.stamina=Core.stamina(s.stamina,false,dt,grounded)
         local sprint=s.sprint and now<=s.sprintLease
-        s.h.WalkSpeed=if sprint then C.runSpeed else C.walkSpeed
+        s.h.WalkSpeed=(if sprint then C.runSpeed else C.walkSpeed)*Survival.speedMultiplier(s.model:GetAttribute("CurseDose") or 0)
         if swim then s.fallSpeed=0
         elseif not grounded then s.fallSpeed=math.max(s.fallSpeed,-vel.Y)
         elseif not s.wasGrounded then

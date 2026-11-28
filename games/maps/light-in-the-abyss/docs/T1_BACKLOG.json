@@ -60,11 +60,19 @@
       "dependsOn": [
         "T1-R02"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Safe spawn, versioned saves/migration, death and continuous curse exposure.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T1-R03.md",
+        "../game/tests/survival_policy.luau"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "datastore_live_unverified",
+        "motion_client_physics_unverified",
+        "staging_remote_identity_and_access_unverified"
+      ]
     },
     {
       "id": "T1-R04",

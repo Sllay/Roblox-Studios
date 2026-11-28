@@ -27,3 +27,6 @@ Perfil global WorldManifest/WorldCoordinates consumido pelo RuntimeProfile e Reg
 
 ## T1-R02 — integração de personagem
 Rig R15 blocky fixo reutilizado; roupas-base via paletas internas (sem asset externo). CharacterControls coordena inputs e leases; MotionServer recebe snapshot atômico, mantém autoridade de contato e física. Câmera Classic nativa com limites de zoom e feedback local de aterrissagem por CameraOffset amortecido. Controles de movimento/nado nativos, ações extras CAS touch/PC/gamepad, reset ao perder foco, menu, troca de personagem. Motor e cliente não certificados.
+
+## T1-R03 — Survival
+RuntimeService conserva única sessão, lease/fencing R17 e spawn com suporte, espaço e reserva. SurvivalPolicy adiciona validação da identidade de camada/âncora e exposição por episódio de ascensão, intensidade contínua em profundidade e alívio espacial opcional. Servidor amostra root real, rejeita descontinuidades, não aceita RemoteEvent de exposição/progresso. Atributos replicados de estágio/intensidade alimentam postura e velocidade; sem dano ou morte artificial por maldição no candidato. Reinício por vida, não persiste dose. Save lógico por anchor/version; DataStore permanece session-only.

@@ -41,7 +41,7 @@ function Controller.start()
             Rig.applyPalette(model,Profile,Profile.defaultPalette)
             Motion.attach(player,model)
             h.Died:Once(function()
-                Runtime.death(player)
+                Runtime.death(player,model)
                 task.delay(Players.RespawnTime,function()
                     if active[player]==state and state.generation==generation and player.Parent==Players then
                         spawnCharacter(true)

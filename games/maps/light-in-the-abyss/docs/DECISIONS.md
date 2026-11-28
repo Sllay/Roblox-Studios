@@ -38,3 +38,6 @@ Identidade de camadas: IDs internos l1–l7 compatíveis com Spatial Core; displ
 
 ## T1-R02 — perfil candidato
 Manter R15 blocky abyss-blocky-v1 (15 partes visíveis + root, 15 juntas e 15 sockets), roupa-base via paleta; não afirmar comparação engine/cliente nem aprovar visual. Câmera nativa Classic, zoom 4–22 studs, sem scriptable; resposta local discreta de aterrissagem. Inputs extras agrupados atomicamente e limitados, movimento/nado nativos. Ajustes de UX sujeitos a teste touch/PC real.
+
+## T1-R03 — maldição e persistência provisórias
+Sem dano/morte por maldição até calibração real. Tolerância vertical 8 studs por episódio, rearmar após descida de 8 studs; intensidade contínua por profundidade, dose 0–100, estágios 20/45/75, recuperação lenta em chão parado, regiões de alívio opcionais sem coordenadas fabricadas. Dose por vida e não persistida; movimento terrestre reduz no máximo 20%, postura/respiração local discretas. Nenhum desbloqueio automático de camadas, nenhuma punição por teleporte/reset explícito; amostras descontínuas reiniciam referência sem zerar dose (não constitui anticheat certificado). Save v2 com migração explícita lab-v1 -> t1-foundation-v1, apenas l1/lab-start no candidato; DataStore desabilitado até aprovação de target e teste real.
