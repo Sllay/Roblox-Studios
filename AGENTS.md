@@ -126,3 +126,6 @@ Use tools/composition_atmosphere.py e docs/COMPOSITION_ATMOSPHERE.md. Reserve vi
 
 ## T0-R15 — Character Foundation
 Use tools/character_rig.py --check e docs/CHARACTER_FOUNDATION.md. Rig R15 blocky candidato, profile único, sockets e appearance server-only. Sem avatar externo, sem decisão final antes de benchmark engine/client. Probe pinado staging sem salvar.
+
+## T0-R16 — Character Motion
+Use tools/character_motion.py e docs/CHARACTER_MOTION.md. Core portátil executado na VM Luau; pose local PreSimulation, física server-owned em climb/ragdoll, intents limitados e lease. Sem IDs de áudio inventados ou claims runtime sem cliente. Preserve R15 lifecycle e contrato de joints.

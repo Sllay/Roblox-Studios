@@ -369,18 +369,22 @@
       "dependsOn": [
         "T0-R02"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "R15 blocky fixo candidato, sockets, bloquear aparência externa; comparar rig.",
       "evidence": [
         "checkpoints/T0-R15.md",
-        "../../../../docs/CHARACTER_FOUNDATION.md"
+        "../../../../docs/CHARACTER_FOUNDATION.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46181843755",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46181843744"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "rig_engine_comparison_not_executed",
         "no_provisioned_place_ids"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "69f4173bddad16769ba23a215e92812fdf065610",
+      "mergeCommit": "13778d20fd1c44ec0261641c1b7e27e20c0b39a0"
     },
     {
       "id": "T0-R16",
@@ -389,11 +393,18 @@
       "dependsOn": [
         "T0-R15"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Motion stack, IK, landing, climbing, ragdoll, passos material/marker, regressão e runtime gate.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R16.md",
+        "../../../../docs/CHARACTER_MOTION.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "motion_client_physics_unverified",
+        "footstep_audio_assets_unresolved"
+      ]
     },
     {
       "id": "T0-R17",

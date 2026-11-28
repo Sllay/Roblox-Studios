@@ -32,6 +32,14 @@ jobs:
         run: bash tools/install-luau.sh
       - name: Compile-check all Luau sources
         run: python tools/script_quality.py
+      - name: Execute R16 portable motion regression
+        run: python tools/character_motion.py --out dist/character-motion/receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: character-motion-offline
+          path: dist/character-motion/
+          retention-days: 7
+          if-no-files-found: error
       - name: Compile composed Scene Patch
         run: |
           PYTHONPATH=tools python - <<'PY'
