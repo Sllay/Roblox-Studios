@@ -44,3 +44,6 @@ Sem dano/morte por maldição até calibração real. Tolerância vertical 8 stu
 
 ## T1-R04 — candidato ambiental
 Bandas provisórias 0/128/512 studs, transição contínua, luz por cliente sem efeitos caros; até 3 loops ambientais, 2 one-shots locais, nenhum asset ID inventado. Telemetria local agregada 30 s, sem PII ou tráfego. HUD discreto de profundidade, modo, stamina de escalada e maldição quando pertinente; orientação no lab sem waypoint global inventado. Pool nativo apenas Studio Play em volume reservado vazio, demais peças estáticas do lab descartáveis; não é terreno L1 nem certificação jogável. R05 substituirá lab conforme plano de macrogeometria.
+
+## T1-R05 — layout provisório
+Manter envelope 2048 x 2048, superfície Y=0, profundidade 512, seed 712, resolução 4, chunk 32, halo 2 células. Poço principal alarga em direção à superfície (raio 200 no fundo / 340 em Y128), dois lobos assimétricos, quatro elevações baixas e duas rotas iniciais norte/oeste. Macro rampas largas e vistas verificadas em amostras offline, não garantem jogabilidade; R06 elimina aparência geométrica e completa trajetos. Região central inferior livre reservada para L2, não definida nem acessível por transição. Não gerar tudo em memória, nem tratar desconhecido como ar; sem escrita nativa ou promoção de laboratório.

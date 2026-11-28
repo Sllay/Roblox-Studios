@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "worldVersion": "t1-foundation-v1",
+  "status": "macro_candidate_offline",
+  "routes": [
+    {
+      "id": "north-descent",
+      "featureId": "north-macro-descent",
+      "axis": "z",
+      "center": 0,
+      "from": -352,
+      "to": -64,
+      "fromY": 0,
+      "toY": -112,
+      "halfClearance": 8
+    },
+    {
+      "id": "west-descent",
+      "featureId": "west-macro-descent",
+      "axis": "x",
+      "center": 88,
+      "from": -352,
+      "to": -96,
+      "fromY": 0,
+      "toY": -96,
+      "halfClearance": 8
+    }
+  ],
+  "views": [
+    {
+      "id": "east-rim",
+      "from": [
+        360,
+        28,
+        0
+      ],
+      "to": [
+        0,
+        -160,
+        0
+      ]
+    }
+  ],
+  "futureInterface": {
+    "layerId": "l2",
+    "status": "reserved_not_connected",
+    "sampleY": -510,
+    "openRadius": 64,
+    "centerXZ": [
+      0,
+      0
+    ]
+  },
+  "rois": [
+    {
+      "id": "north-rim",
+      "bounds": [
+        -32,
+        -32,
+        -320,
+        32,
+        32,
+        -256
+      ]
+    },
+    {
+      "id": "west-rim",
+      "bounds": [
+        -320,
+        -64,
+        64,
+        -256,
+        0,
+        96
+      ]
+    },
+    {
+      "id": "lower-interface",
+      "bounds": [
+        -32,
+        -512,
+        -32,
+        32,
+        -480,
+        32
+      ]
+    }
+  ]
+}

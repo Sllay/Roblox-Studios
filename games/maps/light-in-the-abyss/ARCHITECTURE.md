@@ -33,3 +33,6 @@ RuntimeService conserva única sessão, lease/fencing R17 e spawn com suporte, e
 
 ## T1-R04 — experiência ambiental
 ExplorationPolicy reutiliza contrato RGB/fog/brightness/audioCues da composição R14 em bandas de profundidade candidatas, interpoladas continuamente; cliente local aplica iluminação e mistura limitada de cues aprovados. MotionMode/DepthStuds/CurseStage existentes alimentam interface mínima. Telemetria local por janela (frame ms médio, p95 aproximado, >33 ms, estados, tempo) sem RemoteEvent. Laboratório separado do mundo sem geração L1; pool Terrain somente Studio Play com verificação de volume vazio, sem escrita persistente. Nenhuma certificação visual/áudio/runtime real.
+
+## T1-R05 — macrogeometria L1
+Fonte canônica: docs/l1/macro-world.json (Spatial Core CSG), macro-plan.json (rotas/vista/interface/ROIs), macro-materials.json (rocha provisória). Continental mass, quatro elevações, poço principal e dois lobos, duas descidas iniciais. Geração lazy por chunk e observatory em ROIs limitadas; nenhuma equivalência entre cobertura parcial e terreno integral. Interface L2 é abertura reservada, não conexão implementada. Lab R04 permanece no Place candidato, sem publish. R06 refina geologia, conexão e relevo, R07 materiais/água.

@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R04-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "fa962619c3f9a4e37f84f53d0f697c749c7832ac",
+  "checkpoint": "T1-R05-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "2b7e21cf0a6e2c22431d1a5e8022c09914946565",
   "engineering": {
     "season": "T1",
-    "zone": "A04",
-    "currentRun": "T1-R04",
-    "lastCheckpoint": "T1-R04-offline-verified",
+    "zone": "B01",
+    "currentRun": "T1-R05",
+    "lastCheckpoint": "T1-R05-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -41,7 +41,7 @@
       "T1-R03",
       "T1-R04"
     ],
-    "nextAction": "Iniciar T1-R05: macrogeometria L1, superfície/borda aberta, rotas e vistas, limites e interface L2, usando spatial_core, geology_operators, terrain_compiler e observatory; não promover lab como terreno final. T1A encerrada offline, gates reais permanecem.",
+    "nextAction": "Validar macrogeometria L1, duas rotas candidatas, vista e interface reservada; compilar ROIs nativos offline, medir costuras; R06 detalha formações e continuidade. Nenhum terreno remoto.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -58,7 +58,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "candidate_offline",
+        "status": "macro_candidate_offline",
         "bounds": [
           -1024,
           -512,
@@ -68,7 +68,11 @@
           1024
         ],
         "worldVersion": "t1-foundation-v1",
-        "zones": [],
+        "zones": [
+          "north-rim",
+          "west-rim",
+          "lower-interface"
+        ],
         "evidence": [],
         "displayName": "L1"
       },
@@ -143,7 +147,10 @@
       1024,
       256,
       1024
-    ]
+    ],
+    "macroSpec": "docs/l1/macro-world.json",
+    "macroPlan": "docs/l1/macro-plan.json",
+    "macroMaterials": "docs/l1/macro-materials.json"
   },
   "deployment": {
     "staging": {
@@ -173,10 +180,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R04.md",
+    "checkpoint": "docs/checkpoints/T1-R05.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -630,6 +637,15 @@
         "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
       },
       "regressionReceipt": "85ae9e8e0d0c228c71844cc6aa76d15a80d94449e25fc23c1ba0fa44413df795"
+    },
+    "t1r05": {
+      "spec": "docs/l1/macro-world.json",
+      "plan": "docs/l1/macro-plan.json",
+      "profile": "docs/l1/macro-materials.json",
+      "fullVoxelCoverage": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "nativeTerrainWritten": false
     }
   },
   "blockers": [

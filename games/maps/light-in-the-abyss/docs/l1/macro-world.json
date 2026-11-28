@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "seed": 712,
+  "bounds": [
+    -1024,
+    -512,
+    -1024,
+    1024,
+    256,
+    1024
+  ],
+  "chunkCells": 8,
+  "haloCells": 2,
+  "bandStuds": 8,
+  "nodes": [
+    {
+      "id": "l1",
+      "kind": "layer",
+      "parent": null,
+      "bounds": [
+        -1024,
+        -512,
+        -1024,
+        1024,
+        256,
+        1024
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "continental-mass",
+      "node": "l1",
+      "order": 0,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          -1024,
+          -512,
+          -1024,
+          1024,
+          0,
+          1024
+        ]
+      }
+    },
+    {
+      "id": "surface-ridge-1",
+      "node": "l1",
+      "order": 11,
+      "op": "union",
+      "shape": {
+        "kind": "ellipsoid",
+        "center": [
+          -660,
+          -12,
+          -460
+        ],
+        "radii": [
+          230,
+          52,
+          250
+        ]
+      },
+      "noise": {
+        "amplitude": 4,
+        "wavelength": 96,
+        "seedOffset": 1
+      }
+    },
+    {
+      "id": "surface-ridge-2",
+      "node": "l1",
+      "order": 12,
+      "op": "union",
+      "shape": {
+        "kind": "ellipsoid",
+        "center": [
+          570,
+          -8,
+          -450
+        ],
+        "radii": [
+          240,
+          40,
+          190
+        ]
+      },
+      "noise": {
+        "amplitude": 4,
+        "wavelength": 96,
+        "seedOffset": 2
+      }
+    },
+    {
+      "id": "surface-ridge-3",
+      "node": "l1",
+      "order": 13,
+      "op": "union",
+      "shape": {
+        "kind": "ellipsoid",
+        "center": [
+          500,
+          -18,
+          560
+        ],
+        "radii": [
+          300,
+          72,
+          240
+        ]
+      },
+      "noise": {
+        "amplitude": 4,
+        "wavelength": 96,
+        "seedOffset": 3
+      }
+    },
+    {
+      "id": "surface-ridge-4",
+      "node": "l1",
+      "order": 14,
+      "op": "union",
+      "shape": {
+        "kind": "ellipsoid",
+        "center": [
+          -570,
+          -14,
+          590
+        ],
+        "radii": [
+          260,
+          48,
+          230
+        ]
+      },
+      "noise": {
+        "amplitude": 4,
+        "wavelength": 96,
+        "seedOffset": 4
+      }
+    },
+    {
+      "id": "main-abyss",
+      "node": "l1",
+      "order": 100,
+      "op": "subtract",
+      "shape": {
+        "kind": "tapered_column",
+        "centerXZ": [
+          0,
+          0
+        ],
+        "minY": -512,
+        "maxY": 128,
+        "bottomRadius": 200,
+        "topRadius": 340
+      }
+    },
+    {
+      "id": "east-scallop",
+      "node": "l1",
+      "order": 110,
+      "op": "subtract",
+      "shape": {
+        "kind": "tapered_column",
+        "centerXZ": [
+          108,
+          -30
+        ],
+        "minY": -480,
+        "maxY": 100,
+        "bottomRadius": 100,
+        "topRadius": 220
+      },
+      "noise": {
+        "amplitude": 8,
+        "wavelength": 88,
+        "seedOffset": 101
+      }
+    },
+    {
+      "id": "west-scallop",
+      "node": "l1",
+      "order": 120,
+      "op": "subtract",
+      "shape": {
+        "kind": "tapered_column",
+        "centerXZ": [
+          -84,
+          76
+        ],
+        "minY": -448,
+        "maxY": 104,
+        "bottomRadius": 88,
+        "topRadius": 216
+      },
+      "noise": {
+        "amplitude": 8,
+        "wavelength": 96,
+        "seedOffset": 102
+      }
+    },
+    {
+      "id": "north-entry-clearance",
+      "node": "l1",
+      "order": 200,
+      "op": "subtract",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          -36,
+          -48,
+          -352,
+          36,
+          12,
+          -272
+        ]
+      }
+    },
+    {
+      "id": "north-macro-descent",
+      "node": "l1",
+      "order": 210,
+      "op": "union",
+      "shape": {
+        "kind": "ramp",
+        "bounds": [
+          -32,
+          -144,
+          -352,
+          32,
+          0,
+          -64
+        ],
+        "axis": "z",
+        "lowTop": 0,
+        "highTop": -112
+      }
+    },
+    {
+      "id": "west-entry-clearance",
+      "node": "l1",
+      "order": 220,
+      "op": "subtract",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          -352,
+          -52,
+          52,
+          -252,
+          12,
+          124
+        ]
+      }
+    },
+    {
+      "id": "west-macro-descent",
+      "node": "l1",
+      "order": 230,
+      "op": "union",
+      "shape": {
+        "kind": "ramp",
+        "bounds": [
+          -352,
+          -128,
+          60,
+          -96,
+          0,
+          116
+        ],
+        "axis": "x",
+        "lowTop": 0,
+        "highTop": -96
+      }
+    }
+  ]
+}
