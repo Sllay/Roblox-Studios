@@ -36,8 +36,8 @@
       "resource": null
     },
     {
-      "id": "surface-pine",
-      "assetModelKey": "d0d5068a858261c2050eaf0daff07d754876516ced210ecb0755f093a2916311",
+      "id": "surface-columnar-tree",
+      "assetModelKey": "73dd4136967d9ff65ed25fa88e5f72ff9827ff87479c088efd405b3f38a5b101",
       "surfaces": [
         "floor"
       ],
@@ -97,7 +97,7 @@
     },
     {
       "id": "wall-bush",
-      "assetModelKey": "39f2ad0bb8ca42c38bd1acb302ff4fc044279c13bac6cda602768ae5aa2c106a",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
       "surfaces": [
         "wall"
       ],
@@ -125,7 +125,7 @@
     },
     {
       "id": "ceiling-bush",
-      "assetModelKey": "39f2ad0bb8ca42c38bd1acb302ff4fc044279c13bac6cda602768ae5aa2c106a",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
       "surfaces": [
         "ceiling"
       ],

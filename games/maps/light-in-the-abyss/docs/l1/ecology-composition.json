@@ -111,7 +111,9 @@
   "detailAssetsDeferred": [
     "Stone",
     "Stick",
-    "Log"
+    "Log",
+    "Tree_10",
+    "Bush_03"
   ],
   "assetImportAuthorized": false
 }

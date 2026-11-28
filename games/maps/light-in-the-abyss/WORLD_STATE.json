@@ -779,7 +779,14 @@
       "assetImportAuthorized": false,
       "engineVerified": false,
       "clientVerified": false,
-      "fullVoxelCoverage": false
+      "fullVoxelCoverage": false,
+      "deferredAssets": [
+        "Stone",
+        "Stick",
+        "Log",
+        "Tree_10",
+        "Bush_03"
+      ]
     }
   },
   "blockers": [

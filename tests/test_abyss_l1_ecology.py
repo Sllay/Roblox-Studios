@@ -16,6 +16,7 @@ class L1EcologyTests(unittest.TestCase):
             a=reviewed_asset(index,r["assetModelKey"])
             self.assertEqual(a["sourceProject"],"mapa-principal")
             self.assertFalse(a["importAuthorized"])
+        self.assertEqual({reviewed_asset(index,r["assetModelKey"])["name"] for r in p["rules"]},{"Bush_01","Tree_01","Tree_08"})
     def test_vista_resolves_known_geometry(self):
         data=bytearray()
         for x in range(8):
