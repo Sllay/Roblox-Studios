@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "worldId": "spatial-lab",
+  "seed": 712,
+  "bounds": [
+    -128,
+    -128,
+    -128,
+    128,
+    128,
+    128
+  ],
+  "chunkCells": 8,
+  "haloCells": 2,
+  "bandStuds": 8,
+  "nodes": [
+    {
+      "id": "layer-lab",
+      "kind": "layer",
+      "parent": null,
+      "bounds": [
+        -128,
+        -128,
+        -128,
+        128,
+        128,
+        128
+      ]
+    },
+    {
+      "id": "region-lab",
+      "kind": "region",
+      "parent": "layer-lab",
+      "bounds": [
+        -96,
+        -96,
+        -96,
+        96,
+        96,
+        96
+      ]
+    },
+    {
+      "id": "structure-lab",
+      "kind": "structure",
+      "parent": "region-lab",
+      "bounds": [
+        -80,
+        -80,
+        -80,
+        80,
+        80,
+        80
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "rock",
+      "node": "structure-lab",
+      "order": 1,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          -20,
+          -40,
+          -20,
+          20,
+          40,
+          20
+        ]
+      }
+    },
+    {
+      "id": "cave",
+      "node": "structure-lab",
+      "order": 2,
+      "op": "subtract",
+      "shape": {
+        "kind": "capsule",
+        "a": [
+          -35,
+          0,
+          0
+        ],
+        "b": [
+          35,
+          0,
+          0
+        ],
+        "radius": 8
+      }
+    },
+    {
+      "id": "island",
+      "node": "structure-lab",
+      "order": 3,
+      "op": "union",
+      "shape": {
+        "kind": "sphere",
+        "center": [
+          48,
+          48,
+          48
+        ],
+        "radius": 9
+      }
+    }
+  ]
+}
