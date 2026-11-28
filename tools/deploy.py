@@ -162,6 +162,8 @@ def request_json(url, key, *, method="GET", data=None, content_type=None):
 def publish(target, key):
     if target.get("fullPlaceBuildAuthoritative") is not True:
         raise WorkspaceError("Full Place replacement blocked: repository is not declared authoritative for this Place")
+    if target.get("game") == "light-in-the-abyss":
+        raise WorkspaceError("R18 release gate: Light in the Abyss requires a separately reviewed remote adapter and complete rollback evidence; use release_safety.py plan")
     from scene_sync import require_current
     require_current(target,key)
     artifact = target["file"]

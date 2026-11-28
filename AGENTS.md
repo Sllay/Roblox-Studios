@@ -132,3 +132,6 @@ Use tools/character_motion.py e docs/CHARACTER_MOTION.md. Core portátil executa
 
 ## T0-R17 — Regional Runtime
 Use tools/regional_runtime.py e docs/REGIONAL_RUNTIME.md. Native streaming + ativação lógica 3D; não remover Terrain para culling. Save session-only default, UpdateAsync fenced e migrações explícitas. Spawn same-layer validado, deltas R08 offline, sem writer/publicação automática. Engine e DataStore ainda pendentes.
+
+## T0-R18 — Release Safety
+Use tools/release_safety.py e docs/RELEASE_SAFETY.md. Dois builds pinados, hashes, CAS restore independente; baseline estrutural não é backup. Não contornar bloqueio de deploy Light in the Abyss. Autorização de publicação e comércio/gastos separadas; nenhum writer novo ou gastos automáticos.

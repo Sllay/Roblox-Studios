@@ -426,20 +426,24 @@
         "T0-R15",
         "T0-R16"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Ativação 3D, multiplayer, spawn, saves/deltas/migração, envelope e benchmarks.",
       "evidence": [
         "checkpoints/T0-R17.md",
-        "../../../../docs/REGIONAL_RUNTIME.md"
+        "../../../../docs/REGIONAL_RUNTIME.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46184011501",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46184011093"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "streaming_multiplayer_engine_unverified",
         "datastore_live_unverified",
         "native_delta_writer_unverified",
         "no_provisioned_place_ids"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "b5f1ec52ca2243e76e62091b2512a8a36c15a8fc",
+      "mergeCommit": "31791e04af7a1d3d033ba7e91b91eff25e00cd91"
     },
     {
       "id": "T0-R18",
@@ -462,11 +466,19 @@
         "T0-R16",
         "T0-R17"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Build reproduzível, staging autorizado, gates, rollback e contratos comerciais/permissões.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R18.md",
+        "../../../../docs/RELEASE_SAFETY.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "no_provisioned_place_ids",
+        "complete_remote_rollback_source_missing",
+        "remote_release_adapter_unverified"
+      ]
     },
     {
       "id": "T0-R19",

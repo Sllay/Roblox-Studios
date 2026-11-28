@@ -6341,6 +6341,97 @@
           ]
         }
       }
+    },
+    {
+      "id": "release.safety",
+      "entry": "tools/release_safety.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Build reproduzível, verificação de bundle, gate de release e rehearsal rollback por CAS; contratos comerciais segregados",
+      "requires": [
+        "world.repository",
+        "agent.journal",
+        "scene.sync",
+        "quality.gate",
+        "world.regional_runtime",
+        "terrain.native_voxel_probe"
+      ],
+      "produces": [
+        "build reproducibility receipt",
+        "verified rollback rehearsal",
+        "blocked staging/production preflight",
+        "commercial permission plan"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "release.safety.review",
+        "aliases": [
+          "verificar release do mundo",
+          "preflight de publicacao segura",
+          "validar rollback de build",
+          "release safety gate"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Offline build/rehearsal and optional read-only baseline. No remote writer; structural inventory is not complete backup. Separate commerce permissions, no spend. Light in the Abyss full-place publication blocked."
+        ],
+        "effects": [
+          "local.artifacts"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Reuses workspace build, deploy target validation, Scene Sync, CAS and existing journal. No second publisher or remote restore tool.",
+          "compared": [
+            "world.repository",
+            "scene.sync",
+            "quality.gate",
+            "world.restore",
+            "agent.journal"
+          ]
+        }
+      }
     }
   ]
 }
