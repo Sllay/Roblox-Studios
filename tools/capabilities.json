@@ -4827,16 +4827,23 @@
     },
     {
       "id": "world.vertical_observatory",
-      "entry": null,
+      "entry": "tools/world_observatory.py",
       "mode": "offline",
-      "status": "planned",
+      "status": "implemented",
       "purpose": "Cortes verticais e análise volumétrica de mundo",
-      "requires": [],
+      "requires": [
+        "terrain.compile_3d"
+      ],
       "produces": [
-        "vertical slices"
+        "orthogonal slices",
+        "first-hit projections",
+        "coordinate depth maps",
+        "isometric voxel diagnostic",
+        "voxel diff",
+        "hashed evidence manifest"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "world.vertical.inspect",
         "aliases": [
           "corte vertical",
@@ -4846,7 +4853,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R09, sem render real."
+          "Visualização offline de pacotes voxel, não render/captura Roblox; unknown explícito e fonte engine não verificada independentemente."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -4854,7 +4861,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -4892,7 +4899,14 @@
         },
         "components": [],
         "workflows": [],
-        "reuseReview": null
+        "reuseReview": {
+          "reason": "Reusa pacotes R08, diferencia-se do terrain.surface/atlas legado 2.5D e runtime.visual planejado.",
+          "compared": [
+            "terrain.compile_3d",
+            "terrain.spatial_index",
+            "runtime.visual"
+          ]
+        }
       }
     },
     {

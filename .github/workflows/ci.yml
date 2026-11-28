@@ -139,3 +139,45 @@ jobs:
               assert (dest/"world-state.json").read_bytes()==Path("games/maps/light-in-the-abyss/WORLD_STATE.json").read_bytes()
           print("WORLD_REPOSITORY_TRANSFER_PASS",json.dumps(r))
           PY
+
+  observatory-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Generate Z02 voxel evidence and benchmark
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import itertools,json
+          from pathlib import Path
+          from spatial_core import World,load
+          from terrain_compiler import compile_chunk,benchmark
+          from world_observatory import Volume,bundle
+          fix=Path("games/maps/light-in-the-abyss/docs/fixtures")
+          world=World(load(fix/"spatial-lab.json"))
+          profile=load(fix/"voxel-lab-profile.json")
+          keys=list(itertools.product(range(-1,2),range(-2,2),range(-1,2)))
+          roi=[-32,-64,-32,64,64,64]
+          before=Volume([compile_chunk(world,k,profile) for k in keys],roi)
+          after=Volume([compile_chunk(world,k,{**profile,"waterVolumes":[]}) for k in keys],roi)
+          assert before.receipt()["completeCoverage"] and after.receipt()["completeCoverage"]
+          out=Path("dist/observatory-z02")
+          report=bundle(after,out,before=before,column=(0,0))
+          assert report["comparison"]["channelChanges"]["liquid"]>0
+          assert report["comparison"]["completeComparison"] and not report["clientRendered"]
+          bench=benchmark(world,[(0,0,0),(1,1,1)],profile)
+          (out/"benchmark.json").write_text(json.dumps(bench,indent=2))
+          print("OBSERVATORY_Z02_PASS",json.dumps({"manifestDigest":report["manifestDigest"],"knownCells":report["volume"]["knownCells"],"files":len(report["files"]),"comparison":report["comparison"]}))
+          print("TERRAIN_CPU_BENCHMARK",json.dumps(bench))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: observatory-z02-offline
+          path: dist/observatory-z02/
+          retention-days: 7
+          if-no-files-found: error

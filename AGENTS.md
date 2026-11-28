@@ -105,3 +105,6 @@ Use tools/spatial_core.py e docs/SPATIAL_CORE_3D.md para geração volumétrica,
 
 ## T0-R08 — Terrain Compiler
 Use tools/terrain_compiler.py e docs/TERRAIN_COMPILER_3D.md. Patches offline exigem baseline exato; halo não é escrita. Probe nativo somente staging/versão pinada/journal, roundtrip explicitamente confirmado em sessão sem persistência, core+halo vazios. Não confundir CI com engine. Sem writer persistente ou restauração integral autorizada.
+
+## T0-R09 — Observatory 3D
+Inspecione pacotes R08 com tools/world_observatory.py e docs/WORLD_OBSERVATORY.md antes de aprovar geologia. Unknown não é ar, ROI não é mundo completo; imagens offline não são screenshots Roblox. Preserve manifesto, hashes e evidência, não sobrescreva resultados.
