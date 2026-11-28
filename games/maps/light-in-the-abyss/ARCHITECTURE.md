@@ -1,0 +1,23 @@
+# Arquitetura local — Light in the Abyss
+
+Status: planejada (não implementação). A arquitetura raiz do Roblox Studios IA permanece canônica; este mapa apenas consome suas capacidades compartilhadas. T0-R00 está documentada na auditoria integral.
+
+## Limites e serviços
+- Autoria: Gateway CLI/JSON, descoberta por intenção/efeito/schema, contexto mínimo, planos tipados, DAG, locks e receipts. MCP opcional. Estender capacidades existentes, não duplicar.
+- Persistência de engenharia: Git para receitas, schemas, manifestos e hashes; CAS/object storage versionado para chunks/snapshots grandes, backend a escolher e validar. Actions artifacts temporários. Snapshot estrutural não é backup. Restore com digest e verificação independente.
+- Spatial Core: coordenada lógica 3D, transform por Place, World/Layer/Region/Structure/Chunk, density/SDF/CSG, halo, ownership de fronteiras, PRNG determinístico cross-language, patches e invalidação localizada. Index 2.5D atual preservado para consumidores existentes. Voxel compiler escreve canais nativos 4 studs em regiões alinhadas com readback.
+- Environment: geologia, material field, hydrology graph, prop support graph, luz/bioma/umidade/exposição, composição/landmarks, áudio por zona. Alteração de material não modifica occupancy; geometria invalida suporte/navegação/água/spawn localmente.
+- Asset Registry: IDs, origem, direitos, dependências, fingerprints, evidência visual, perfil de ancoragem/custo e tags, busca global; safe import staging; inventário adquirido parcial, sem promessa de cobertura total.
+- Observatory: cortes ortogonais e verticais, mapas voxel/material/depth, projeção offline, diff e evidência tipada. Preview não é render; runtime visual/physics/audio/mobile separados.
+- Runtime compartilhado: streaming nativo + ativação 3D servidor, grupos de jogadores distantes, limites de orçamento por região e camada. Navegação multimodal, spawn safety, versioned saves/deltas, migração, validação de remotes, autoridade servidor.
+- Character: rig blocky fixo, animação por Animator/camadas, IK, queda/impacto, escalada, ragdoll, material footsteps, sockets. Fábrica e validadores em plataforma; perfil, clips, parâmetros e feedback do jogo em T1A.
+- CurseField: contrato de amostragem e exposição acumulada separado de feedback visual; comportamento original do jogo calibrado em T1A e por camada.
+- Segurança: read-only e staging-write separados, produção e gastos exigem gates próprios. Nenhuma credencial em Git. Sem executar scripts de packs.
+- Place: local template main apenas, nenhum Universe/Place provisionado ou associado. Preferir continuidade de um Place até benchmark; alternativa multi-Place com transições explícitas e estado compartilhado dentro da experiência.
+
+## Contratos a implementar (nomes ilustrativos, não comandos disponíveis)
+CapabilitySpec, TypedPlan, JobReceipt, EvidenceRef, ProjectContext, WorldManifest, WorldChunk, StructureRef, MaterialField, HydroGraph, SurfacePoint, PropInstance, AssetRef, RigProfile, MotionClip, FootstepProfile, ZoneProfile, LayerBoundary, SpawnAnchor, PlayerSave, TerrainDelta, MigrationReceipt.
+Todos versionados, com validação, efeitos declarados, owner, invariantes e migração. O estado do projeto não é prova de estado Roblox remoto. Dados de usuário/segredos ficam fora de Git.
+
+## Dependências
+Registry → Gateway → Transactions → Evidence/CAS → Context/Assets → Spatial Core → Terrain Compiler/Observatory → Geology/Materials/Hydrology → Props/Composition → Runtime. Character/Motion podem avançar depois do Gateway em paralelo lógico com mundo, sem writers concorrentes. Integração final testa geração, edição local, readback, restore e handoff. Consulte backlog da T0 para dependências detalhadas.

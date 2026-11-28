@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "season": "T0",
+  "audit": "audit/T0-R00_AUDIT_2026-11-28.md",
+  "status": "baseline",
+  "maturity": {
+    "M0": "concept",
+    "M1": "contract",
+    "M2": "implemented",
+    "M3": "integrated",
+    "M4": "engine_verified",
+    "M5": "runtime_certified"
+  },
+  "runs": [
+    {
+      "id": "T0-R00",
+      "zone": "Z00",
+      "title": "Audit Baseline",
+      "dependsOn": [],
+      "status": "complete_documental",
+      "acceptance": "Auditoria integral, decisões, GDD, World State e backlog; status documental, não certificação.",
+      "evidence": [
+        "audit/T0-R00_AUDIT_2026-11-28.md",
+        "checkpoints/T0-R00.md"
+      ],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R01",
+      "zone": "Z01",
+      "title": "Capability Registry v2",
+      "dependsOn": [
+        "T0-R00"
+      ],
+      "status": "pending",
+      "acceptance": "Intenção/efeito/aliases, schemas, versões, compatibilidade e testes de descoberta; bloqueio de duplicação por contrato.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R02",
+      "zone": "Z01",
+      "title": "Agent Gateway",
+      "dependsOn": [
+        "T0-R01"
+      ],
+      "status": "pending",
+      "acceptance": "CLI JSON, plano tipado, planner/executor, MCP opcional sobre mesma interface.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R03",
+      "zone": "Z01",
+      "title": "Transactions & Recovery",
+      "dependsOn": [
+        "T0-R02"
+      ],
+      "status": "pending",
+      "acceptance": "Locks, baseline, idempotência, checkpoints, reconciliação após timeout e receipts testados.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R04",
+      "zone": "Z01",
+      "title": "Persistent Evidence & World Repository",
+      "dependsOn": [
+        "T0-R03"
+      ],
+      "status": "pending",
+      "acceptance": "CAS/manifest, armazenamento persistente, snapshot e restore com digest; migração.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R05",
+      "zone": "Z01",
+      "title": "Project Context Engine",
+      "dependsOn": [
+        "T0-R01",
+        "T0-R02",
+        "T0-R03",
+        "T0-R04"
+      ],
+      "status": "pending",
+      "acceptance": "Contexto mínimo versionado, handoff sem chat, recuperação de evidências.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R06",
+      "zone": "Z02",
+      "title": "Asset Intelligence",
+      "dependsOn": [
+        "T0-R02",
+        "T0-R03",
+        "T0-R04",
+        "T0-R05"
+      ],
+      "status": "pending",
+      "acceptance": "Catálogo global, acesso, direitos, cobertura real, packs seguros e busca semântica/visual.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R07",
+      "zone": "Z02",
+      "title": "Spatial Core 3D",
+      "dependsOn": [
+        "T0-R04"
+      ],
+      "status": "pending",
+      "acceptance": "Coordenadas, estruturas, chunks/halo, ownership, SDF/query, determinismo; probe de limites/precisão.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R08",
+      "zone": "Z02",
+      "title": "Terrain Compiler",
+      "dependsOn": [
+        "T0-R07"
+      ],
+      "status": "pending",
+      "acceptance": "Canais voxel nativos, patch localizado, roundtrip e seams verificados; throughput.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R09",
+      "zone": "Z02",
+      "title": "Observatory 3D",
+      "dependsOn": [
+        "T0-R07",
+        "T0-R08"
+      ],
+      "status": "pending",
+      "acceptance": "Cortes, mapas, projeções e diffs com tipo de evidência correto.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R10",
+      "zone": "Z03",
+      "title": "Geology Operators",
+      "dependsOn": [
+        "T0-R07",
+        "T0-R08",
+        "T0-R09"
+      ],
+      "status": "pending",
+      "acceptance": "Terraço, pilar, arco, caverna, teto/overhang, ilha, slope/carve; conectividade.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R11",
+      "zone": "Z03",
+      "title": "Material & Environmental Fields",
+      "dependsOn": [
+        "T0-R10"
+      ],
+      "status": "pending",
+      "acceptance": "Pintura por regras, invariantes de occupancy/líquido, campos umidade/luz/bioma.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R12",
+      "zone": "Z03",
+      "title": "Hydrology",
+      "dependsOn": [
+        "T0-R10",
+        "T0-R11"
+      ],
+      "status": "pending",
+      "acceptance": "Drenagem, perfil de rio, lago/cascata, flow field, laboratório e suporte.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R13",
+      "zone": "Z03",
+      "title": "Prop/Ecology Compiler",
+      "dependsOn": [
+        "T0-R06",
+        "T0-R07",
+        "T0-R08",
+        "T0-R09",
+        "T0-R10",
+        "T0-R11",
+        "T0-R12"
+      ],
+      "status": "pending",
+      "acceptance": "Surface points 3D, chão/parede/teto, suporte e reuso de assets, identities.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R14",
+      "zone": "Z03",
+      "title": "Composition & Atmosphere",
+      "dependsOn": [
+        "T0-R09",
+        "T0-R10",
+        "T0-R11",
+        "T0-R12",
+        "T0-R13"
+      ],
+      "status": "pending",
+      "acceptance": "Landmarks, vistas, luz/áudio por zona, budgets hierárquicos.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R15",
+      "zone": "Z04",
+      "title": "Character Foundation",
+      "dependsOn": [
+        "T0-R02"
+      ],
+      "status": "pending",
+      "acceptance": "R15 blocky fixo candidato, sockets, bloquear aparência externa; comparar rig.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R16",
+      "zone": "Z04",
+      "title": "Motion/Climb/Ragdoll/Audio",
+      "dependsOn": [
+        "T0-R15"
+      ],
+      "status": "pending",
+      "acceptance": "Motion stack, IK, landing, climbing, ragdoll, passos material/marker, regressão e runtime gate.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R17",
+      "zone": "Z04",
+      "title": "Streaming/Multiplayer/Persistence",
+      "dependsOn": [
+        "T0-R08",
+        "T0-R09",
+        "T0-R10",
+        "T0-R11",
+        "T0-R12",
+        "T0-R13",
+        "T0-R14",
+        "T0-R15",
+        "T0-R16"
+      ],
+      "status": "pending",
+      "acceptance": "Ativação 3D, multiplayer, spawn, saves/deltas/migração, envelope e benchmarks.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R18",
+      "zone": "Z05",
+      "title": "Build/Staging/Publish Safety",
+      "dependsOn": [
+        "T0-R03",
+        "T0-R04",
+        "T0-R05",
+        "T0-R06",
+        "T0-R07",
+        "T0-R08",
+        "T0-R09",
+        "T0-R10",
+        "T0-R11",
+        "T0-R12",
+        "T0-R13",
+        "T0-R14",
+        "T0-R15",
+        "T0-R16",
+        "T0-R17"
+      ],
+      "status": "pending",
+      "acceptance": "Build reproduzível, staging autorizado, gates, rollback e contratos comerciais/permissões.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R19",
+      "zone": "Z05",
+      "title": "Agent Certification",
+      "dependsOn": [
+        "T0-R00",
+        "T0-R01",
+        "T0-R02",
+        "T0-R03",
+        "T0-R04",
+        "T0-R05",
+        "T0-R06",
+        "T0-R07",
+        "T0-R08",
+        "T0-R09",
+        "T0-R10",
+        "T0-R11",
+        "T0-R12",
+        "T0-R13",
+        "T0-R14",
+        "T0-R15",
+        "T0-R16",
+        "T0-R17",
+        "T0-R18"
+      ],
+      "status": "pending",
+      "acceptance": "Benchmark cego multiagente, reuso, sem duplicação, handoff.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    },
+    {
+      "id": "T0-R20",
+      "zone": "Z05",
+      "title": "Certification World",
+      "dependsOn": [
+        "T0-R19"
+      ],
+      "status": "pending",
+      "acceptance": "Mundo laboratório integrado, restore por digest, ciclo completo e gates runtime separados.",
+      "evidence": [],
+      "maturity": null,
+      "blockers": []
+    }
+  ]
+}

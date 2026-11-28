@@ -1,0 +1,26 @@
+# Ledger de decisões — baseline T0-R00
+
+## Requisitos do dono
+- Light in the Abyss; exploração vertical, foco em mundo e ambiente antes de gameplay profundo.
+- T0 infraestrutura Roblox Studios IA multiagente; T1 primeira metade sistemas globais e segunda camada 1; T2+ camada por temporada.
+- Terrain nativo manipulável futuramente, materiais algorítmicos, água natural descendo, props naturais reutilizáveis, versões e checkpoints.
+- Corpo quadrado fixo para todos, articulações livres, animações naturais, impactos, escalada, ragdoll, áudio por contato/material. Não aceitar corpos customizados de avatar.
+- Reutilizar inventário e packs autorizados, evitar ferramentas duplicadas. Cloud-first; Black Islands única referência de mapa existente.
+- Auditoria histórica integral e estado/roadmap persistentes, sem perder contexto.
+
+## Escolhas de engenharia propostas/adotadas como baseline
+Gateway CLI/JSON e MCP opcional; SDF/CSG com Terrain nativo; chunks 3D; água híbrida condicionada a laboratório; R15 blocky fixo primeiro candidato condicionado a benchmark; sockets versionados; CAS/manifest/deltas; testes por nível de evidência; One Place preferido, fallback multi-Place; campo de maldição contínuo; respawn em pontos seguros da camada; identidade original. Zonas e agrupamento de RUNs são organização delegada ao agente, não datas/escala finais.
+
+## Questões abertas / critérios para resolver
+- Q01: limite real Terrain MaxExtents e precisão vertical/streaming/física; executar probes T0-R07/R08 e cliente R17/R20.
+- Q02: escala, diâmetros, profundidades, seed, tamanho de chunk e orçamento; definir por benchmark e macro composição antes de T1B.
+- Q03: acesso real a inventário Creator Store, direitos, áudio e packs; R06 cobertura por tipo, sem presumir acesso.
+- Q04: backend persistente e custo; R04 comparar storage, restore, quota, autenticação, sem contratar serviço sem autorização.
+- Q05: ausência de Studio/cliente gráfico; distinguir M4/M5, explorar host opcional, não bloquear núcleo.
+- Q06: rig definitivo e thresholds de impacto/escalada; R15/R16 + cliente.
+- Q07: regras exatas maldição, respawn, UI, progressão, morte, dano e futuras interações; T1A protótipo e aprovação.
+- Q08: nomes finais de zonas, história, criaturas, faixa etária, modelo de monetização, marca/nome e licenças; não inventar.
+- Q09: IDs Roblox staging/production ausentes; provisionamento autorizado mais tarde.
+- Q10: relatório auditou arquivos seletivos e docs, não árvore integral nem provas visuais; R01 revalidar baseline de código focado na tarefa; não refazer toda pesquisa.
+- Q11: limitações de água nativa e comportamento anômalo da L2; R12 laboratório e regra explícita de fluxo.
+- Q12: políticas de deltas persistentes, mundo-base compartilhado versus alterações por servidor, conflitos de jogadores; R17 contratos, implementação de destruição posterior.
