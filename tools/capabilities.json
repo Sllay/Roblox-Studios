@@ -6250,6 +6250,97 @@
           ]
         }
       }
+    },
+    {
+      "id": "world.regional_runtime",
+      "entry": "tools/regional_runtime.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Ativação lógica 3D multi-player, contratos de saves fenced, migração e deltas reversíveis",
+      "requires": [
+        "world.spatial_core",
+        "world.envelope_probe",
+        "world.repository",
+        "terrain.compile_3d",
+        "character.rig",
+        "character.motion"
+      ],
+      "produces": [
+        "region activation",
+        "versioned save lease policy",
+        "safe spawn contract",
+        "reversible delta journal",
+        "migration receipt",
+        "portable benchmark"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.regional.runtime",
+        "aliases": [
+          "ativar regioes tridimensionais",
+          "planejar streaming vertical",
+          "validar persistencia e deltas",
+          "regional runtime"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Offline evidence only. Runtime native streaming/Datastore/spawn/physics unverified; persistence disabled by default; no native terrain delta writer."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Uses native streaming, R15 lifecycle/R16 states, R08 patch compiler, R04 CAS and R07 envelope; no parallel world generator or automatic publisher.",
+          "compared": [
+            "world.repository",
+            "world.envelope_probe",
+            "terrain.compile_3d",
+            "character.rig",
+            "character.motion"
+          ]
+        }
+      }
     }
   ]
 }

@@ -129,3 +129,6 @@ Use tools/character_rig.py --check e docs/CHARACTER_FOUNDATION.md. Rig R15 block
 
 ## T0-R16 — Character Motion
 Use tools/character_motion.py e docs/CHARACTER_MOTION.md. Core portátil executado na VM Luau; pose local PreSimulation, física server-owned em climb/ragdoll, intents limitados e lease. Sem IDs de áudio inventados ou claims runtime sem cliente. Preserve R15 lifecycle e contrato de joints.
+
+## T0-R17 — Regional Runtime
+Use tools/regional_runtime.py e docs/REGIONAL_RUNTIME.md. Native streaming + ativação lógica 3D; não remover Terrain para culling. Save session-only default, UpdateAsync fenced e migrações explícitas. Spawn same-layer validado, deltas R08 offline, sem writer/publicação automática. Engine e DataStore ainda pendentes.

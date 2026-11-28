@@ -1,0 +1,196 @@
+-- R17: one server-owned save session, version mapping and safe spawn.
+local Players=game:GetService("Players")
+local ReplicatedStorage=game:GetService("ReplicatedStorage")
+local DataStoreService=game:GetService("DataStoreService")
+local HttpService=game:GetService("HttpService")
+local RunService=game:GetService("RunService")
+local Core=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("RegionalRuntimeCore"))
+local C=require(script.Parent:WaitForChild("RuntimeProfile"))
+local Runtime={}
+local states={}
+local memory={}
+local reservations={}
+local store
+local closing=false
+local started=false
+local function key(player)return "u_"..tostring(player.UserId) end
+local function copyProgress(r)return {layerId=r.layerId,anchorId=r.anchorId,deaths=r.deaths} end
+local function update(k,transform)
+    if store then return store:UpdateAsync(k,transform) end
+    local nextValue=transform(memory[k])
+    if nextValue~=nil then memory[k]=nextValue end
+    return nextValue
+end
+local function perform(k,transform)
+    -- Identical operation closure for ambiguous responses. Never use SetAsync.
+    for attempt=1,3 do
+        local reason
+        local ok,result=pcall(function()
+            return update(k,function(old)
+                local value,why=transform(old,os.time());reason=why
+                return value
+            end)
+        end)
+        if ok then return result,reason end
+        warn("ABYSS_SAVE_RETRY",attempt,tostring(result))
+        if attempt<3 then task.wait(attempt) end
+    end
+    return nil,"storage_unavailable"
+end
+function Runtime.open(player)
+    if closing or states[player] then return false,"closing_or_duplicate" end
+    local s={token=HttpService:GenerateGUID(false),busy=true,closed=false,leaveRequested=false}
+    states[player]=s
+    local r,why=perform(key(player),function(old,now)return Core.acquire(old,C,s.token,now) end)
+    s.busy=false
+    if not r then states[player]=nil;return false,why end
+    s.record=r;s.progress=copyProgress(r)
+    if s.leaveRequested or player.Parent~=Players or closing then
+        Runtime.close(player)
+        return false,"left_during_load"
+    end
+    player:SetAttribute("SaveMode",C.persistenceMode)
+    player:SetAttribute("WorldVersion",C.worldVersion)
+    player:SetAttribute("LayerId",r.layerId)
+    return true
+end
+local function save(player,s,release)
+    if s.busy or s.closed or not s.record then return false,"busy_or_closed" end
+    s.busy=true
+    local op=HttpService:GenerateGUID(false)
+    local expected=s.record.revision
+    local desired=table.clone(s.progress)
+    local r,why=perform(key(player),function(old,now)return Core.commit(old,C,s.token,expected,op,desired,now,release) end)
+    s.busy=false
+    if not r then
+        -- After an ambiguous failure no new operation may overwrite the
+        -- unknown revision. Stop this session and let the lease expire.
+        s.closed=true
+        warn("ABYSS_SAVE_FENCED",player.UserId,tostring(why))
+        if player.Parent==Players then player:Kick("Não foi possível confirmar o save. Reconecte mais tarde.") end
+        return false,why
+    end
+    s.record=r
+    if release then s.closed=true end
+    return true
+end
+function Runtime.close(player)
+    local s=states[player]
+    if not s then return end
+    s.leaveRequested=true
+    local untilTime=os.clock()+18
+    while s.busy and os.clock()<untilTime do task.wait(.1) end
+    if s.busy then return end -- in-flight load handles leaveRequested
+    if states[player]~=s then return end
+    if not s.closed and s.record then save(player,s,true) end
+    if not s.busy then states[player]=nil;reservations[player]=nil end
+end
+local function anchorPart(a)
+    local m=workspace:FindFirstChild(a.modelName)
+    local part=m and m:FindFirstChild(a.partName)
+    if part and part:IsA("SpawnLocation") and part.Anchored and part.CanCollide and part.Enabled then return part end
+    return nil
+end
+local function clearSpawn(player,part,offset)
+    local origin=part.Position+offset+Vector3.new(0,3,0)
+    local rays=RaycastParams.new();rays.FilterType=Enum.RaycastFilterType.Exclude
+    rays.FilterDescendantsInstances=if player.Character then {player.Character} else {}
+    rays.IgnoreWater=false;rays.RespectCanCollide=true
+    local hit=workspace:Raycast(origin,Vector3.new(0,-8,0),rays)
+    if not hit or hit.Material==Enum.Material.Water or hit.Normal.Y<.85
+        or not (hit.Instance==workspace.Terrain or (hit.Instance:IsA("BasePart") and hit.Instance.Anchored)) then return nil end
+    local floor=hit.Position
+    local pos=floor+Vector3.new(0,3.15,0)
+    -- Check whole standing envelope and vertical terrain rays around it.
+    local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude
+    overlap.FilterDescendantsInstances=rays.FilterDescendantsInstances;overlap.RespectCanCollide=true
+    local box=CFrame.new(floor+Vector3.new(0,2.88,0))
+    if #workspace:GetPartBoundsInBox(box,Vector3.new(3.25,5.45,1.4),overlap)>0 then return nil end
+    for _,x in ipairs({-1.45,0,1.45}) do
+        for _,z in ipairs({-.6,.6}) do
+            local q=floor+Vector3.new(x,.15,z)
+            if workspace:Raycast(q,Vector3.new(0,5.5,0),rays) then return nil end
+            local below=workspace:Raycast(q,Vector3.new(0,-.65,0),rays)
+            if not below or below.Normal.Y<.8 or below.Material==Enum.Material.Water then return nil end
+        end
+    end
+    local now=os.clock()
+    for other,r in pairs(reservations) do
+        if other~=player and r.expires>now and (r.position-pos).Magnitude<4 then return nil end
+    end
+    for _,other in ipairs(Players:GetPlayers()) do
+        if other~=player and other.Character then
+            local root=other.Character:FindFirstChild("HumanoidRootPart")
+            if root and (root.Position-pos).Magnitude<4 then return nil end
+        end
+    end
+    return pos
+end
+function Runtime.prepareSpawn(player,afterDeath)
+    local s=states[player]
+    if not s or not s.progress or s.closed or closing then return nil end
+    local order=Core.spawnOrder(C.anchors,s.progress.layerId,if afterDeath then nil else s.progress.anchorId,
+        (player.UserId%100000+s.progress.deaths)%1000000000)
+    local offsets={Vector3.zero,Vector3.new(5,0,0),Vector3.new(-5,0,0),Vector3.new(0,0,5),Vector3.new(0,0,-5),
+        Vector3.new(5,0,5),Vector3.new(-5,0,5),Vector3.new(5,0,-5),Vector3.new(-5,0,-5)}
+    for _,id in ipairs(order) do
+        for _,a in ipairs(C.anchors) do
+            if a.id==id then
+                local part=anchorPart(a)
+                if part then
+                    for _,offset in ipairs(offsets) do
+                        local pos=clearSpawn(player,part,offset)
+                        if pos then
+                            local r={anchorId=id,part=part,offset=offset,position=pos,expires=os.clock()+20}
+                            reservations[player]=r;player.RespawnLocation=part
+                            return r
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+function Runtime.finishSpawn(player,model,r)
+    local s=states[player]
+    if not s or s.closed or reservations[player]~=r or r.expires<=os.clock() then return false end
+    local pos=clearSpawn(player,r.part,r.offset)
+    local root=model:FindFirstChild("HumanoidRootPart")
+    if not pos or not root or player.Character~=model then reservations[player]=nil;return false end
+    model:PivotTo(CFrame.new(pos)*root.CFrame:Inverse()*model:GetPivot())
+    root.AssemblyLinearVelocity=Vector3.zero;root.AssemblyAngularVelocity=Vector3.zero
+    s.progress.anchorId=r.anchorId;reservations[player]=nil
+    return true
+end
+function Runtime.death(player)
+    local s=states[player]
+    if s and not s.closed then s.progress.deaths=math.min(1000000000,s.progress.deaths+1) end
+end
+function Runtime.start()
+    assert(not started,"Runtime already started");started=true
+    assert(C.persistenceMode=="session-only" or C.persistenceMode=="datastore","Unknown persistence mode")
+    if C.persistenceMode=="datastore" then
+        assert(not RunService:IsStudio() and game.PlaceId~=0,"Persistent writes require reviewed live target")
+        store=DataStoreService:GetDataStore(C.dataStoreName)
+    end
+    Players.PlayerRemoving:Connect(Runtime.close)
+    task.spawn(function()
+        while not closing do
+            task.wait(C.autosaveSeconds)
+            if closing then break end
+            for player,s in pairs(states) do
+                if s.record and not s.busy and not s.closed and not s.leaveRequested then
+                    task.spawn(save,player,s,false)
+                end
+            end
+        end
+    end)
+    game:BindToClose(function()
+        closing=true
+        for player in pairs(states) do task.spawn(Runtime.close,player) end
+        local deadline=os.clock()+25
+        while next(states) and os.clock()<deadline do task.wait(.1) end
+    end)
+end
+return Runtime

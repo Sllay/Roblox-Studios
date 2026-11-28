@@ -5,6 +5,7 @@ local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local Rig=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("FixedBlockyRig"))
 local Profile=require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("CharacterProfile"))
 local Motion=require(script.Parent:WaitForChild("MotionServer"))
+local Runtime=require(script.Parent:WaitForChild("RuntimeService"))
 local Controller={}
 local started=false
 local active={}
@@ -19,7 +20,7 @@ function Controller.start()
     template.Parent=StarterPlayer
     local function add(player)
         if active[player] then return end
-        local state={generation=0,loading=false}
+        local state={generation=0,loading=false,reservation=nil}
         active[player]=state
         local spawnCharacter
         local function onCharacter(model)
@@ -33,25 +34,44 @@ function Controller.start()
                 model:Destroy()
                 return -- fail closed; do not spin respawn on malformed engine output
             end
+            if not state.reservation or not Runtime.finishSpawn(player,model,state.reservation) then
+                model:Destroy();player:Kick("Nenhum ponto de nascimento seguro disponível.");return
+            end
+            state.reservation=nil
             Rig.applyPalette(model,Profile,Profile.defaultPalette)
             Motion.attach(player,model)
             h.Died:Once(function()
+                Runtime.death(player)
                 task.delay(Players.RespawnTime,function()
                     if active[player]==state and state.generation==generation and player.Parent==Players then
-                        spawnCharacter()
+                        spawnCharacter(true)
                     end
                 end)
             end)
         end
-        spawnCharacter=function()
+        spawnCharacter=function(afterDeath)
             if state.loading or player.Parent~=Players or active[player]~=state then return end
             state.loading=true
+            state.reservation=Runtime.prepareSpawn(player,afterDeath==true)
+            if not state.reservation then
+                state.loading=false;player:Kick("Nenhum ponto seguro nesta camada.");return
+            end
             local ok,err=pcall(function() player:LoadCharacterAsync() end)
             state.loading=false
-            if not ok then warn("FIXED_RIG_SPAWN_FAILED",player.UserId,tostring(err)) end
+            if not ok then
+                warn("FIXED_RIG_SPAWN_FAILED",player.UserId,tostring(err))
+                if player.Parent==Players then player:Kick("Falha ao carregar personagem.") end
+            end
         end
         state.connection=player.CharacterAdded:Connect(onCharacter)
-        task.spawn(spawnCharacter)
+        task.spawn(function()
+            local ok,why=Runtime.open(player)
+            if not ok then
+                if player.Parent==Players then player:Kick("Save indisponível: "..tostring(why)) end
+                return
+            end
+            spawnCharacter(false)
+        end)
     end
     Players.PlayerRemoving:Connect(function(player)
         local state=active[player]
