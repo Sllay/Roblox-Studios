@@ -210,3 +210,41 @@ jobs:
           path: dist/geology-evidence/
           retention-days: 7
           if-no-files-found: error
+
+  environment-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile and paint R10 geology, preserve all geometry
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          from spatial_core import load
+          from geology_operators import compile_recipes
+          from terrain_compiler import compile_chunk
+          from world_observatory import Volume
+          from environment_fields import Environment,publish_bundle
+          f=Path("games/maps/light-in-the-abyss/docs/fixtures")
+          w,_=compile_recipes(load(f/"geology-base.json"),load(f/"geology-recipes.json"))
+          roi=[-32,-32,-32,32,32,32]
+          p=load(f/"geology-profile.json")
+          packets=[compile_chunk(w,k,p) for k in w.chunk_keys(roi)]
+          env=Environment(Volume(packets,roi),load(f/"environment-profile.json"))
+          r=publish_bundle(env,packets,Path("dist/environment-evidence"))
+          assert r["changedMaterials"]>0
+          assert all(x["solidPreserved"] and x["liquidPreserved"] and x["inverseVerified"] for x in r["targets"])
+          print("ENVIRONMENT_LAB_PASS",json.dumps({"manifestDigest":r["manifestDigest"],"knownCells":r["fieldSource"]["knownCells"],"changedMaterials":r["changedMaterials"],"targets":len(r["targets"]),"files":len(r["files"]),"solidPreserved":True,"liquidPreserved":True,"inverseVerified":True}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: environment-fields-offline
+          path: dist/environment-evidence/
+          retention-days: 7
+          if-no-files-found: error

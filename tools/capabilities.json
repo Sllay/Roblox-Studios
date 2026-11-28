@@ -5938,6 +5938,91 @@
           ]
         }
       }
+    },
+    {
+      "id": "world.environment_fields",
+      "entry": "tools/environment_fields.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Campos de bioma, orientação, profundidade, umidade e luz vertical; pintura material-only com inverso",
+      "requires": [
+        "world.geology_operators",
+        "terrain.compile_3d",
+        "world.vertical_observatory"
+      ],
+      "produces": [
+        "environment fields",
+        "material-only packets",
+        "reversible paint patches",
+        "evidence manifest"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "world.environment.fields",
+        "aliases": [
+          "campos ambientais volumetricos",
+          "pintura procedural 3d",
+          "regras de bioma",
+          "umidade e luz do terreno",
+          "environment fields"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Proxies voxel offline, não simulação climática, iluminação física ou pintura persistente Roblox. Cobertura incompleta bloqueia regras dependentes."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Consome R08 packets e R09 Volume; pintura legada terrain.paint permanece operação staging separada.",
+          "compared": [
+            "terrain.paint",
+            "terrain.compile_3d",
+            "world.vertical_observatory"
+          ]
+        }
+      }
     }
   ]
 }
