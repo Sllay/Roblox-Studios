@@ -15,10 +15,10 @@
     "Terrain": 1
   },
   "coverageNote": "Scoped inventory, not full backup. Query full records for object properties.",
-  "loadedVersion": 23,
+  "loadedVersion": 24,
   "placeId": "90623742498445",
   "schemaVersion": 1,
-  "stateDigest": "ff78362c635837a28da635f2b8c177151f3753b121905737cc8b784509c1f583",
+  "stateDigest": "019d9cc8a19d41d83ca9431a5fba06dab1796970109e5188b9cf210f87c075b1",
   "terrain": {},
   "total": 137,
   "universeId": "10769712413",

@@ -1,5 +1,5 @@
 {
-  "loadedVersion": 23,
+  "loadedVersion": 24,
   "placeId": "90623742498445",
   "records": {
     "environment:lighting": {
@@ -1013,8 +1013,8 @@
         }
       ],
       "properties": {
-        "sourceBytes": 65417,
-        "sourceHash": "1KTkq3T/flLovqjmfWbrrLE9wxHGbiHXJR5dDG2BcVQ="
+        "sourceBytes": 65709,
+        "sourceHash": "TXmSse2jbbVhnihGy4bL5oMzsqlDAQeBKfsXomGYHTE="
       },
       "service": "ServerScriptService",
       "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
@@ -1094,8 +1094,8 @@
         }
       ],
       "properties": {
-        "sourceBytes": 2088,
-        "sourceHash": "zjGNlBGydOaBciIbnWWy5sfOGjlOdAMzxxfd5249Z3A="
+        "sourceBytes": 3058,
+        "sourceHash": "kRfgG7JyZvnAly8jWE3s3KSBMDAP88XClN26orzo7j8="
       },
       "service": "ServerScriptService",
       "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
@@ -5197,7 +5197,7 @@
     "Teams",
     "ReplicatedFirst"
   ],
-  "stateDigest": "ff78362c635837a28da635f2b8c177151f3753b121905737cc8b784509c1f583",
+  "stateDigest": "019d9cc8a19d41d83ca9431a5fba06dab1796970109e5188b9cf210f87c075b1",
   "total": 137,
   "universeId": "10769712413"
 }
