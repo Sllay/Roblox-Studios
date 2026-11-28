@@ -24,3 +24,5 @@ Baseline T0-R00: 457 arquivos observados por tree do Git, em tools/ com extensõ
 
 ## Evidências e limites
 Base do catálogo original: 41 registros observados, ampliados para 63; estados históricos mantidos. Inventário de caminhos não representa auditoria individual de todos os scripts. Pipelines legados complexos permanecem manuais/sem binding. Ferramentas não registradas de publicação, provisionamento e commerce não são habilitadas por esta RUN. Sem Place novo, sem chaves, sem gasto, sem cliente gráfico. Este componente é offline; não precisa de runtime visual. Validação final depende da CI do commit. R02 só deve começar após aprovação.
+
+Exemplo de pintura no Light in the Abyss: a descoberta identifica terrain.paint, mas retorna dependency_scope_review:quality.gate até revisão do gate legado. Encontrar a ferramenta não implica prontidão para aplicar. O gate contém código específico de mapa-principal e entre-reinos, portanto a revisão não deve ser ignorada.

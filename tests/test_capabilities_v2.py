@@ -43,7 +43,16 @@ class RegistryV2Tests(unittest.TestCase):
         m=self.top("Quero pintar o terreno",project="light-in-the-abyss",allow_staging=True,
                    effects=["terrain.material"],forbidden=["terrain.occupancy","terrain.liquid"])
         self.assertEqual(m["id"],"terrain.paint")
-        self.assertFalse(m["blockers"])
+        self.assertEqual(m["blockers"], ["dependency_scope_review:quality.gate"])
+        self.assertEqual(m["capability"]["contract"]["effects"], ["terrain.material"])
+    def test_dependency_scope_is_not_bypassed(self):
+        rows=copy.deepcopy(self.rows)
+        gate=next(r for r in rows if r["id"]=="quality.gate")
+        gate["contract"]["scope"]="any"
+        report=discover(rows,"pintar terreno",project="light-in-the-abyss",allow_staging=True)
+        m=next(x for x in report["matches"] if x["id"]=="terrain.paint")
+        self.assertEqual(m["blockers"],[])
+        self.assertFalse(report["executionAuthorized"])
     def test_asset_reuse(self):
         self.assertEqual(self.top("buscar uma árvore",project="light-in-the-abyss")["id"],"asset.visual")
     def test_scaffold(self):
