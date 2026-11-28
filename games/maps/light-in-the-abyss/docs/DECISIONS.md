@@ -35,3 +35,6 @@ Dono definiu agente único por enquanto e autorizou avanço. Preservar arquitetu
 Seed 712, voxel 4, chunk 32, halo 8, região 64, superfície Y=0, envelope L1 [-1024,-512,-1024,1024,256,1024], streaming 64/256. Derivados dos fixtures R07/R17 e perfil existente, não dimensões finais do abismo nem conversão da obra. L2+ sem limites; fronteira inferior não autoriza transição. Anchor StartArea/Spawn permanece laboratório, save session-only. Revisar após envelope real e macro layout T1-R05.
 
 Identidade de camadas: IDs internos l1–l7 compatíveis com Spatial Core; displayName L1–L7 somente apresentação. Saves, ownership e manifesto usam IDs canônicos; nenhuma alteração no validador espacial.
+
+## T1-R02 — perfil candidato
+Manter R15 blocky abyss-blocky-v1 (15 partes visíveis + root, 15 juntas e 15 sockets), roupa-base via paleta; não afirmar comparação engine/cliente nem aprovar visual. Câmera nativa Classic, zoom 4–22 studs, sem scriptable; resposta local discreta de aterrissagem. Inputs extras agrupados atomicamente e limitados, movimento/nado nativos. Ajustes de UX sujeitos a teste touch/PC real.

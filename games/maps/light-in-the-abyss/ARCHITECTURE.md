@@ -24,3 +24,6 @@ Registry → Gateway → Transactions → Evidence/CAS → Context/Assets → Sp
 
 ## T1-R01 — fundação do jogo
 Perfil global WorldManifest/WorldCoordinates consumido pelo RuntimeProfile e RegionRuntime existentes; profundidade assinada em studs (surfaceY - Y), limites semiabertos XYZ, ownership por floor, L1 candidata e L2+ reservadas sem escala inventada. Seed 712 e chunk 32 studs retomam fixture R07; envelope de teste contido no benchmark R17, não certificado. Scene Sync e envelope probe continuam os únicos caminhos de observação remota. Sem geração/publicação nesta RUN.
+
+## T1-R02 — integração de personagem
+Rig R15 blocky fixo reutilizado; roupas-base via paletas internas (sem asset externo). CharacterControls coordena inputs e leases; MotionServer recebe snapshot atômico, mantém autoridade de contato e física. Câmera Classic nativa com limites de zoom e feedback local de aterrissagem por CameraOffset amortecido. Controles de movimento/nado nativos, ações extras CAS touch/PC/gamepad, reset ao perder foco, menu, troca de personagem. Motor e cliente não certificados.

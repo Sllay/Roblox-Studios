@@ -104,6 +104,7 @@ local function ragdoll(s,now,terminal)
         return
     end
     detach(s,now)
+    s.climbDir=0;s.climbLease=0;s.sprint=false;s.sprintLease=0
     local folder=Instance.new("Folder");folder.Name="AbyssRagdollRuntime";folder.Parent=s.model
     local restore={parts={},motors={},attachments={},terminal=terminal,untilTime=now+C.ragdollSeconds,
         neck=s.h.RequiresNeck,rotate=s.h.AutoRotate,platform=s.h.PlatformStand}
@@ -269,7 +270,10 @@ function Motion.start()
         s.tokens=math.min(12,s.tokens+(now-s.tokenTime)*12);s.tokenTime=now
         if s.tokens<1 then return end
         s.tokens-=1
-        if kind=="climb" then s.climbDir=value;s.climbLease=now+C.commandLease
+        if kind=="controls" then
+            s.climbDir=value.climb;s.sprint=value.sprint
+            s.climbLease=now+C.commandLease;s.sprintLease=now+C.commandLease
+        elseif kind=="climb" then s.climbDir=value;s.climbLease=now+C.commandLease
         else s.sprint=value;s.sprintLease=now+C.commandLease end
     end)
     Players.PlayerRemoving:Connect(remove)

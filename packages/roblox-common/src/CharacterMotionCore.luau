@@ -19,6 +19,11 @@ function M.alpha(rate,dt)
     return 1-math.exp(-rate*dt)
 end
 function M.validCommand(kind,value)
+    if kind=="controls" then
+        if type(value)~="table" or not M.validCommand("climb",value.climb) or not M.validCommand("sprint",value.sprint) then return false end
+        for k in pairs(value) do if k~="climb" and k~="sprint" then return false end end
+        return true
+    end
     return (kind=="climb" and finite(value) and (value==-1 or value==0 or value==1))
         or (kind=="sprint" and type(value)=="boolean")
 end

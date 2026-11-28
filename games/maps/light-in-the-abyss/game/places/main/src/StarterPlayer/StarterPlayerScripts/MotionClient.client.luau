@@ -4,27 +4,29 @@ local RunService=game:GetService("RunService")
 local ReplicatedStorage=game:GetService("ReplicatedStorage")
 local ContextActionService=game:GetService("ContextActionService")
 local Debris=game:GetService("Debris")
+local UserInputService=game:GetService("UserInputService")
+local GuiService=game:GetService("GuiService")
 local Core=require(ReplicatedStorage:WaitForChild("PlatformShared"):WaitForChild("CharacterMotionCore"))
 local C=Core.Config
 local folder=ReplicatedStorage:WaitForChild("Game")
 local profile=require(folder:WaitForChild("CharacterProfile"))
 local audio=require(folder:WaitForChild("FootstepProfile"))
+local Controls=require(folder:WaitForChild("CharacterControls"))
 local remote=folder:WaitForChild("MotionIntent")
 local localPlayer=Players.LocalPlayer
 local states={}
-local climbUp,climbDown,sprint=false,false,false
-local lastIntent=0
+local input=Controls.new()
 local activeSounds=0
 local stepSignal=Instance.new("BindableEvent");stepSignal.Name="FootstepContact";stepSignal.Parent=script
 local function send()
-    remote:FireServer("climb",(if climbUp then 1 else 0)-(if climbDown then 1 else 0))
-    remote:FireServer("sprint",sprint)
-    lastIntent=os.clock()
+    local value=Controls.poll(input,os.clock())
+    if value then remote:FireServer("controls",value) end
 end
 local function action(name,state)
     if state~=Enum.UserInputState.Begin and state~=Enum.UserInputState.End and state~=Enum.UserInputState.Cancel then return Enum.ContextActionResult.Pass end
     local down=state==Enum.UserInputState.Begin
-    if name=="AbyssClimbUp" then climbUp=down elseif name=="AbyssClimbDown" then climbDown=down else sprint=down end
+    if down and UserInputService:GetFocusedTextBox() then return Enum.ContextActionResult.Pass end
+    if not Controls.set(input,name,down) then return Enum.ContextActionResult.Pass end
     send()
     return Enum.ContextActionResult.Sink
 end
@@ -225,7 +227,7 @@ Players.PlayerRemoving:Connect(remove)
 RunService.PreSimulation:Connect(function(dt)
     dt=math.min(dt,.1)
     local now=os.clock()
-    if (climbUp or climbDown or sprint) and now-lastIntent>=.18 then send() end
+    send()
     local camera=workspace.CurrentCamera
     if not camera then return end
     local position=camera.CFrame.Position
@@ -249,6 +251,11 @@ RunService.PreSimulation:Connect(function(dt)
         update(r.state,dt,position,now,allow)
     end
 end)
-localPlayer.CharacterRemoving:Connect(function()
-    climbUp=false;climbDown=false;sprint=false;send()
-end)
+local function clearInput()
+    Controls.clear(input);send()
+end
+localPlayer.CharacterRemoving:Connect(clearInput)
+localPlayer.CharacterAdded:Connect(clearInput)
+UserInputService.WindowFocusReleased:Connect(clearInput)
+UserInputService.TextBoxFocused:Connect(clearInput)
+GuiService.MenuOpened:Connect(clearInput)
