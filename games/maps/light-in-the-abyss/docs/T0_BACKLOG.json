@@ -286,17 +286,22 @@
         "T0-R10",
         "T0-R11"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Drenagem, perfil de rio, lago/cascata, flow field, laboratório e suporte.",
       "evidence": [
         "checkpoints/T0-R12.md",
-        "../../../../docs/HYDROLOGY.md"
+        "../../../../docs/HYDROLOGY.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46178895880",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46178895889"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
-        "native_water_and_waterfall_runtime_unverified"
-      ]
+        "native_water_and_waterfall_runtime_unverified",
+        "no_provisioned_place_ids"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "7098979e668e89d8eeb0006e2c58d7708ac5e606",
+      "mergeCommit": "2aee232927c16b9c1bf87dc112acab32d94c6a74"
     },
     {
       "id": "T0-R13",
@@ -311,11 +316,18 @@
         "T0-R11",
         "T0-R12"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Surface points 3D, chão/parede/teto, suporte e reuso de assets, identities.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R13.md",
+        "../../../../docs/ECOLOGY_COMPILER.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "prop_pivot_and_runtime_contact_unverified",
+        "asset_inventory_coverage_unverified"
+      ]
     },
     {
       "id": "T0-R14",

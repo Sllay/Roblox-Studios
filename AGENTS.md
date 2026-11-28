@@ -117,3 +117,6 @@ Use tools/environment_fields.py e docs/ENVIRONMENT_FIELDS.md para biomas e pintu
 
 ## T0-R12 — Hydrology
 Use tools/hydrology.py e docs/HYDROLOGY.md. Drenagem descende, suporte e bacia devem ser comprovados; sem escavação implícita ou sobrescrever líquido existente. Cascata é descritor, não render/física. Preserve sólido/material, inverso e evidências.
+
+## T0-R13 — Prop/Ecology Compiler
+Use tools/ecology_compiler.py e docs/ECOLOGY_COMPILER.md. Reuse fichas R06; suporte/clearance, IDs e proteção de volumes obrigatórios. Planejamento offline não autoriza importação, escrita ou contato físico. Reconcile escopo completo, preservar recursos e archive, não delete.

@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "project": "light-in-the-abyss",
+  "worldId": "ecology-lab",
+  "seed": 1301,
+  "chunkCells": 4,
+  "reservedBounds": [
+    [
+      24,
+      4,
+      0,
+      40,
+      28,
+      64
+    ]
+  ],
+  "rules": [
+    {
+      "id": "floor-bush",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
+      "surfaces": [
+        "floor"
+      ],
+      "materials": [
+        "Rock"
+      ],
+      "ranges": {},
+      "density": 0.55,
+      "scaleRange": [
+        0.22,
+        0.28
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": null
+    },
+    {
+      "id": "inverted-tree",
+      "assetModelKey": "9d80edf1cdfbd1d60be5158456042a1ea229e24f6baab5f08abbd61f2009469f",
+      "surfaces": [
+        "ceiling"
+      ],
+      "materials": [
+        "Rock"
+      ],
+      "ranges": {},
+      "density": 0.55,
+      "scaleRange": [
+        0.12,
+        0.16
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": {
+        "kind": "wood",
+        "maxHealth": 100,
+        "yieldId": "wood",
+        "yieldCount": 4
+      }
+    },
+    {
+      "id": "wall-bush",
+      "assetModelKey": "5481276bfe45daca416a625ec470914d55d5b5546097f837a6ed3942cbd9fc80",
+      "surfaces": [
+        "wall"
+      ],
+      "materials": [
+        "Rock"
+      ],
+      "ranges": {},
+      "density": 0.55,
+      "scaleRange": [
+        0.22,
+        0.28
+      ],
+      "supportRadiusStuds": 0.6,
+      "spacingStuds": 2,
+      "resource": null
+    }
+  ]
+}
