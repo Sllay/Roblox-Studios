@@ -13,6 +13,7 @@ import deploy
 import scene_sync
 from scene_query import query_state
 from assets.visual_lookup import lookup
+from assets.intelligence import build_index as asset_index, search as asset_search
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = 1
@@ -25,6 +26,7 @@ ADAPTERS = {
     "agent.capability_registry": ("tools/capabilities.py",),
     "project.workspace": ("tools/workspace.py",),
     "asset.visual": ("tools/assets/visual_lookup.py",),
+    "asset.intelligence": ("tools/assets/intelligence.py","tools/assets/visual_lookup.py"),
     "scene.query": ("tools/scene_query.py","tools/scene_sync.py","tools/scene_snapshot.py","tools/deploy.py","tools/workspace.py"),
 }
 COMMON = ("tools/agent_gateway.py","tools/capabilities.py","tools/capabilities.json","tools/workspace.py")
@@ -134,6 +136,13 @@ def prepare(id, args, project, games):
         need(not set(args.get("effects",[]))&set(args.get("forbidden",[])),"Conflicting effects")
         return args,ev
     need(args["game"]==project,"Cross-project request")
+    if id=="asset.intelligence":
+        check_text(args["query"],"query",256,empty=True)
+        for k in ("biome","style"):
+            if k in args:check_text(args[k],k,128)
+        need(1<=args.get("limit",20)<=100,"Search limit")
+        local=asset_index(ROOT,project)
+        return local,ev+local["sources"]
     if id=="asset.visual":
         need(PACK.fullmatch(args["pack"]) is not None,"Invalid pack ID")
         for k in ("query","name","biome"):
@@ -215,6 +224,8 @@ def dispatch(id,args,local,project):
     if id=="agent.capability_registry":
         return registry.discover(registry.load_v2(),args["intent"],project=project,
                                  effects=args.get("effects",[]),forbidden=args.get("forbidden",[]),limit=args.get("limit",10))
+    if id=="asset.intelligence":
+        return asset_search(local,args["query"],biome=args.get("biome"),style=args.get("style"),max_height=args.get("maxHeight"),limit=args.get("limit",20))
     if id=="asset.visual":
         results=lookup(local,args["query"],args.get("biome"),args.get("name"))
         return {"results":results,"note":"Cached visual observations; not import approval."}

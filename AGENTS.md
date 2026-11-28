@@ -96,3 +96,6 @@ Use tools/world_repository.py e docs/WORLD_REPOSITORY.md para CAS, snapshots, di
 
 ## T0-R05 — Contexto e handoff
 Antes de retomar, use `python tools/project_context.py build --project <slug> --intent "tarefa"` e docs/PROJECT_CONTEXT.md. Verifique pacote no checkout atual; consulte regras/fontes completas, bloqueios e checkpoint. Não inventar estado a partir de contexto antigo; não autoriza execução ou deploy. Contexto sem World State é básico, não inventar RUN.
+
+## T0-R06 — Asset Intelligence
+Antes de gerar ou buscar assets externos, consulte `python tools/assets/intelligence.py --game <slug> --query <termo>` ou capability asset.intelligence no Gateway. Reutilize fichas e receipts, respeite referência explícita, verifique direitos/acesso/segurança no alvo. Índice não autoriza compra/importação. Probe de inventário público não é cobertura completa. Leia docs/ASSET_INTELLIGENCE.md.

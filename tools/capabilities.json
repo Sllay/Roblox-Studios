@@ -4613,16 +4613,16 @@
     },
     {
       "id": "asset.owned_inventory",
-      "entry": null,
+      "entry": "tools/assets/owned_inventory.py",
       "mode": "read",
-      "status": "planned",
-      "purpose": "Catálogo global de assets próprios/adquiridos com cobertura explícita",
+      "status": "implemented",
+      "purpose": "Probe paginado de inventário público por tipo; cobertura e falhas explícitas",
       "requires": [],
       "produces": [
-        "owned asset registry"
+        "inventory coverage report"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "asset.owned.inventory",
         "aliases": [
           "meu inventario de assets",
@@ -4632,7 +4632,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R06; cobertura da API não assumida."
+          "Endpoint legado documentado, não recomendado; probe público sem cookies, não certificado ao vivo. Não garante inventário Creator Store, grupos, privados ou direitos."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -4641,7 +4641,7 @@
           "review_cloud_context"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -5397,6 +5397,112 @@
             "agent.gateway",
             "agent.journal",
             "world.repository"
+          ]
+        }
+      }
+    },
+    {
+      "id": "asset.intelligence",
+      "entry": "tools/assets/intelligence.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Índice derivado de assets reutilizáveis por projeto, referências explícitas, fichas visuais e biblioteca original",
+      "requires": [
+        "asset.visual"
+      ],
+      "produces": [
+        "asset candidate matches",
+        "source digests",
+        "coverage report"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "asset.intelligence.search",
+        "aliases": [
+          "consultar biblioteca global de assets",
+          "reutilizar asset entre jogos",
+          "asset intelligence",
+          "buscar asset compartilhado"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Busca lexical bilíngue em labels revisados; não é análise nova de imagem ou prova de direitos. Requer política explícita de referência e auditoria fresca no alvo."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "gateway_readonly",
+        "inputKind": "typed_request",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "game": {
+              "type": "string"
+            },
+            "query": {
+              "type": "string"
+            },
+            "biome": {
+              "type": "string"
+            },
+            "style": {
+              "type": "string"
+            },
+            "maxHeight": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "game",
+            "query"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Visual lookup continua canônico por pack; intelligence agrega fichas existentes, catálogos e receipts sem replicar revisão; discovery/access/inventory continuam separados.",
+          "compared": [
+            "asset.visual",
+            "asset.catalog",
+            "asset.discover",
+            "asset.owned_inventory"
           ]
         }
       }

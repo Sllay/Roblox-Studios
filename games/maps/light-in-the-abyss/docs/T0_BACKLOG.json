@@ -123,16 +123,19 @@
         "T0-R03",
         "T0-R04"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Contexto mínimo versionado, handoff sem chat, recuperação de evidências.",
       "evidence": [
         "checkpoints/T0-R05.md",
-        "../../../../docs/PROJECT_CONTEXT.md"
+        "../../../../docs/PROJECT_CONTEXT.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46174467908",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46174468207"
       ],
-      "maturity": null,
-      "blockers": [
-        "ci_pending"
-      ]
+      "maturity": "M3",
+      "blockers": [],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "ebab46691d39fcd6d762e1c65feef9ba398d17a8",
+      "mergeCommit": "1c72269c4340faf11ee087ac8f751d4a134c009e"
     },
     {
       "id": "T0-R06",
@@ -144,11 +147,18 @@
         "T0-R04",
         "T0-R05"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Catálogo global, acesso, direitos, cobertura real, packs seguros e busca semântica/visual.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R06.md",
+        "../../../../docs/ASSET_INTELLIGENCE.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "asset_inventory_coverage_unverified",
+        "no_provisioned_place_ids"
+      ]
     },
     {
       "id": "T0-R07",
