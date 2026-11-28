@@ -46,7 +46,7 @@
       "T1-R08",
       "T1-R09"
     ],
-    "nextAction": "RC01: confirmar Scene Sync no Place inicial corrigido pelo proprietário (85688010648427), revisar inventário/backup e preparar release jogável. Nenhuma publicação confirmada.",
+    "nextAction": "RC01: validar candidato jogável staging-only, backup integral v1 e roundtrip nativo isolado, depois publicação única no alvo confirmado com readback. Não promover produção.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -172,9 +172,12 @@
       "rc01": {
         "requested": true,
         "scope": "test_preview_only",
-        "baselineStatus": "corrected_place_id_pending_remote_verification",
+        "baselineStatus": "verified_remote_v1",
         "published": false,
-        "remoteMutationAuthorized": false
+        "remoteMutationAuthorized": false,
+        "baselineDigest": "0b52f3641643afdc4d547d83339161f79b57ed38dfe03eb0dc67ce0aeffa96cd",
+        "baselineVersion": 1,
+        "baselineRun": 46203911633
       }
     },
     "production": {
