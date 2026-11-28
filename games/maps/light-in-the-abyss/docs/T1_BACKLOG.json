@@ -110,21 +110,26 @@
       "dependsOn": [
         "T1-R04"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Surface, rim, routes, vistas and L2 interface.",
       "evidence": [
         "checkpoints/T1-R05.md",
         "l1/macro-world.json",
         "l1/macro-plan.json",
-        "l1/macro-materials.json"
+        "l1/macro-materials.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46196640726",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46196640683",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46196640683/artifacts/15283708889"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "vertical_coordinate_envelope_unverified",
         "native_terrain_engine_roundtrip_unverified",
         "staging_remote_identity_and_access_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "b5dd8988b1c0a2f77398b1dcd64924ebc1c52125",
+      "mergeCommit": "fc73b6b20821cb4d29bcddfc7636c5810499a88f"
     },
     {
       "id": "T1-R06",
