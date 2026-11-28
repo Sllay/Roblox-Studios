@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R04-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R04-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "fa962619c3f9a4e37f84f53d0f697c749c7832ac",
   "engineering": {
     "season": "T1",
     "zone": "A04",
     "currentRun": "T1-R04",
-    "lastCheckpoint": "T1-R04-candidate",
+    "lastCheckpoint": "T1-R04-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -38,9 +38,10 @@
       "T0-R20",
       "T1-R01",
       "T1-R02",
-      "T1-R03"
+      "T1-R03",
+      "T1-R04"
     ],
-    "nextAction": "Validar perfis contínuos, navegação, telemetria e percurso lab; engine/cliente e áudio real pendentes. T1-R05 inicia macrogeometria L1, sem promover lab como mapa final.",
+    "nextAction": "Iniciar T1-R05: macrogeometria L1, superfície/borda aberta, rotas e vistas, limites e interface L2, usando spatial_core, geology_operators, terrain_compiler e observatory; não promover lab como terreno final. T1A encerrada offline, gates reais permanecem.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -175,7 +176,7 @@
     "checkpoint": "docs/checkpoints/T1-R04.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -614,7 +615,21 @@
       "engineVerified": false,
       "clientVerified": false,
       "audioAssetsResolved": false,
-      "labPlayableVerified": false
+      "labPlayableVerified": false,
+      "commit": "7976182a2b117ba45426c8cf0f9c561860994ea2",
+      "validatedCandidate": "3ed4c3cc5d2cab94fe11a88b0ee662120f071ad9",
+      "validatedMergeRef": "bfced42cb4273e3a37d562cb584ba4b482d79d0e",
+      "runs": [
+        46195994044,
+        46195994102
+      ],
+      "unitTests": 373,
+      "explorationPolicyLuauPassed": true,
+      "artifact": {
+        "bytes": 118969,
+        "sha256": "180a04cfbd6a6f3ba708411073d0e63b85270df5584ab158418ca0bdb3e0dffe"
+      },
+      "regressionReceipt": "85ae9e8e0d0c228c71844cc6aa76d15a80d94449e25fc23c1ba0fa44413df795"
     }
   },
   "blockers": [
