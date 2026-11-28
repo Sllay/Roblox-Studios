@@ -28,7 +28,7 @@ jobs:
           p=Path("games/maps/light-in-the-abyss/deploy.targets.json")
           t=json.loads(p.read_text())["environments"]
           assert str(t["staging"]["universeId"])=="10769712427"
-          assert str(t["staging"]["placeIds"]["main"])=="8568801064842"
+          assert str(t["staging"]["placeIds"]["main"])=="85688010648427"
           assert t["production"]["universeId"] is None
           assert t["production"]["placeIds"]["main"] is None
           print("ABYSS_RC01_TARGET_CONFIG_VERIFIED")

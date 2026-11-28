@@ -26,7 +26,7 @@ Gateway CLI/JSON e MCP opcional; SDF/CSG com Terrain nativo; chunks 3D; água h�
 - Q12: políticas de deltas persistentes, mundo-base compartilhado versus alterações por servidor, conflitos de jogadores; R17 contratos, implementação de destruição posterior.
 
 ## 2026-11-28 — destino de testes informado pelo dono
-Light in the Abyss: Universe 10769712427, Place 8568801064842, staging/main, para testes e avaliação por temporada. Q09 parcialmente resolvida; produção sem IDs. Não é comprovação de acesso, publicação, backup ou autorização de gastos. A fonte operacional é deploy.targets.json; WORLD_STATE espelha os IDs e mantém versão desconhecida.
+Light in the Abyss: Universe 10769712427, Place 85688010648427, staging/main, para testes e avaliação por temporada. Q09 parcialmente resolvida; produção sem IDs. Não é comprovação de acesso, publicação, backup ou autorização de gastos. A fonte operacional é deploy.targets.json; WORLD_STATE espelha os IDs e mantém versão desconhecida.
 
 ## 2026-11-28 — escopo operacional de agentes
 Dono definiu agente único por enquanto e autorizou avanço. Preservar arquitetura multiagente reutilizável, sem requisito de executar segundo LLM na T0. Certificação real de múltiplos agentes fica adiada (issue #35), sem simular PASS. Gates Roblox, backup, engine/cliente e gastos permanecem independentes.
