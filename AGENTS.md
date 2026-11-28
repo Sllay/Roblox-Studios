@@ -111,3 +111,6 @@ Inspecione pacotes R08 com tools/world_observatory.py e docs/WORLD_OBSERVATORY.m
 
 ## T0-R10 — Geology Operators
 Use tools/geology_operators.py e docs/GEOLOGY_OPERATORS.md para receitas, preserve slots/IDs e compile pelo R07/R08. Verifique conectividade e observatório; caminho em voxels não é navegação física. Não aprovar escala ou mapa final por fixture.
+
+## T0-R11 — Material & Environmental Fields
+Use tools/environment_fields.py e docs/ENVIRONMENT_FIELDS.md para biomas e pintura offline. Unknown não autoriza fallback. Preserve ocupação sólida/líquida e prove inverso; targets cores disjuntos; proxies não certificam luz/clima ou writes.

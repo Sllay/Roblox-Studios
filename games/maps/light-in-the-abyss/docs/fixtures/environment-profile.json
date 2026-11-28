@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "solidThreshold": 128,
+  "liquidThreshold": 128,
+  "radiusCells": 4,
+  "skyPlaneStuds": 32,
+  "defaultBiome": {
+    "id": "rockland",
+    "ambientMoisture": 0.2
+  },
+  "biomes": [
+    {
+      "id": "sheltered",
+      "bounds": [
+        -24,
+        -24,
+        -24,
+        24,
+        8,
+        24
+      ],
+      "ambientMoisture": 0.65
+    }
+  ],
+  "rules": [
+    {
+      "id": "sunlit-grass",
+      "material": "Grass",
+      "ranges": {
+        "normalY": [
+          0.65,
+          1
+        ],
+        "lightExposure": [
+          1,
+          1
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "moist-floor",
+      "material": "Mud",
+      "biomes": [
+        "sheltered"
+      ],
+      "ranges": {
+        "normalY": [
+          0.5,
+          1
+        ],
+        "moisture": [
+          0.6,
+          1
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "exposed-rock",
+      "material": "Slate",
+      "ranges": {
+        "normalY": [
+          -1,
+          0.3
+        ],
+        "surfaceDepthStuds": [
+          0,
+          4
+        ]
+      }
+    },
+    {
+      "id": "deep-stone",
+      "material": "Rock",
+      "ranges": {}
+    }
+  ]
+}
