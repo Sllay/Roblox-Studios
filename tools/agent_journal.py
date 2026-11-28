@@ -98,14 +98,23 @@ CREATE TABLE IF NOT EXISTS events (
 """
 
 class Journal:
-    def __init__(self,path):
+    def __init__(self,path,*,readonly=False):
         self.path=Path(path)
-        self.path.parent.mkdir(parents=True,exist_ok=True)
-        self.db=sqlite3.connect(self.path,timeout=10,isolation_level=None)
+        self.readonly=readonly
+        if readonly:
+            need(self.path.is_file(),"Missing journal")
+            self.db=sqlite3.connect(self.path.resolve().as_uri()+"?mode=ro",uri=True,timeout=10,isolation_level=None)
+        else:
+            self.path.parent.mkdir(parents=True,exist_ok=True)
+            self.db=sqlite3.connect(self.path,timeout=10,isolation_level=None)
         self.db.row_factory=sqlite3.Row
         try:
             self.db.execute("PRAGMA foreign_keys=ON")
             self.db.execute("PRAGMA busy_timeout=10000")
+            if readonly:
+                self.db.execute("PRAGMA query_only=ON")
+                need(self.db.execute("PRAGMA user_version").fetchone()[0]==VERSION,"Unsupported journal schema")
+                return
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA synchronous=FULL")
             # No implicit-commit executescript inside an active transaction.
@@ -129,6 +138,7 @@ class Journal:
 
     @contextmanager
     def tx(self,write=True):
+        need(not (write and self.readonly),"Read-only journal")
         self.db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
         try:
             yield

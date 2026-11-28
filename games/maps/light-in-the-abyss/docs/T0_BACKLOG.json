@@ -96,17 +96,22 @@
       "dependsOn": [
         "T0-R03"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "CAS/manifest, armazenamento persistente, snapshot e restore com digest; migração.",
       "evidence": [
         "checkpoints/T0-R04.md",
-        "../../../../docs/WORLD_REPOSITORY.md"
+        "../../../../docs/WORLD_REPOSITORY.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46173477150",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46173477059"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
-        "durable_external_storage_not_configured"
-      ]
+        "durable_external_storage_not_configured",
+        "remote_world_restore_not_certified"
+      ],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "ec3ee3c413140543e8d9ed34e0fa86fb022ebb63",
+      "mergeCommit": "40c7ba906dd731c1ba6f2802bae08ddd2c9c1a72"
     },
     {
       "id": "T0-R05",
@@ -118,11 +123,16 @@
         "T0-R03",
         "T0-R04"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Contexto mínimo versionado, handoff sem chat, recuperação de evidências.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R05.md",
+        "../../../../docs/PROJECT_CONTEXT.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending"
+      ]
     },
     {
       "id": "T0-R06",

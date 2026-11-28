@@ -5314,6 +5314,92 @@
           ]
         }
       }
+    },
+    {
+      "id": "agent.project_context",
+      "entry": "tools/project_context.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Handoff verificável e limitado por orçamento: estado, regras, backlog, capacidades, journal e snapshots",
+      "requires": [
+        "agent.capability_registry",
+        "agent.gateway",
+        "agent.journal",
+        "world.repository"
+      ],
+      "produces": [
+        "context packet",
+        "source digest index",
+        "handoff verification"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "agent.project.context",
+        "aliases": [
+          "retomar projeto sem chat",
+          "contexto do projeto",
+          "handoff de agente",
+          "project context engine",
+          "recuperar checkpoint do projeto"
+        ],
+        "scope": "any",
+        "limitations": [
+          "Contexto de checkout Git e evidência local explícita; não verifica CI remota automaticamente nem certifica agente independente. Projetos sem World State retornam contexto básico."
+        ],
+        "effects": [],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Registry descobre capacidades; journal recupera execuções; CAS verifica snapshots. Context engine agrega referências canônicas sem segundo banco.",
+          "compared": [
+            "agent.capability_registry",
+            "agent.gateway",
+            "agent.journal",
+            "world.repository"
+          ]
+        }
+      }
     }
   ]
 }

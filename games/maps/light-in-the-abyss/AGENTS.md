@@ -13,3 +13,5 @@ Antes de executar:
 - Cada RUN entrega todas as capacidades previstas na sua zona e checkpoint, não apenas fragmentos; micro-checkpoints são internos. Testes focados por alteração, regressão integrada por zona e gate final; não repita baterias caras sem mudança relevante.
 - Atualize WORLD_STATE.json e registre receipt com baseline/commit, arquivos, resultados, bloqueios, próxima ação e evidências. Não marque pendências como concluídas sem verificação.
 - Sem publicação Roblox, alteração de credenciais ou gasto até autorização aplicável. Scene Sync e procedimentos de staging da raiz continuam obrigatórios.
+
+Contexto estruturado: `python tools/project_context.py build --project light-in-the-abyss --intent "tarefa"`. Consultar fontes e checkpoint; nunca confundir candidato com CI aprovada.
