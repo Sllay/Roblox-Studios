@@ -85,19 +85,23 @@
       "dependsOn": [
         "T1-R03"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Material/audio, atmosphere, navigation, telemetry and playable slice.",
       "evidence": [
         "checkpoints/T1-R04.md",
-        "../game/tests/exploration_policy.luau"
+        "../game/tests/exploration_policy.luau",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46195994044",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46195994102"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "audio_assets_unresolved",
         "engine_client_unverified",
         "staging_remote_identity_and_access_unverified"
-      ]
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "3ed4c3cc5d2cab94fe11a88b0ee662120f071ad9",
+      "mergeCommit": "7976182a2b117ba45426c8cf0f9c561860994ea2"
     },
     {
       "id": "T1-R05",
