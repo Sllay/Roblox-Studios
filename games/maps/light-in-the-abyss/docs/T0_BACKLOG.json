@@ -33,11 +33,16 @@
       "dependsOn": [
         "T0-R00"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Intenção/efeito/aliases, schemas, versões, compatibilidade e testes de descoberta; bloqueio de duplicação por contrato.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R01.md",
+        "../../../../docs/CAPABILITY_REGISTRY_V2.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending"
+      ]
     },
     {
       "id": "T0-R02",
