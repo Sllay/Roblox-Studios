@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R01-candidate",
-  "checkpointType": "implementation_candidate",
-  "status": "engineering_candidate",
+  "checkpoint": "T1-R01-offline-verified",
+  "checkpointType": "offline_validation",
+  "status": "engineering_in_progress",
   "sourceBaselineCommit": "ce77c52e42e84886638c98db956818e98c730d0f",
   "engineering": {
     "season": "T1",
     "zone": "A01",
     "currentRun": "T1-R01",
-    "lastCheckpoint": "T1-R01-candidate",
+    "lastCheckpoint": "T1-R01-offline-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -35,9 +35,10 @@
       "T0-R17",
       "T0-R18",
       "T0-R19",
-      "T0-R20"
+      "T0-R20",
+      "T1-R01"
     ],
-    "nextAction": "Validar contrato global e serviços integrados na CI; obter Scene Sync staging e envelope read-only por versão antes de promover dimensões; T1-R02 após gate offline.",
+    "nextAction": "Iniciar T1-R02: rig fixo blocky, controles touch/PC, câmera, locomotion, escalada, aterrissagem, ragdoll e sockets; preservar escala candidata e gates reais de staging.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -172,7 +173,7 @@
     "checkpoint": "docs/checkpoints/T1-R01.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "ci_pending",
+    "validationStatus": "verified_offline",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
@@ -543,7 +544,23 @@
     "t1r01": {
       "candidateManifest": "docs/WORLD_MANIFEST.json",
       "stagingReadback": null,
-      "envelopeProbe": null
+      "envelopeProbe": null,
+      "commit": "010892c124dfea75ea7b77c60867634df3432ed1",
+      "validatedCandidate": "5b17a2393ff73103f4e8676db7b22fd3205185da",
+      "validatedMergeRef": "188c230de7460486caf496a6b4f401028763dd88",
+      "runs": [
+        46190520690,
+        46190520678
+      ],
+      "unitTests": 373,
+      "worldFoundationLuauPassed": true,
+      "artifact": {
+        "bytes": 84539,
+        "sha256": "a6217df93dbfbfa677e3d64bb720a6dfedf977553c4e49a5030242d2d380cd1e"
+      },
+      "regressionReceipt": "9bffbab4ff1b7344df02aa5e76f3fe881d7c0784f42e2c128aa1c6e3a31c0eed",
+      "engineVerified": false,
+      "clientVerified": false
     }
   },
   "blockers": [

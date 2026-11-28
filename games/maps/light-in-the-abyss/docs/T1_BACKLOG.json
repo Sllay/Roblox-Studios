@@ -11,18 +11,23 @@
       "dependsOn": [
         "T0-R20"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "World manifest, layer/depth coordinates, seed, bounds and regional/streaming integration; staging baseline and real envelope separate.",
       "evidence": [
         "checkpoints/T1-R01.md",
-        "WORLD_MANIFEST.json"
+        "WORLD_MANIFEST.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46190520690",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46190520678"
       ],
-      "maturity": null,
+      "maturity": "M3",
       "blockers": [
-        "ci_pending",
         "staging_remote_identity_and_access_unverified",
-        "vertical_coordinate_envelope_unverified"
-      ]
+        "vertical_coordinate_envelope_unverified",
+        "streaming_multiplayer_engine_unverified"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "5b17a2393ff73103f4e8676db7b22fd3205185da",
+      "mergeCommit": "010892c124dfea75ea7b77c60867634df3432ed1"
     },
     {
       "id": "T1-R02",
