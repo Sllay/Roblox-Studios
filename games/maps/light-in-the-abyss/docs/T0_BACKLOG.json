@@ -33,16 +33,19 @@
       "dependsOn": [
         "T0-R00"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Intenção/efeito/aliases, schemas, versões, compatibilidade e testes de descoberta; bloqueio de duplicação por contrato.",
       "evidence": [
         "checkpoints/T0-R01.md",
-        "../../../../docs/CAPABILITY_REGISTRY_V2.md"
+        "../../../../docs/CAPABILITY_REGISTRY_V2.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46171138199",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46171138206"
       ],
-      "maturity": null,
-      "blockers": [
-        "ci_pending"
-      ]
+      "maturity": "M3",
+      "blockers": [],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "a5e721deb8860d9bf3a0ab3aecbb9ce6b71658f0",
+      "mergeCommit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f"
     },
     {
       "id": "T0-R02",
@@ -51,11 +54,16 @@
       "dependsOn": [
         "T0-R01"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "CLI JSON, plano tipado, planner/executor, MCP opcional sobre mesma interface.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R02.md",
+        "../../../../docs/AGENT_GATEWAY.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending"
+      ]
     },
     {
       "id": "T0-R03",

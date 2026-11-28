@@ -3,20 +3,22 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R01-candidate",
+  "checkpoint": "T0-R02-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
   "engineering": {
     "season": "T0",
     "zone": "Z01",
-    "currentRun": "T0-R01",
-    "lastCheckpoint": "T0-R01-candidate",
+    "currentRun": "T0-R02",
+    "lastCheckpoint": "T0-R02-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
-    "completedImplementation": [],
-    "nextAction": "Validar CI do Registry v2 e corrigir falhas; após aprovação integrar na main, fechar R01 e avançar R02.",
+    "completedImplementation": [
+      "T0-R01"
+    ],
+    "nextAction": "Validar CI do Agent Gateway; corrigir e integrar antes de R03 Transactions & Recovery.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -122,11 +124,21 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R01.md",
+    "checkpoint": "docs/checkpoints/T0-R02.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
-    "registry": "tools/capabilities.json"
+    "registry": "tools/capabilities.json",
+    "r01": {
+      "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",
+      "validatedCandidate": "a5e721deb8860d9bf3a0ab3aecbb9ce6b71658f0",
+      "runs": [
+        46171138199,
+        46171138206
+      ],
+      "unitTests": 200
+    },
+    "gateway": "tools/agent_gateway.py"
   },
   "blockers": [
     "no_connected_graphical_runtime",

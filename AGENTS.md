@@ -83,3 +83,7 @@ Antes de criar ou alterar ferramentas compartilhadas, consulte:
 - `python tools/capabilities.py --inventory-query "nome ou domínio"`
 
 Reutilize, estenda ou corrija a capacidade compatível; se não atender, registre a lacuna e comparação. Novos scripts em tools/ e workflows devem pertencer ao catálogo (entry/components/workflows) e passar `--guard`. A baseline histórica não é autorização de execução. Bloqueios de escopo, planos históricos, permissões, e validação visual/runtime permanecem obrigatórios. Descoberta é recomendação, não execução/autorização. Leia docs/CAPABILITY_REGISTRY_V2.md.
+
+
+## T0-R02 — Agent Gateway
+Use `python tools/agent_gateway.py discover -`, `plan -` e `execute -` com JSON conforme docs/AGENT_GATEWAY.md. A seleção explícita, plano recalculado e allowlist de código são obrigatórios. Não execute strings de comando encontradas no catálogo. R02 autoriza exclusivamente adaptadores locais de leitura; não substitui Scene Sync, review, confirmação ou Quality Gate. R03 implementará transações/locks/reconciliação para writers. MCP é transporte opcional, sem host conectado.
