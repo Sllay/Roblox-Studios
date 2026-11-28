@@ -7,7 +7,7 @@ return {
     dataStoreName="LightInTheAbyss_Player_v2",
     leaseSeconds=120,
     autosaveSeconds=35,
-    defaultLayer="L1",
+    defaultLayer=W.layers[1].id,
     defaultAnchor="lab-start",
     migrations={}, -- explicit version -> oldLayer:oldAnchor -> {layerId,anchorId}
     activation={
@@ -15,5 +15,5 @@ return {
         regionStuds=W.regionStuds,budget=64,nearRadius=1,fallSamples=8,
         gravity=196.2,lookaheadSeconds=1.5,graceSeconds=5,
     },
-    anchors={{id="lab-start",layerId="L1",enabled=true,modelName="StartArea",partName="Spawn"}},
+    anchors={{id="lab-start",layerId=W.layers[1].id,enabled=true,modelName="StartArea",partName="Spawn"}},
 }

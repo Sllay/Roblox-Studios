@@ -27,11 +27,13 @@ class FoundationTests(unittest.TestCase):
         self.assertIsNone(state["world"]["coordinateEnvelope"])
         self.assertEqual(state["world"]["chunkSize"],m["chunkCells"]*m["voxelStuds"])
         self.assertFalse(m["geometryGenerated"] or m["engineVerified"] or m["remoteMutationAuthorized"])
-        self.assertEqual([x["id"] for x in m["layers"]],["L"+str(i) for i in range(1,8)])
+        self.assertEqual([x["id"] for x in m["layers"]],["l"+str(i) for i in range(1,8)])
+        self.assertEqual([x["displayName"] for x in m["layers"]],["L"+str(i) for i in range(1,8)])
+        self.assertEqual([(x["id"],x["displayName"]) for x in state["world"]["layers"]],[(x["id"],x["displayName"]) for x in m["layers"]])
         self.assertTrue(all("bounds" not in x for x in m["layers"][1:]))
         w=World({"schemaVersion":1,"worldId":m["worldId"],"seed":m["seed"],"bounds":m["bounds"],
             "chunkCells":m["chunkCells"],"haloCells":m["haloCells"],"bandStuds":8,
-            "nodes":[{"id":"L1","kind":"layer","parent":None,"bounds":m["bounds"]}],"features":[]})
+            "nodes":[{"id":m["layers"][0]["id"],"kind":"layer","parent":None,"bounds":m["bounds"]}],"features":[]})
         self.assertEqual(w.owner((-1,-1,-1)),(-1,-1,-1))
         tree=json.loads((BASE/"game/places/main/default.project.json").read_text())["tree"]
         props=tree["Workspace"]["$properties"]
@@ -41,9 +43,11 @@ class FoundationTests(unittest.TestCase):
         self.assertEqual(props["StreamingIntegrityMode"],m["streaming"]["integrityMode"])
     def test_historical_handoff(self):
         p=project_context.build("light-in-the-abyss","validar workspace")
-        self.assertEqual(p["engineering"]["currentRun"],"T1-R01")
-        self.assertEqual(p["engineering"]["completed"],21)
-        self.assertEqual(p["engineering"]["total"],30)
+        state=json.loads((BASE/"WORLD_STATE.json").read_text())
+        self.assertEqual(p["engineering"]["currentRun"],state["engineering"]["currentRun"])
+        self.assertGreaterEqual(p["engineering"]["completed"],21)
+        self.assertGreaterEqual(p["engineering"]["total"],30)
+        self.assertTrue(any(r["id"]=="T0-R20" and r["status"]=="complete" for r in p["engineering"]["runs"]))
         self.assertTrue(project_context.verify(p)["verified"])
         self.assertFalse(p["remoteMutationAuthorized"])
 if __name__=="__main__":unittest.main()

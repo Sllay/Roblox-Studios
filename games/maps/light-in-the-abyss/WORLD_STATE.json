@@ -52,7 +52,7 @@
     "topology": "single_place_candidate_unverified",
     "layers": [
       {
-        "id": "L1",
+        "id": "l1",
         "season": "T1",
         "status": "candidate_offline",
         "bounds": [
@@ -65,61 +65,68 @@
         ],
         "worldVersion": "t1-foundation-v1",
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L1"
       },
       {
-        "id": "L2",
+        "id": "l2",
         "season": "T2",
         "status": "planned",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L2"
       },
       {
-        "id": "L3",
+        "id": "l3",
         "season": "T3",
         "status": "planned",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L3"
       },
       {
-        "id": "L4",
+        "id": "l4",
         "season": "T4",
         "status": "planned",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L4"
       },
       {
-        "id": "L5",
+        "id": "l5",
         "season": "T5",
         "status": "planned",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L5"
       },
       {
-        "id": "L6",
+        "id": "l6",
         "season": "T6",
         "status": "planned",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L6"
       },
       {
-        "id": "L7",
+        "id": "l7",
         "season": "T7",
         "status": "undefined",
         "bounds": null,
         "worldVersion": null,
         "zones": [],
-        "evidence": []
+        "evidence": [],
+        "displayName": "L7"
       }
     ],
     "surfaceStatus": "planned",
