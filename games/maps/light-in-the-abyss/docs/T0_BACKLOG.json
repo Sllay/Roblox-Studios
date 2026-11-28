@@ -264,16 +264,19 @@
       "dependsOn": [
         "T0-R10"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Pintura por regras, invariantes de occupancy/líquido, campos umidade/luz/bioma.",
       "evidence": [
         "checkpoints/T0-R11.md",
-        "../../../../docs/ENVIRONMENT_FIELDS.md"
+        "../../../../docs/ENVIRONMENT_FIELDS.md",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46177749214",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46177749235"
       ],
-      "maturity": null,
-      "blockers": [
-        "ci_pending"
-      ]
+      "maturity": "M3",
+      "blockers": [],
+      "runtimeNotApplicable": true,
+      "verifiedCommit": "e09b9cb28ad90a6e06e1534d79ed0c1ae49c719d",
+      "mergeCommit": "9302f48b506a5661da19f3d39dbc662defdf108b"
     },
     {
       "id": "T0-R12",
@@ -283,11 +286,17 @@
         "T0-R10",
         "T0-R11"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Drenagem, perfil de rio, lago/cascata, flow field, laboratório e suporte.",
-      "evidence": [],
+      "evidence": [
+        "checkpoints/T0-R12.md",
+        "../../../../docs/HYDROLOGY.md"
+      ],
       "maturity": null,
-      "blockers": []
+      "blockers": [
+        "ci_pending",
+        "native_water_and_waterfall_runtime_unverified"
+      ]
     },
     {
       "id": "T0-R13",

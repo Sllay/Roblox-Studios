@@ -114,3 +114,6 @@ Use tools/geology_operators.py e docs/GEOLOGY_OPERATORS.md para receitas, preser
 
 ## T0-R11 — Material & Environmental Fields
 Use tools/environment_fields.py e docs/ENVIRONMENT_FIELDS.md para biomas e pintura offline. Unknown não autoriza fallback. Preserve ocupação sólida/líquida e prove inverso; targets cores disjuntos; proxies não certificam luz/clima ou writes.
+
+## T0-R12 — Hydrology
+Use tools/hydrology.py e docs/HYDROLOGY.md. Drenagem descende, suporte e bacia devem ser comprovados; sem escavação implícita ou sobrescrever líquido existente. Cascata é descritor, não render/física. Preserve sólido/material, inverso e evidências.

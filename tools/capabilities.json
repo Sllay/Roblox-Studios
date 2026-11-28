@@ -4541,16 +4541,27 @@
     },
     {
       "id": "hydrology.solve",
-      "entry": null,
+      "entry": "tools/hydrology.py",
       "mode": "offline",
-      "status": "planned",
+      "status": "implemented",
       "purpose": "Resolver grafo de drenagem e perfil de rios",
-      "requires": [],
+      "requires": [
+        "terrain.compile_3d",
+        "world.geology_operators",
+        "world.environment_fields",
+        "world.vertical_observatory"
+      ],
       "produces": [
-        "hydrology plan"
+        "drainage graph",
+        "river profile",
+        "lake fill",
+        "waterfall descriptors",
+        "flow field",
+        "liquid-only packets and inverse patches",
+        "observatory evidence"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "hydrology.solve",
         "aliases": [
           "criar riacho",
@@ -4563,7 +4574,7 @@
         ],
         "scope": "any",
         "limitations": [
-          "Planejado T0-R12."
+          "Offline, explicit bed band and anchors; dry complete ROI, full support; native water in supported voxels only; waterfalls are descriptors, not rendered mesh or fluid dynamics."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -4571,7 +4582,7 @@
           "local_scope_review"
         ],
         "approvalRequired": false,
-        "binding": "planned",
+        "binding": "manual",
         "inputKind": "unbound",
         "inputSchema": {
           "type": "object",
@@ -4609,7 +4620,14 @@
         },
         "components": [],
         "workflows": [],
-        "reuseReview": null
+        "reuseReview": {
+          "reason": "Reuses R08 channels, R09 observatory, R11 moisture, R10 terrain; legacy heightfield lake retained.",
+          "compared": [
+            "terrain.compile_3d",
+            "world.environment_fields",
+            "world.geology_operators"
+          ]
+        }
       }
     },
     {

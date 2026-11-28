@@ -43,9 +43,16 @@ class AgentGatewayTests(unittest.TestCase):
         self.assertTrue(any(x.startswith("missing_prerequisite:") for x in p["blockers"]))
         self.assertEqual(g.execute_plan(p)["status"],"blocked")
     def test_planned_blocked(self):
-        p=g.plan_request(req("hydrology.solve","criar um riacho",{}))
+        p=g.plan_request(req("terrain.volume_sculpt","escavar caverna",{}))
         self.assertIn("planned",p["blockers"])
         self.assertFalse(p["dispatchAllowed"])
+        self.assertEqual(g.execute_plan(p)["status"],"blocked")
+    def test_hydrology_manual_adapter_blocked(self):
+        p=g.plan_request(req("hydrology.solve","criar um riacho",{}))
+        self.assertNotIn("planned",p["blockers"])
+        self.assertIn("no_reviewed_gateway_adapter",p["blockers"])
+        self.assertFalse(p["dispatchAllowed"])
+        self.assertFalse(p["remoteMutationAuthorized"])
         self.assertEqual(g.execute_plan(p)["status"],"blocked")
     def test_writer_blocked(self):
         p=g.plan_request(req("terrain.paint","pintar terreno",{"operation":"apply","confirmStaging":True},effects=["terrain.material"]))
