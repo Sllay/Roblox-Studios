@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "worldId": "hydrology-lab",
+  "seed": 1201,
+  "bounds": [
+    0,
+    0,
+    0,
+    64,
+    32,
+    32
+  ],
+  "chunkCells": 4,
+  "haloCells": 1,
+  "bandStuds": 4,
+  "nodes": [
+    {
+      "id": "lab",
+      "kind": "layer",
+      "parent": null,
+      "bounds": [
+        0,
+        0,
+        0,
+        64,
+        32,
+        32
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "upper",
+      "node": "lab",
+      "order": 0,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          0,
+          0,
+          0,
+          16,
+          16,
+          32
+        ]
+      }
+    },
+    {
+      "id": "middle",
+      "node": "lab",
+      "order": 1,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          16,
+          0,
+          0,
+          32,
+          12,
+          32
+        ]
+      }
+    },
+    {
+      "id": "lower",
+      "node": "lab",
+      "order": 2,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          32,
+          0,
+          0,
+          64,
+          4,
+          32
+        ]
+      }
+    },
+    {
+      "id": "lake-west",
+      "node": "lab",
+      "order": 3,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          40,
+          4,
+          16,
+          44,
+          12,
+          32
+        ]
+      }
+    },
+    {
+      "id": "lake-east",
+      "node": "lab",
+      "order": 4,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          56,
+          4,
+          16,
+          60,
+          12,
+          32
+        ]
+      }
+    },
+    {
+      "id": "lake-north",
+      "node": "lab",
+      "order": 5,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          44,
+          4,
+          16,
+          56,
+          12,
+          20
+        ]
+      }
+    },
+    {
+      "id": "lake-south",
+      "node": "lab",
+      "order": 6,
+      "op": "union",
+      "shape": {
+        "kind": "box",
+        "bounds": [
+          44,
+          4,
+          28,
+          56,
+          12,
+          32
+        ]
+      }
+    }
+  ]
+}

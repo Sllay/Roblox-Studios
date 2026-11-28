@@ -248,3 +248,39 @@ jobs:
           path: dist/environment-evidence/
           retention-days: 7
           if-no-files-found: error
+
+  hydrology-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned image dependency
+        run: python -m pip install Pillow==11.3.0
+      - name: Compile hydrology lab and verify liquid-only patch
+        run: |
+          PYTHONPATH=tools python - <<'PY'
+          import json
+          from pathlib import Path
+          from spatial_core import World,load
+          from terrain_compiler import compile_chunk
+          from world_observatory import Volume
+          from hydrology import output
+          f=Path("games/maps/light-in-the-abyss/docs/fixtures")
+          w=World(load(f/"hydrology-lab.json"))
+          packets=[compile_chunk(w,k,load(f/"geology-profile.json")) for k in w.chunk_keys(w.bounds)]
+          v=Volume(packets,w.bounds)
+          r=output(v,packets,load(f/"hydrology-plan.json"),Path("dist/hydrology-evidence"),{**load(f/"environment-profile.json"),"radiusCells":1})
+          assert r["waterfallDescriptors"]==2 and r["containedLakes"]==1 and r["wetCellCount"]==16
+          assert r["solidPreserved"] and r["materialPreserved"] and r["inverseVerified"]
+          assert r["environment"]["knownMoistureIncreases"]>0
+          print("HYDROLOGY_LAB_PASS",json.dumps({k:r[k] for k in ("manifestDigest","wetCellCount","liquidVolumeStud3","waterfallDescriptors","containedLakes","unsupportedLiquidCells","solidIntersectionCount","solidPreserved","materialPreserved","inverseVerified")}|{"moistureIncreases":r["environment"]["knownMoistureIncreases"],"knownCells":v.known}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydrology-lab-offline
+          path: dist/hydrology-evidence/
+          retention-days: 7
+          if-no-files-found: error

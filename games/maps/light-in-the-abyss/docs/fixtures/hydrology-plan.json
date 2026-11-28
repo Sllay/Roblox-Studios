@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "worldId": "hydrology-lab",
+  "rivers": [
+    {
+      "id": "river",
+      "sourceXZ": [
+        2,
+        1
+      ],
+      "outletXZ": [
+        11,
+        1
+      ],
+      "bedBandY": [
+        0,
+        5
+      ],
+      "depthStuds": 3,
+      "maxDropStuds": 8,
+      "relativeDischarge": 1
+    }
+  ],
+  "lakes": [
+    {
+      "id": "basin",
+      "seedCell": [
+        12,
+        1,
+        6
+      ],
+      "levelStuds": 8
+    }
+  ]
+}

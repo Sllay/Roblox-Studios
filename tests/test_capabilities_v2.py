@@ -57,10 +57,12 @@ class RegistryV2Tests(unittest.TestCase):
         self.assertEqual(self.top("buscar uma árvore",project="light-in-the-abyss")["id"],"asset.visual")
     def test_scaffold(self):
         self.assertEqual(self.top("criar novo jogo")["id"],"project.scaffold")
-    def test_hydrology_planned_not_heightfield(self):
+    def test_hydrology_implemented_not_heightfield(self):
         m=self.top("criar um riacho",project="light-in-the-abyss")
         self.assertEqual(m["id"],"hydrology.solve")
-        self.assertIn("planned",m["blockers"])
+        self.assertNotIn("planned",m["blockers"])
+        self.assertEqual(m["capability"]["status"],"implemented")
+        self.assertEqual(m["capability"]["contract"]["effects"],[])
     def test_cave_planned(self):
         m=self.top("escavar caverna",project="light-in-the-abyss")
         self.assertEqual(m["id"],"terrain.volume_sculpt")
