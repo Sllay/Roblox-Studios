@@ -1800,7 +1800,7 @@
         "reconciliation report"
       ],
       "contract": {
-        "version": "1.0.0",
+        "version": "1.1.0",
         "intentKey": "cloud.reconcile",
         "aliases": [
           "retomar tarefa cloud",
@@ -1810,7 +1810,8 @@
         ],
         "scope": "legacy",
         "limitations": [
-          "GET/reconciliação; não reexecutar save."
+          "GET/reconciliação; não reexecutar save.",
+          "Seleciona game/place staging; valida identidade e digest da observação; polling GET, nova observação via sessão somente leitura. Nunca reaplica."
         ],
         "effects": [],
         "forbiddenEffects": [],
@@ -5138,6 +5139,92 @@
         "components": [],
         "workflows": [],
         "reuseReview": null
+      }
+    },
+    {
+      "id": "agent.journal",
+      "entry": "tools/agent_journal.py",
+      "mode": "offline",
+      "status": "implemented",
+      "purpose": "Orquestração persistente de planos read-only, DAG, locks, checkpoints e recuperação",
+      "requires": [
+        "agent.gateway"
+      ],
+      "produces": [
+        "job status",
+        "durable receipts",
+        "audit events"
+      ],
+      "contract": {
+        "version": "1.0.0",
+        "intentKey": "agent.journal.recovery",
+        "aliases": [
+          "orquestrar tarefas",
+          "retomar job do gateway",
+          "recuperar job interrompido",
+          "journal de agentes",
+          "agent job journal"
+        ],
+        "scope": "any",
+        "limitations": [
+          "SQLite local; todos os workers devem compartilhar o mesmo arquivo em disco local. Sem lock distribuído, writes Roblox ou replay remoto. Não substitui reconcile_task."
+        ],
+        "effects": [
+          "local.job_journal"
+        ],
+        "forbiddenEffects": [],
+        "permissions": [
+          "local_scope_review",
+          "same_database_workers",
+          "explicit_worker_stopped_confirmation"
+        ],
+        "approvalRequired": false,
+        "binding": "manual",
+        "inputKind": "unbound",
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "outputSchema": {
+          "type": "object",
+          "properties": {
+            "capabilityId": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "blocked",
+                "failed"
+              ]
+            }
+          },
+          "required": [
+            "capabilityId",
+            "evidence",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "components": [],
+        "workflows": [],
+        "reuseReview": {
+          "reason": "Gateway valida/executa uma ação; journal coordena múltiplas ações existentes. Scene Transaction e Cloud Reconcile são operações específicas de engine preservadas.",
+          "compared": [
+            "agent.gateway",
+            "scene.transaction",
+            "cloud.task_reconcile"
+          ]
+        }
       }
     }
   ]

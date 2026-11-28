@@ -23,3 +23,5 @@ Os demais IDs continuam descobríveis, mas execução retorna blocked/no_reviewe
 
 ## Dependências e limites
 MCP adapter é opcional; CLI/JSON é o transporte primário e testável. Não há host Studio, credenciais novas ou Roblox writes. Certificação do núcleo local depende da CI. R03 acrescentará autorização, transações e journal/recovery antes de permitir writes; R04 storage/evidence persistente; R05 contexto. A metadata de Registry ainda não equivale a semântica geral de efeitos. Testes cobrem casos positivos e negativos, integridade, projeto, escopo, operações bloqueadas, CLI e reutilização de filtros existentes.
+
+R03: use docs/AGENT_JOURNAL.md para persistência/DAG/locks de planos read-only. Writers remotos não estão habilitados; não tratar journal local como autorização ou lock distribuído.

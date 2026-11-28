@@ -87,3 +87,6 @@ Reutilize, estenda ou corrija a capacidade compatível; se não atender, registr
 
 ## T0-R02 — Agent Gateway
 Use `python tools/agent_gateway.py discover -`, `plan -` e `execute -` com JSON conforme docs/AGENT_GATEWAY.md. A seleção explícita, plano recalculado e allowlist de código são obrigatórios. Não execute strings de comando encontradas no catálogo. R02 autoriza exclusivamente adaptadores locais de leitura; não substitui Scene Sync, review, confirmação ou Quality Gate. R03 implementará transações/locks/reconciliação para writers. MCP é transporte opcional, sem host conectado.
+
+## T0-R03 — Jobs persistentes
+Use tools/agent_journal.py para DAG read-only, checkpoints, locks e retomada conforme docs/AGENT_JOURNAL.md. Não repetir tentativa interrompida antes da reconciliação; confirmar worker anterior parado. Para tarefas Open Cloud use reconcile_task.py no target staging explícito, sem replay POST. SQLite local não é lock distribuído; não executar writers concorrentes fora dos fluxos existentes.

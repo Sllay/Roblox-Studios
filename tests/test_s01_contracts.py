@@ -42,8 +42,9 @@ class S01Tests(unittest.TestCase):
         from reconcile_task import recover
         t={"universeId":"1","placeId":"2","environment":"staging"}
         j={"schemaVersion":1,"retryAllowed":False,"universeId":"1","placeId":"2","taskPath":P}
-        base={"loadedVersion":14,"stateDigest":"a","records":{}}
-        after={"loadedVersion":15,"stateDigest":"b","records":{"x":1}}
+        from scene_sync import sha
+        base={"universeId":"1","placeId":"2","loadedVersion":14,"stateDigest":sha({}),"records":{}}
+        after={"universeId":"1","placeId":"2","loadedVersion":15,"stateDigest":sha({"x":1}),"records":{"x":1}}
         calls=[]
         def get(*args,**kwargs):calls.append(args);return {"saved":True}
         r=recover(t,"key",j,base,get=get,observe=lambda *args:after)
@@ -56,3 +57,16 @@ class S01Tests(unittest.TestCase):
         self.assertEqual(calls,[])
         self.assertTrue(r["sceneUnchanged"])
         self.assertFalse(r["retryAllowed"])
+
+    def test_reconciliation_rejects_wrong_identity_or_digest(self):
+        from reconcile_task import recover
+        from scene_sync import sha
+        t={"universeId":"1","placeId":"2","environment":"staging"}
+        j={"schemaVersion":1,"retryAllowed":False,"universeId":"1","placeId":"2","taskPath":P}
+        base={"universeId":"1","placeId":"2","loadedVersion":14,"stateDigest":sha({}),"records":{}}
+        with self.assertRaises(WorkspaceError):
+            recover(t,"key",j,{**base,"stateDigest":"bad"},get=lambda *a,**k:None,observe=lambda *a:base)
+        with self.assertRaises(WorkspaceError):
+            recover(t,"key",{**j,"taskPath":P.replace("places/2","places/3")},base,get=lambda *a,**k:None,observe=lambda *a:base)
+        with self.assertRaises(WorkspaceError):
+            recover(t,"key",j,base,get=lambda *a,**k:{"saved":True},observe=lambda *a:{**base,"placeId":"3"})
