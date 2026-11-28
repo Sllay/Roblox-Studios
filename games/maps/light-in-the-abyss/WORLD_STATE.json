@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T0-R05-candidate",
+  "checkpoint": "T0-R06-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "2f6bdfc52aa34087c83e07d45f7be4dcde8c1a27",
   "engineering": {
     "season": "T0",
-    "zone": "Z01",
-    "currentRun": "T0-R05",
-    "lastCheckpoint": "T0-R05-candidate",
+    "zone": "Z02",
+    "currentRun": "T0-R06",
+    "lastCheckpoint": "T0-R06-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -19,9 +19,10 @@
       "T0-R01",
       "T0-R02",
       "T0-R03",
-      "T0-R04"
+      "T0-R04",
+      "T0-R05"
     ],
-    "nextAction": "Validar R05 e regressão integrada Z01; integrar e registrar fechamento antes de iniciar R06 Asset Intelligence.",
+    "nextAction": "Validar R06, registrar cobertura offline e limites de inventário/acesso; integrar antes de R07 Spatial Core 3D.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T0_BACKLOG.json"
   },
@@ -117,8 +118,11 @@
     "authorized": false
   },
   "assets": {
-    "catalogCoverage": "unknown",
-    "approvedForThisGame": []
+    "catalogCoverage": "offline_index_candidate",
+    "approvedForThisGame": [],
+    "referenceProjects": [
+      "mapa-principal"
+    ]
   },
   "character": {
     "profile": "fixed_blocky",
@@ -127,7 +131,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T0-R05.md",
+    "checkpoint": "docs/checkpoints/T0-R06.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -179,7 +183,18 @@
         "retentionDays": 7
       }
     },
-    "context": "tools/project_context.py"
+    "context": "tools/project_context.py",
+    "r05": {
+      "commit": "1c72269c4340faf11ee087ac8f751d4a134c009e",
+      "validatedCandidate": "ebab46691d39fcd6d762e1c65feef9ba398d17a8",
+      "runs": [
+        46174467908,
+        46174468207
+      ],
+      "unitTests": 262,
+      "zoneIntegration": "test_full_zone_handoff_fixture_pass"
+    },
+    "assetIntelligence": "tools/assets/intelligence.py"
   },
   "blockers": [
     "no_connected_graphical_runtime",
