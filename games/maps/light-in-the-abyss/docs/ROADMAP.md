@@ -58,3 +58,6 @@ R20 passou CI e foi integrada no PR #37. 21/21 RUNs encerradas no escopo offline
 
 ## T1 reaberta — avaliação real RC01 v2
 RC01 abriu no cliente mobile, mas apresentou rampa isolada, horizonte vazio, placeholders, corpo custom invertido e botões sobrepostos. A cobertura era somente 96.256/50.331.648 células, não L1 concluída. R10 (Run 1) geografia integral; R11 (Run 2) ambiente natural; R12 (Run 3) R15 padrão e jogabilidade/apresentação; R13 (Run 4) otimização, publicação e teste real. Preservar T1-R01..R09 como histórico de infraestrutura, sem considerar temporada concluída. Não publicar nova prévia parcial como L1.
+
+## T1 — Redesign após v3 (não iniciar L2)
+R14: concept estrutural, blockout 3D, grafo e revisão. R15 proposta: integração com campo volumétrico regional, terraços/trilhas com prova de suporte e clearance, cavernas, pilares/ilhas e pontes com survey. R16 proposta: hidrologia, material orgânico, vegetação stylized autorizada, luz/cor e comparação visual. R17 proposta: cliente, personagem, desempenho, rollback e staging com autorização. IDs futuros sujeitos ao checkpoint. Preservar sistemas globais e v3 como referência técnica, não resultado artístico aprovado.
