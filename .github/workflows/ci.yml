@@ -600,6 +600,12 @@ jobs:
           assert r['route']['fieldSamples']==r['route']['voxelSamples']==658
           assert all(r['materials'].get(m,0)>0 for m in ('Rock','Grass','Ground','Slate'))
           assert r['rivers']>=2 and r['containedLakes']>=1 and r['waterfallDescriptors']>0, r['waterRejected']
-          assert r['ecology']['placements']>0 and r['ecology']['windowsPlanned']>0
+          e=r['ecology']
+          assert e['placements']>0 and e['fullSurfaceCoverage'] and e['scannedCells']==50331648
+          assert e['crossRegionSpacingVerified'] and e['maxRegionPlacements']<=e['regionalLimit'] and e['placements']<=e['worldLimit']
+          assert sum(e['scannedFaces'].values())>0 and sum(e['countsBySurface'].values())==e['placements']
+          assert r['waterfallRuntimeCandidates']==r['waterfallDescriptors'] and r['waterfallPresentationEmbedded']
+          assert not e['assetsEmbedded'] and not e['assetImportAuthorized']
+          assert not r['clientVerified'] and not r['waterfallRendered']
           assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
           PY
