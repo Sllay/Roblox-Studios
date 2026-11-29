@@ -2,7 +2,7 @@ name: Abyss RC01 playable staging release (one shot)
 on:
   push:
     branches: [main, feat/abyss-rc01-playable-release]
-    paths: ['.github/workflows/abyss-rc01-playable-release.yml']
+    paths: ['.github/workflows/abyss-rc01-playable-release.yml', 'games/maps/light-in-the-abyss/game/tests/rc01_release.py']
 permissions:
   contents: read
   actions: read
