@@ -19,12 +19,20 @@ def fade(p,d):
 def warped(p,d,a):
     return clamp(d+p["wallVariation"]["depthWarpStuds"]*fade(p,d)*math.sin(2*a+.6),0,p["depth"])
 def radius(p,d,a):
-    q=warped(p,d,a);r=p["profile"][-1]["r"]
-    for lo,hi in zip(p["profile"],p["profile"][1:]):
+    q=warped(p,d,a);v=p["wallVariation"];w=v["terraceWidthVariation"]
+    widths=[p["profile"][i-1]["r"]-p["profile"][i]["r"] for i in range(2,11,2)]
+    varied=[width*(1+w["primary"]*math.sin(2*a+i*w["phaseStep"])+w["secondary"]*math.sin(3*a+i*w["secondaryPhaseStep"]+w["secondaryPhase"])) for i,width in enumerate(widths)]
+    scale=sum(widths)/sum(varied)
+    rs=[p["profile"][0]["r"]];k=0
+    for i in range(1,len(p["profile"])):
+        diff=p["profile"][i-1]["r"]-p["profile"][i]["r"]
+        if i%2==0 and i<=10:diff=varied[k]*scale;k+=1
+        rs.append(rs[-1]-diff)
+    r=rs[-1]
+    for i,(lo,hi) in enumerate(zip(p["profile"],p["profile"][1:])):
         if q<=hi["d"]:
-            r=lo["r"]+(hi["r"]-lo["r"])*(q-lo["d"])/(hi["d"]-lo["d"]);break
-    v=p["wallVariation"]
-    return r+v["amplitude"]*(.55*math.sin(3*a+d*v["phasePerDepth"])+.3*math.sin(5*a-1)+.15*math.sin(7*a+2))
+            r=rs[i]+(rs[i+1]-rs[i])*(q-lo["d"])/(hi["d"]-lo["d"]);break
+    return r+v["amplitude"]*(.55*math.sin(3*a+d*v["phasePerDepth"])+.3*math.sin(5*a-1)+.15*math.sin(7*a+2))*(1-v["amplitudeDepthFade"]*d/p["depth"])
 def level_depth(p,mid,a):
     d=mid
     for _ in range(32):
