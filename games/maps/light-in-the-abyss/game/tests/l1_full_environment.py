@@ -266,9 +266,15 @@ def ecology(world,s,m,l,p,top,reserves):
     idx=build_index(ROOT,cfg["project"]);b=world.bounds;origin=np.array(b[:3])//4
     need(idx["indexDigest"]==digest({k:v for k,v in idx.items() if k!="indexDigest"}),"Asset index integrity")
     # Keep the historical catalog trace, but never depend on unverified content.
-    historical={r["id"]:reviewed_asset(idx,r["assetModelKey"]) for r in cfg["rules"]}
     native=native_catalog()
-    blocked=[{"ruleId":key,"catalogModelKey":a["modelKey"],"reason":"target access/rights/pivot not verified"} for key,a in sorted(historical.items())]
+    blocked=[]
+    for rule in cfg["rules"]:
+        try:
+            reviewed_asset(idx,rule["assetModelKey"])
+            reason="target access/rights/pivot not verified"
+        except ValueError as exc:
+            reason="catalog candidate unavailable: "+str(exc)
+        blocked.append({"ruleId":rule["id"],"catalogModelKey":rule["assetModelKey"],"reason":reason})
     # Preserve authored views, route and spawn clearance. No asset is imported
     # from a candidate record; fresh rights/access/pivot audit is independent.
     reserves=list(reserves)
@@ -511,6 +517,19 @@ def self_test():
     else:
         raise ValueError("Leaking basin accepted")
     print("R11_LAKE_REGRESSION_PASS",flush=True)
+    from l1_native_ecology import compose, reference
+    native=native_catalog()
+    need(len(native)==9,"Original variant count")
+    fixture=[]
+    for i,(key,a) in enumerate(sorted(native.items())):
+        for j,n in enumerate(DIRS):
+            k=(i*16,8+j*4,0);scale=1.;yaw=(i*37+j*53)%360
+            pos,body,support,exclusion=boxes(k,n,a["dimensionsStuds"],scale,.2,2)
+            fixture.append({"id":"fixture-%02d-%d"%(i,j),"asset":reference(a),"scale":scale,"basis":orientation(n,yaw),"normal":list(n),"anchorStuds":pos,"bodyBounds":list(body),"region":[i,j,0]})
+    groups,contacts,meta,expected=compose(fixture)
+    need(meta["models"]==54 and meta["sourceNative"] and not meta["externalAssetIds"],"Original flora fixture")
+    need(compose(fixture)[2]==meta,"Native flora determinism")
+    print("R11_NATIVE_FLORA_GEOMETRY_REGRESSION_PASS",flush=True)
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser();parser.add_argument("--base",type=Path);parser.add_argument("--out",type=Path);parser.add_argument("--self-test",action="store_true")
