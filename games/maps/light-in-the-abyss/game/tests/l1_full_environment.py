@@ -4,19 +4,19 @@ implements the current R11 profile on the entire known grid. No remote writes.
 """
 from __future__ import annotations
 import argparse, copy, hashlib, heapq, itertools, json, math
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
 from PIL import Image
 from l1_full_geography import N, SIDE, source, read, write, encode, decode_runs, build_candidate, route_proof
 from l1_macro_evidence import ROOT, DOC
 from l1_water_evidence import choose_river, validate_scope
-from spatial_core import canonical, digest, need, overlaps
+from spatial_core import canonical, digest, need, overlaps, contains
 from terrain_compiler import CODES, MATERIALS, make_packet, patch, apply_patch, decode
 from world_observatory import Volume, COLORS, AIR, WATER
 from environment_fields import Environment, validate_profile, select
 from hydrology import solve
-from ecology_compiler import plan as ecology_plan
+from ecology_compiler import validate as validate_ecology, reviewed_asset, matches_fields, boxes, orientation, hash_unit, cells_for, surface, DIRS
 from assets.intelligence import build_index
 
 APPROVED_SOLID="188af68b7cf8e8c3611f4643d59e0bf3bf4b308fcf74ecf37083dc9ebe227d7c"
@@ -258,32 +258,137 @@ def parity(world,s,m,l,p,top):
     return checks
 
 def ecology(world,s,m,l,p,top,reserves):
-    cfg=read(DOC/"l1/ecology-profile.json");idx=build_index(ROOT,cfg["project"]);b=world.bounds
-    windows=[]
-    # Bounded, disjoint windows sampled across all horizontal sectors; these
-    # are placement candidates, not authorization or exhaustive surface coverage.
-    for x,z in itertools.product(range(16,s.shape[0],32),range(16,s.shape[2],32)):
-        h=int(top[x,z]);lo=max(0,h-7);hi=min(s.shape[1],h+9)
-        if h<0 or hi-lo<8:continue
-        windows.append([b[0]+(x-8)*4,b[1]+lo*4,b[2]+(z-8)*4,b[0]+(x+8)*4,b[1]+hi*4,b[2]+(z+8)*4])
-    for row in read(DOC/"l1/water-search.json")["regions"]:windows.append(row["bounds"])
-    plans=[];placements=[];rejected=[]
-    for bounds in windows:
-        if any(overlaps(bounds,q["bounds"]) for q in plans):continue
-        v=roi(world,bounds,s,m,l)
-        local=copy.deepcopy(p)
-        ix,iy,iz=sl(bounds,b)
-        # Light is known from the actual column above; never label an occluded
-        # local sky plane as open. Existing scalar field handles unknown light.
-        if not np.any(s[ix,iy.stop:,iz]>=128):local["skyPlaneStuds"]=bounds[4]
-        c=copy.deepcopy(cfg);c["reservedBounds"]=[r for r in reserves if overlaps(r,bounds)]
-        try:
-            report=ecology_plan(v,local,c,idx)
-        except ValueError as exc:
-            rejected.append({"bounds":bounds,"reason":str(exc)});continue
-        plans.append(report);placements.extend(report["placements"])
-    need(len({q["id"] for q in placements})==len(placements),"Duplicate placement")
-    return {"assetIndexDigest":idx["indexDigest"],"windowsConsidered":len(windows),"windowsPlanned":len(plans),"plans":plans,"placements":len(placements),"countsBySurface":dict(Counter(q["surface"] for q in placements)),"assetCounts":dict(Counter(q["asset"]["name"] for q in placements)),"rejectedWindows":rejected,"fullSurfaceCoverage":False,"assetImportAuthorized":False,"assetsEmbedded":False}
+    """Full-volume face enumeration; reuse R13 support, asset and orientation
+    contracts. Cross-tile spacing is resolved globally, not per ROI.
+    """
+    cfg=validate_ecology(read(DOC/"l1/ecology-profile.json"))
+    idx=build_index(ROOT,cfg["project"]);b=world.bounds;origin=np.array(b[:3])//4
+    need(idx["indexDigest"]==digest({k:v for k,v in idx.items() if k!="indexDigest"}),"Asset index integrity")
+    assets={r["id"]:reviewed_asset(idx,r["assetModelKey"]) for r in cfg["rules"]}
+    # Preserve authored views, route and spawn clearance. No asset is imported
+    # from a candidate record; fresh rights/access/pivot audit is independent.
+    reserves=list(reserves)
+    for view in read(DOC/"l1/macro-plan.json")["views"]:
+        a,c=view["from"],view["to"]
+        reserves.append([min(a[i],c[i])-4 for i in range(3)]+[max(a[i],c[i])+4 for i in range(3)])
+    wet_cells={tuple(map(int,q)) for q in np.argwhere(l>=p["liquidThreshold"])}
+    def known(q):return all(0<=q[i]<s.shape[i] for i in range(3))
+    def cell(k):
+        q=tuple(k[i]-int(origin[i]) for i in range(3))
+        return (int(m[q]),int(s[q]),int(l[q])) if known(q) else None
+    def fields_at(q,k):
+        pos=[v*4+2 for v in k];neighbors=[]
+        for a in range(3):
+            for d in (1,-1):
+                v=list(q);v[a]+=d
+                if not known(v):return None
+                neighbors.append(int(s[tuple(v)]))
+        g=[neighbors[2*a+1]-neighbors[2*a] for a in range(3)];length=math.sqrt(sum(v*v for v in g))
+        biome=p["defaultBiome"]
+        for r in reversed(p["biomes"]):
+            if all(r["bounds"][i]<=pos[i]<r["bounds"][i+3] for i in range(3)):biome=r;break
+        radius=p["radiusCells"];dw=radius+1
+        if wet_cells:
+            dw=min(dw,min(sum(abs(q[i]-w[i]) for i in range(3)) for w in wet_cells))
+        # Current profile filters only these fields. Unknown boundary cells
+        # are conservatively rejected; no fabricated field values.
+        return {"normalY":g[1]/length if length else None,"altitude":pos[1],
+                "lightExposure":float(q[1]>=top[q[0],q[2]]),
+                "moisture":max(biome["ambientMoisture"],max(0,1-dw/radius)),"biome":biome["id"]}
+    for r in cfg["rules"]:
+        need(set(r["ranges"])<={"normalY","altitude","lightExposure","moisture","biome"},"Unsupported full-grid ecology field")
+    candidates=[];seen_faces=Counter();eligible=Counter();rejected=Counter()
+    density_factor=.25;regional_limit=24;world_limit=5000
+    # Slice adjacent pairs without padding, so unknown outside the envelope
+    # never becomes a surface. Every internal face is visited exactly once
+    # per direction; the full solid/dry interface is the enumeration domain.
+    for n in DIRS:
+        axis=next(i for i in range(3) if n[i]);sign=n[axis]
+        src=[slice(None)]*3;dst=src.copy()
+        src[axis]=slice(0,-1) if sign>0 else slice(1,None)
+        dst[axis]=slice(1,None) if sign>0 else slice(0,-1)
+        src,dst=tuple(src),tuple(dst)
+        faces=np.argwhere((s[src]==255)&(l[src]==0)&(s[dst]==0)&(l[dst]==0))
+        kind=surface(n);seen_faces[kind]+=len(faces)
+        if sign<0:faces[:,axis]+=1
+        rules=[(order,r) for order,r in enumerate(cfg["rules"]) if kind in r["surfaces"]]
+        for xyz0 in faces:
+            q=tuple(map(int,xyz0));material=MATERIALS[int(m[q])]
+            k=tuple(q[i]+int(origin[i]) for i in range(3))
+            f=None
+            for order,r in rules:
+                if material not in r["materials"]:continue
+                stable=digest([cfg["worldId"],r["id"],list(k),list(n)])
+                if hash_unit(cfg["seed"],stable,"density")>=r["density"]*density_factor:continue
+                if f is None:f=fields_at(q,k)
+                if f is None or not matches_fields(f,r):rejected["environment"]+=1;continue
+                eligible[kind]+=1
+                scale=r["scaleRange"][0]+(r["scaleRange"][1]-r["scaleRange"][0])*hash_unit(cfg["seed"],stable,"scale")
+                yaw=360*hash_unit(cfg["seed"],stable,"yaw")
+                asset=assets[r["id"]]
+                pos,body,support,exclusion=boxes(k,n,asset["dimensionsStuds"],scale,r["supportRadiusStuds"],r["spacingStuds"])
+                if not all(contains(b,t) for t in (body,support,exclusion)):
+                    rejected["boundary"]+=1;continue
+                if any(overlaps(exclusion,t) for t in reserves):
+                    rejected["reserved"]+=1;continue
+                if not all((c:=cell(v)) is not None and c[1]==255 and c[2]==0 for v in cells_for(support)):
+                    rejected["support"]+=1;continue
+                if not all(cell(v)==(0,0,0) for v in cells_for(body)):
+                    rejected["clearance"]+=1;continue
+                region=tuple(q[i]//N for i in range(3))
+                row={"id":"prop-"+stable[:32],"ruleId":r["id"],"supportCell":list(k),
+                     "ownerChunk":[x//cfg["chunkCells"] for x in k],"region":list(region),
+                     "surface":kind,"normal":list(n),"anchorStuds":pos,"basis":orientation(n,yaw),
+                     "yawDegrees":yaw,"scale":scale,"bodyBounds":list(body),"supportBounds":list(support),
+                     "exclusionBounds":list(exclusion),"asset":asset,"material":material,"biome":f["biome"],
+                     "resourceProfile":r["resource"],"importAuthorized":False,"runtimeContactVerified":False,
+                     "pivotStatus":"bottom_center_estimate_requires_asset_pivot_review"}
+                candidates.append(((hash_unit(cfg["seed"],stable,"priority"),order,stable),row))
+    # Deterministic global spatial index, with a per-region and total budget.
+    # Unlike R13 local dominance, this global greedy pass has no ROI seam.
+    buckets=defaultdict(list);accepted=[];regional=Counter()
+    for _,row in sorted(candidates,key=lambda x:x[0]):
+        region=tuple(row["region"])
+        if regional[region]>=regional_limit or len(accepted)>=world_limit:
+            rejected["budget"]+=1;continue
+        keys=list(cells_for(row["exclusionBounds"]))
+        rivals={i for k in keys for i in buckets[k]}
+        if any(overlaps(row["exclusionBounds"],accepted[i]["exclusionBounds"]) for i in rivals):
+            rejected["spacing"]+=1;continue
+        for k in keys:buckets[k].append(len(accepted))
+        accepted.append(row);regional[region]+=1
+    need(len({q["id"] for q in accepted})==len(accepted),"Duplicate prop")
+    need(sum(seen_faces.values())>0 and len(accepted)>0,"Empty global ecology")
+    for row in accepted:
+        need(all(cell(q)==(0,0,0) for q in cells_for(row["bodyBounds"])),"Final prop clearance")
+    counts=Counter(q["surface"] for q in accepted)
+    return {"assetIndexDigest":idx["indexDigest"],"scannedCells":int(s.size),"scannedFaces":dict(seen_faces),
+            "eligibleAfterDensity":dict(eligible),"candidates":len(candidates),"placements":len(accepted),
+            "plans":sorted(accepted,key=lambda r:r["id"]),"countsBySurface":dict(counts),
+            "assetCounts":dict(Counter(q["asset"]["name"] for q in accepted)),
+            "regionsWithPlacements":len(regional),"regionalLimit":regional_limit,"worldLimit":world_limit,
+            "maxRegionPlacements":max(regional.values(),default=0),"densityFactor":density_factor,
+            "rejected":dict(rejected),"fullSurfaceCoverage":True,"crossRegionSpacingVerified":True,
+            "assetImportAuthorized":False,"assetsEmbedded":False,
+            "assetBlockers":["fresh_target_access","rights_review","per_model_pivot_and_contact_review"]}
+
+def waterfall_manifest(world,s,l,water,reserves):
+    rows=[]
+    for proof in water:
+        for feature in proof["features"]:
+            for f in feature.get("waterfalls",[]):
+                a,c=f["fromCell"],f["toCell"]
+                need(abs(a[0]-c[0])+abs(a[2]-c[2])==1 and a[1]>c[1],"Invalid waterfall edge")
+                need(l[xyz(a,world.bounds)]>0 and l[xyz(c,world.bounds)]>0,"Missing waterfall endpoint")
+                need(all(s[xyz(q,world.bounds)]==0 for q in f["clearColumn"]),"Waterfall blocked")
+                x,z=c[0]*4+2,c[2]*4+2
+                top,low=f["upperSurfaceYStuds"],f["lowerSurfaceYStuds"]
+                bounds=[x-2,low,z-2,x+2,top,z+2]
+                need(not any(overlaps(bounds,r) for r in reserves),"Waterfall overlaps protected region")
+                rows.append({"id":"fall-"+digest([feature["id"],a,c])[:16],
+                             "top":[x,top,z],"bottom":[x,low,z],"width":f["widthStuds"],"dropStuds":f["dropStuds"]})
+    need(len(rows)>0 and len({r["id"] for r in rows})==len(rows),"Missing/duplicate waterfalls")
+    return rows
 
 def pack(world,s,m,l):
     rows=[];groups=[];batch=[];size=0
@@ -325,6 +430,8 @@ def generate(base,out):
     fields=read(DOC/"l1/material-fields.json");fields["skyPlaneStuds"]=world.bounds[4]
     m,top=paint(world,s,l,fields);checks=parity(world,s,m,l,fields,top)
     plants=ecology(world,s,m,l,fields,top,reserves)
+    falls=waterfall_manifest(world,s,l,water,reserves)
+    write(out/"waterfalls.json",falls)
     rows,groups=pack(world,s,m,l)
     need(len(rows)==1536 and restore_baseline(world,s,lake_delta),"Unexpected geometry change outside reviewed R11 delta")
     np.savez_compressed(out/"environment.npz",solid=s,material=m,liquid=l)
@@ -337,10 +444,10 @@ def generate(base,out):
     palette=np.take_along_axis(m,np.maximum(top,0)[:,None,:],axis=1)[:,0,:]
     image=colors[palette];image[l.any(axis=1)]=WATER
     Image.fromarray(image.transpose(1,0,2)).save(out/"surface-materials.png")
-    candidate=build_candidate(out,p,groups,prefix="l1-full-environment",extra_meta={"palette":list(MATERIALS)})
+    candidate=build_candidate(out,p,groups,prefix="l1-full-environment",extra_meta={"palette":list(MATERIALS),"waterfalls":falls})
     features=[f for q in water for f in q["features"]]
     counts={MATERIALS[i]:int(n) for i,n in enumerate(np.bincount(m.ravel(),minlength=len(MATERIALS))) if n}
-    result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":sha(s)==APPROVED_SOLID,"solidPreservedOutsideLake":True,"approvedBaselineRestored":True,"approvedBaselineSolidSha256":APPROVED_SOLID,"lakeSculpt":{k:v for k,v in lake_delta.items() if k!="patch"} if lake_delta else None,"route":route,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_diagnostics["attempts"],"lakeDiagnostics":lake_diagnostics,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRendered":False,"remoteMutationAuthorized":False}
+    result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":sha(s)==APPROVED_SOLID,"solidPreservedOutsideLake":True,"approvedBaselineRestored":True,"approvedBaselineSolidSha256":APPROVED_SOLID,"lakeSculpt":{k:v for k,v in lake_delta.items() if k!="patch"} if lake_delta else None,"route":route,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_diagnostics["attempts"],"lakeDiagnostics":lake_diagnostics,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRuntimeCandidates":len(falls),"waterfallPresentationEmbedded":True,"waterfallRendered":False,"remoteMutationAuthorized":False}
     write(out/"receipt.json",{**result,"receiptDigest":digest(result)})
     print("T1_R11_ENVIRONMENT_CANDIDATE",json.dumps(result,sort_keys=True),flush=True)
 def self_test():
