@@ -15,3 +15,8 @@ Antes de executar:
 - Sem publicação Roblox, alteração de credenciais ou gasto até autorização aplicável. Scene Sync e procedimentos de staging da raiz continuam obrigatórios.
 
 Contexto estruturado: `python tools/project_context.py build --project light-in-the-abyss --intent "tarefa"`. Consultar fontes e checkpoint; nunca confundir candidato com CI aprovada.
+
+## Resolução autônoma de dependências ambientais
+- Primeiro consultar catálogo/reuse policy, releases locais aprovados, hashes e evidências de acesso, direitos e contato específicas do alvo. Nunca presumir licença ou acesso em outro universo. Não pedir nova aquisição ou permissão apenas para continuar um candidato offline.
+- Se asset externo não for utilizável, usar alternativa original source-native compatível (ex.: módulo R11), preservando a referência externa como indisponível; recalcular dimensões, suporte, espaço, orçamento e identidade. Não representar alternativa como o modelo original externo, não promover biblioteca nem publicar automaticamente.
+- Raízes locais explícitas, posicionamento comprovado offline e prova de contato em sessão com correção limitada e rejeição registrada. Sem falsear certificação do cliente. Se não houver alternativa legítima, marcar bloqueio específico e continuar tarefas independentes. Escalar ao usuário apenas decisões realmente necessárias de direitos, gastos, novas permissões ou produção.
