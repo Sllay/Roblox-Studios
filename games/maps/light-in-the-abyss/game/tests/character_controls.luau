@@ -25,4 +25,13 @@ assert(C.cameraDrop(1,.3,"ragdoll")==0)
 assert(C.cameraDrop(1,.6,"idle")==0)
 assert(C.cameraDrop(0/0,.3,"idle")==0)
 assert(C.cameraDrop(1,-1,"idle")==0)
-print("T1_R02_CHARACTER_CONTROLS_PASS engineVerified=false")
+for _,screen in ipairs({{320,568},{360,640},{640,300},{812,350},{896,414},{1024,768}}) do
+    local w,h=screen[1],screen[2]
+    local r=C.touchLayout(w,h)
+    assert(r and r.x>=0 and r.x+r.width<=w-8 and r.y>=8)
+    assert(r.y+3*r.height+2*r.gap<=h*.61)
+    assert(r.width>=54 and r.height>=38 and r.gap>=6)
+end
+assert(C.touchLayout(100,100)==nil)
+assert(C.touchLayout(0/0,300)==nil)
+print("T1_R12_NATIVE_CONTROLS_LAYOUT_PASS engineVerified=false")

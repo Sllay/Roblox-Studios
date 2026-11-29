@@ -19,11 +19,19 @@ class MotionIntegrationTests(unittest.TestCase):
         self.assertIn("CollisionGroupSetCollidable(RAGDOLL,RAGDOLL,false)",server)
     def test_pose_and_contact_sources(self):
         client=(P/"StarterPlayer/StarterPlayerScripts/MotionClient.client.luau").read_text()
-        self.assertIn("RunService.PreSimulation",client)
-        self.assertIn("Core.twoBone",client)
+        # The portable R16 math remains covered separately. R12 deliberately
+        # retires the legacy per-frame motor pose writer in this map.
+        self.assertIn("RunService.Heartbeat",client)
         self.assertIn("Core.phaseAdvance",client)
-        self.assertIn("groundHit",client)
-        self.assertIn("handIK",client)
+        self.assertIn("workspace:Raycast",client)
+        self.assertIn("animator:LoadAnimation(clip)",client)
+        self.assertIn("Controls.touchLayout",client)
+        self.assertIn("UserInputService.InputEnded",client)
+        self.assertIn("GuiService.MenuOpened",client)
+        self.assertIn("BindAction(a.name,action,false",client)
+        self.assertNotIn("animate.Disabled",client)
+        self.assertNotIn("m.Transform=",client)
+        self.assertNotIn("Core.twoBone",client)
         self.assertIn("stepSignal:Fire",client)
         self.assertNotIn("SetNetworkOwner",client)
         self.assertNotIn("LoadCharacter",client)

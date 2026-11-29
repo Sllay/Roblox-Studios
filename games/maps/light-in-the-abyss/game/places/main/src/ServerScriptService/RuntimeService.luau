@@ -18,6 +18,7 @@ local reservations={}
 local store
 local closing=false
 local started=false
+local nativeBody=nil
 local function key(player)return "u_"..tostring(player.UserId) end
 local function copyProgress(r)return {layerId=r.layerId,anchorId=r.anchorId,deaths=r.deaths} end
 local function update(k,transform)
@@ -96,10 +97,37 @@ function Runtime.close(player)
     if not s.closed and s.record then save(player,s,true) end
     if not s.busy then states[player]=nil;reservations[player]=nil end
 end
+-- Derive the spawn envelope once from the engine's actual R15 body.
+-- Only the root/body geometry is measured; no hardcoded custom rig offsets.
+function Runtime.configureNativeBody(model)
+    assert(not nativeBody and not next(states),"Native body must be configured before sessions")
+    local root=model:FindFirstChild("HumanoidRootPart")
+    local h=model:FindFirstChildOfClass("Humanoid")
+    assert(root and h and h.RigType==Enum.HumanoidRigType.R15,"Native body profile")
+    local box,size=model:GetBoundingBox()
+    local localCenter=root.CFrame:PointToObjectSpace(box.Position)
+    local lift=h.HipHeight+root.Size.Y/2
+    assert(lift>=1 and lift<=5 and size.X<=5 and size.Y<=8 and size.Z<=4,"Unexpected native avatar envelope")
+    local feet={}
+    for _,name in ipairs({"LeftFoot","RightFoot"}) do
+        local foot=model:FindFirstChild(name)
+        assert(foot and foot:IsA("BasePart"),"Native foot missing")
+        local localFoot=root.CFrame:PointToObjectSpace(foot.Position)
+        for _,dx in ipairs({-.3,.3}) do
+            for _,dz in ipairs({-.3,.3}) do
+                table.insert(feet,Vector3.new(localFoot.X+foot.Size.X*dx,0,localFoot.Z+foot.Size.Z*dz))
+            end
+        end
+    end
+    nativeBody={lift=lift,center=localCenter,size=size,feet=feet}
+end
+local function fullWorld()
+    return workspace:GetAttribute("L1GeometryReady")==true
+end
 local function anchorPart(a)
     local m=workspace:FindFirstChild(a.modelName)
     local part=m and m:FindFirstChild(a.partName)
-    if part and part:IsA("SpawnLocation") and part.Anchored and part.CanCollide and part.Enabled then return part end
+    if part and part:IsA("SpawnLocation") and part.Anchored and part.Enabled and (part.CanCollide or fullWorld()) then return part end
     return nil
 end
 local function unsafe(instance)
@@ -111,29 +139,44 @@ local function unsafe(instance)
     return false
 end
 local function clearSpawn(player,part,offset,layer)
-    if not part.Parent or not part.Enabled or not part.Anchored or not part.CanCollide or unsafe(part) then return nil end
-    local origin=part.Position+offset+Vector3.new(0,3,0)
+    if not part.Parent or not part.Enabled or not part.Anchored or (not part.CanCollide and not fullWorld()) or unsafe(part) then return nil end
+    assert(nativeBody,"Native body profile unavailable")
+    local origin=part.Position+offset+Vector3.new(0,6,0)
     local rays=RaycastParams.new();rays.FilterType=Enum.RaycastFilterType.Exclude
-    rays.FilterDescendantsInstances=if player.Character then {player.Character} else {}
+    local excluded=if player.Character then {player.Character} else {}
+    if fullWorld() then table.insert(excluded,part) end
+    rays.FilterDescendantsInstances=excluded
     rays.IgnoreWater=false;rays.RespectCanCollide=true
-    local hit=workspace:Raycast(origin,Vector3.new(0,-8,0),rays)
+    local hit=workspace:Raycast(origin,Vector3.new(0,-16,0),rays)
     if not hit or hit.Material==Enum.Material.Water or hit.Normal.Y<.85
+        or (fullWorld() and hit.Instance~=workspace.Terrain)
         or not (hit.Instance==workspace.Terrain or (hit.Instance:IsA("BasePart") and hit.Instance.Anchored)) then return nil end
     local floor=hit.Position
-    local pos=floor+Vector3.new(0,3.15,0)
+    local pos=floor+Vector3.new(0,nativeBody.lift+.12,0)
     if unsafe(hit.Instance) or Coordinates.layer(World,{pos.X,pos.Y,pos.Z})~=layer then return nil end
-    -- Check whole standing envelope and vertical terrain rays around it.
+    -- A full-body box plus terrain rays. Keep support probes separate from
+    -- arm/head clearance, so a foot is never forced to fit an arm footprint.
     local overlap=OverlapParams.new();overlap.FilterType=Enum.RaycastFilterType.Exclude
-    overlap.FilterDescendantsInstances=rays.FilterDescendantsInstances;overlap.RespectCanCollide=true
-    local box=CFrame.new(floor+Vector3.new(0,2.88,0))
-    if #workspace:GetPartBoundsInBox(box,Vector3.new(3.25,5.45,1.4),overlap)>0 then return nil end
-    for _,x in ipairs({-1.45,0,1.45}) do
-        for _,z in ipairs({-.6,.6}) do
-            local q=floor+Vector3.new(x,.15,z)
-            if workspace:Raycast(q,Vector3.new(0,5.5,0),rays) then return nil end
-            local below=workspace:Raycast(q,Vector3.new(0,-.65,0),rays)
-            if not below or below.Normal.Y<.8 or below.Material==Enum.Material.Water or unsafe(below.Instance) then return nil end
+    overlap.FilterDescendantsInstances=excluded;overlap.RespectCanCollide=true
+    local bodyCenter=pos+nativeBody.center
+    local bodySize=nativeBody.size+Vector3.new(.15,0,.15)
+    local bottom=math.max(floor.Y+.15,bodyCenter.Y-bodySize.Y/2)
+    local top=bodyCenter.Y+bodySize.Y/2+.12
+    if top<=bottom then return nil end
+    local box=CFrame.new(bodyCenter.X,(bottom+top)/2,bodyCenter.Z)
+    if #workspace:GetPartBoundsInBox(box,Vector3.new(bodySize.X,top-bottom,bodySize.Z),overlap)>0 then return nil end
+    for _,x in ipairs({-bodySize.X/2,0,bodySize.X/2}) do
+        for _,z in ipairs({-bodySize.Z/2,0,bodySize.Z/2}) do
+            local q=Vector3.new(bodyCenter.X+x,bottom,bodyCenter.Z+z)
+            if workspace:Raycast(q,Vector3.new(0,top-bottom,0),rays) then return nil end
         end
+    end
+    for _,foot in ipairs(nativeBody.feet) do
+        local q=floor+foot+Vector3.new(0,.45,0)
+        local below=workspace:Raycast(q,Vector3.new(0,-1,0),rays)
+        if not below or below.Normal.Y<.8 or below.Material==Enum.Material.Water or unsafe(below.Instance)
+            or (fullWorld() and below.Instance~=workspace.Terrain)
+            or math.abs(below.Position.Y-floor.Y)>.45 then return nil end
     end
     local now=os.clock()
     for other,r in pairs(reservations) do
@@ -162,7 +205,7 @@ function Runtime.prepareSpawn(player,afterDeath)
                     for _,offset in ipairs(offsets) do
                         local pos=clearSpawn(player,part,offset,s.progress.layerId)
                         if pos then
-                            local r={anchorId=id,layerId=s.progress.layerId,part=part,offset=offset,position=pos,expires=os.clock()+20}
+                            local r={anchorId=id,layerId=s.progress.layerId,part=part,offset=offset,position=pos,expires=os.clock()+45}
                             reservations[player]=r;player.RespawnLocation=part
                             return r
                         end
@@ -180,7 +223,14 @@ function Runtime.finishSpawn(player,model,r)
     local pos=clearSpawn(player,r.part,r.offset,r.layerId)
     local root=model:FindFirstChild("HumanoidRootPart")
     if not pos or not root or player.Character~=model then reservations[player]=nil;return false end
-    model:PivotTo(CFrame.new(pos)*root.CFrame:Inverse()*model:GetPivot())
+    local h=model:FindFirstChildOfClass("Humanoid")
+    if not h or h.RigType~=Enum.HumanoidRigType.R15 or math.abs(h.HipHeight+root.Size.Y/2-nativeBody.lift)>.05 then
+        reservations[player]=nil;return false
+    end
+    -- Use native -Z forward; never invert input or alter motor axes.
+    local target=CFrame.lookAt(pos,pos+Vector3.new(0,0,-1))
+    model:PivotTo(target*root.CFrame:Inverse()*model:GetPivot())
+    h.AutoRotate=true
     root.AssemblyLinearVelocity=Vector3.zero;root.AssemblyAngularVelocity=Vector3.zero
     s.progress.anchorId=r.anchorId;reservations[player]=nil
     s.activeModel=model;s.dead=false;s.exposure=Survival.new()

@@ -612,6 +612,10 @@ jobs:
           assert scene['models']==e['embeddedModels'] and scene['parts']==e['embeddedParts']
           assert scene['geometryVerified'] and scene['contactManifestVerified'] and scene['externalDependencies']==0
           assert not e['assetImportAuthorized'] and not e['runtimeContactVerified']
+          c=r['candidate']['nativeCharacter']
+          assert c['factory']=='roblox_native_r15' and c['compiledSourceVerified'] and not c['customBodyEmbedded']
+          assert c['defaultAnimatePreserved'] and c['nativeMoveSwimCameraPreserved'] and c['safeAreaLayoutSourceVerified'] and c['nativeSpawnSourceVerified']
+          assert not c['engineVerified'] and not c['clientVerified']
           assert not r['clientVerified'] and not r['waterfallRendered']
           assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
           PY

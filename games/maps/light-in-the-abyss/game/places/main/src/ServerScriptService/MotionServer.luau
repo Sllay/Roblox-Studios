@@ -121,7 +121,7 @@ local function ragdoll(s,now,terminal)
         end
     end
     for _,m in ipairs(s.model:GetDescendants()) do
-        if m:IsA("Motor6D") and m.Name~="Root" and m.Part0 and m.Part1 then
+        if m:IsA("Motor6D") and m.Part0 and m.Part1 and m.Part0~=s.root and m.Part1~=s.root then
             local a=Instance.new("Attachment");a.CFrame=m.C0;a.Parent=m.Part0
             local b=Instance.new("Attachment");b.CFrame=m.C1;b.Parent=m.Part1
             table.insert(restore.attachments,a);table.insert(restore.attachments,b)
@@ -208,6 +208,8 @@ function Motion.attach(player,model)
         cooldownUntil=0,lastCommand=0,tokens=12,tokenTime=os.clock(),fallSpeed=0,wasGrounded=false}
     states[player]=s
     for _,part in ipairs(model:GetChildren()) do if part:IsA("BasePart") then part.CollisionGroup=NORMAL end end
+    h.AutoRotate=true
+    h.BreakJointsOnDeath=false
     h.WalkSpeed=C.walkSpeed
     model:SetAttribute("MotionMode","idle");model:SetAttribute("RagdollActive",false)
     model:SetAttribute("ClimbStamina",C.staminaMax);model:SetAttribute("LandingStrength",0)

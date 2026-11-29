@@ -204,6 +204,29 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None,na
         need("presentWaterfalls(meta.waterfalls)" in embedded_runtime and 'Instance.new("Beam")' in embedded_runtime,"Waterfall presentation not embedded")
     need((out/(prefix+".rbxl")).read_bytes().startswith(b"<roblox!"),"Binary signature")
     result={ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    scripts={}
+    wanted={"CharacterController","RuntimeService","MotionClient","MotionServer","CameraFeedback","CharacterControls","ExplorationClient"}
+    for item in root.iter("Item"):
+        n=name(item)
+        if n in wanted and item.get("class") in ("ModuleScript","LocalScript","Script"):
+            need(n not in scripts,"Duplicate active character script: "+n)
+            scripts[n]=script_source(item).text
+    need(set(scripts)==wanted,"Character integration missing compiled scripts")
+    ctl,client,runtime=scripts["CharacterController"],scripts["MotionClient"],scripts["RuntimeService"]
+    need("CreateHumanoidModelFromDescriptionAsync(d,Enum.HumanoidRigType.R15)" in ctl
+         and "FixedBlockyRig" not in ctl and "Rig.applyPalette" not in ctl
+         and "LoadCharacterAsync()" in ctl and "Runtime.finishSpawn" in ctl,"Native R15 compiled lifecycle")
+    need("animate.Disabled" not in client and "m.Transform=" not in client and "Core.twoBone" not in client
+         and "Controls.touchLayout" in client and "BindAction(a.name,action,false" in client,"Native controls/animation contract")
+    need("configureNativeBody" in runtime and "h.HipHeight+root.Size.Y/2" in runtime
+         and "CFrame.lookAt(pos,pos+Vector3.new(0,0,-1))" in runtime,"Compiled native spawn")
+    need("AbyssLandingCamera" in scripts["CameraFeedback"] and "CameraType.Custom" in scripts["CameraFeedback"],"Native camera feedback")
+    need(not any(name(i)=="StarterCharacter" and i.get("class")=="Model" for i in root.iter("Item")),"Authored character model leaked")
+    result["nativeCharacter"]={"factory":"roblox_native_r15","compiledSourceVerified":True,
+                              "customBodyEmbedded":False,"defaultAnimatePreserved":True,
+                              "nativeMoveSwimCameraPreserved":True,"safeAreaLayoutSourceVerified":True,
+                              "nativeSpawnSourceVerified":True,"engineVerified":False,"clientVerified":False}
+
     if native_rows is not None:
         from l1_native_ecology import verify
         need("activateNativeEcology(meta.nativeEcology)" in embedded_runtime,"Native ecology runtime missing")

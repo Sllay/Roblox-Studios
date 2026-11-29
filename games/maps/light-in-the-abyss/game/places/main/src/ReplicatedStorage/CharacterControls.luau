@@ -28,6 +28,18 @@ function M.poll(s,now)
     s.dirty=false;s.lastSent=now
     return M.snapshot(s)
 end
+-- Safe-area-relative geometry, reserving lower screen for native joystick/jump.
+function M.touchLayout(width,height)
+    if type(width)~="number" or type(height)~="number" or width~=width or height~=height or width<240 or height<220 or width>10000 or height>10000 then return nil end
+    local gap=6
+    local size=math.min(52,math.max(38,math.floor(height*.105)))
+    local total=3*size+2*gap
+    local maxBottom=math.floor(height*.61)
+    if total+8>maxBottom then return nil end
+    local y=math.max(8,math.min(math.floor(height*.23),maxBottom-total))
+    local w=math.min(66,math.max(54,math.floor(width*.10)))
+    return {x=math.floor(width-w-12),y=y,width=w,height=size,gap=gap}
+end
 function M.cameraDrop(strength,age,mode)
     if mode=="ragdoll" or mode=="swim" or mode=="climb" or type(strength)~="number" or type(age)~="number"
         or strength~=strength or age~=age or age<0 or age>=.6 then return 0 end

@@ -267,6 +267,7 @@ function Geometry.start()
     local p=Vector3.new(meta.spawn[1],meta.spawn[2],meta.spawn[3])
     start.Floor.Position=p+Vector3.new(0,-.5,0);start.Floor.Transparency=1;start.Floor.CanCollide=false;start.Floor.CanQuery=false
     start.Spawn.Position=p+Vector3.new(0,.5,0);start.Spawn.Transparency=1
+    start.Spawn.CanCollide=false;start.Spawn.CanQuery=false;start.Spawn.CanTouch=false
     local decal=start.Spawn:FindFirstChildWhichIsA("Decal");if decal then decal.Transparency=1 end
     if meta.waterfalls then presentWaterfalls(meta.waterfalls) end
     if meta.nativeEcology then activateNativeEcology(meta.nativeEcology) end
