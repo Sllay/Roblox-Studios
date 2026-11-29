@@ -149,6 +149,37 @@ def shape_sdf(s,p):
     t=max(0,min(1,dot(ap,ab)/dot(ab,ab)))
     return norm(tuple(ap[i]-t*ab[i] for i in range(3)))-s["radius"]
 
+
+def radial_profile_radius(profile,variation,max_depth,d,a,*,array=None):
+    """Shared analytical radial wall operator; scalar or optional NumPy broadcast.
+    Positive radius describes air interior. Not a metric signed distance.
+    Uses angular width modulation normalized across authored shelf intervals.
+    """
+    sin=math.sin if array is None else array.sin
+    clip=(lambda x,lo,hi:max(lo,min(hi,x))) if array is None else array.clip
+    minimum=min if array is None else array.minimum
+    maximum=max if array is None else array.maximum
+    f0,f1,f2,f3=variation["depthWarpFade"]
+    fade=clip(minimum((d-f0)/(f1-f0),(f3-d)/(f3-f2)),0,1)
+    q=clip(d+variation["depthWarpStuds"]*fade*sin(2*a+.6),0,max_depth)
+    w=variation["terraceWidthVariation"]
+    # Authored shelves are the even-indexed spans in this profile convention;
+    # the intervening spans are the tall cliffs. Preserve total radial change.
+    widths=[profile[i-1]["r"]-profile[i]["r"] for i in range(2,len(profile),2)]
+    varied=[width*(1+w["primary"]*sin(2*a+i*w["phaseStep"])+w["secondary"]*sin(3*a+i*w["secondaryPhaseStep"]+w["secondaryPhase"])) for i,width in enumerate(widths)]
+    scale=sum(widths)/sum(varied)
+    rs=[profile[0]["r"]];k=0
+    for i in range(1,len(profile)):
+        delta=profile[i-1]["r"]-profile[i]["r"]
+        if i%2==0:delta=varied[k]*scale;k+=1
+        rs.append(rs[-1]-delta)
+    r=rs[0]
+    for i,(lo,hi) in enumerate(zip(profile,profile[1:])):
+        t=clip((q-lo["d"])/(hi["d"]-lo["d"]),0,1)
+        r=r+(rs[i+1]-rs[i])*t
+    harmonic=sum(weight*sin(h*a+(d*variation["phasePerDepth"] if i==0 else (-1 if i==1 else 2))) for i,(h,weight) in enumerate(zip(variation["harmonics"],variation["weights"])))
+    return r+variation["amplitude"]*harmonic*(1-variation["amplitudeDepthFade"]*d/max_depth)
+
 def lattice(seed,i,j,k):
     raw=struct.pack("<qiii",seed,i,j,k)
     return int.from_bytes(hashlib.sha256(raw).digest()[:8],"little")/(2**64-1)*2-1
