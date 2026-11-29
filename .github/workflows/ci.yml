@@ -572,6 +572,8 @@ jobs:
         with:
           name: l1-full-geography
           path: dist/l1-full-geography
+      - name: Verify basin screening, leakage rejection and reversible sculpt
+        run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --self-test
       - name: Compose exact R10 full-grid materials, supported water and catalog ecology
         run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --base dist/l1-full-geography --out dist/l1-full-environment
       - uses: actions/upload-artifact@v4
@@ -585,7 +587,17 @@ jobs:
           python - <<'PY'
           import json
           with open('dist/l1-full-environment/receipt.json') as f: r=json.load(f)
-          assert r['knownCells']==50331648 and r['unknownCells']==0 and r['restoredAllChannels'] and r['solidPreserved']
+          assert r['knownCells']==50331648 and r['unknownCells']==0 and r['restoredAllChannels']
+          assert r['solidPreservedOutsideLake'] and r['approvedBaselineRestored']
+          assert r['approvedBaselineSolidSha256']=='188af68b7cf8e8c3611f4643d59e0bf3bf4b308fcf74ecf37083dc9ebe227d7c'
+          if not r['solidPreserved']:
+              d=r['lakeSculpt']
+              assert d and d['inverseVerified'] and d['forwardVerified'] and d['protectedIntersectionCount']==0
+              assert 0<d['changedSolidCells']<=1200 and d['changedSolidCells']==d['removedSolidCells']
+              assert d['beforeSolidSha256']!=d['afterSolidSha256']
+          else:
+              assert r['lakeSculpt'] is None and r['solidSha256']==r['approvedBaselineSolidSha256']
+          assert r['route']['fieldSamples']==r['route']['voxelSamples']==658
           assert all(r['materials'].get(m,0)>0 for m in ('Rock','Grass','Ground','Slate'))
           assert r['rivers']>=2 and r['containedLakes']>=1 and r['waterfallDescriptors']>0, r['waterRejected']
           assert r['ecology']['placements']>0 and r['ecology']['windowsPlanned']>0
