@@ -47,7 +47,7 @@
       "T1-R09",
       "T1-R10"
     ],
-    "nextAction": "Validar triagem de bacias, contenção R12, delta local reversível, SHA integral R10 e rotas; completar ecologia, incorporação autorizada e apresentação de cachoeiras. Sem publicação.",
+    "nextAction": "Validar composição R11 global e runtime de cachoeiras compilado; obter auditoria/direitos/acesso e contato dos modelos antes de incorporação. Sem publicação.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -917,7 +917,7 @@
       "sourceBaselineCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
       "fullMaterialGridCandidate": true,
       "hydrologyCandidate": true,
-      "ecologyCoverage": "stratified_windows_only",
+      "ecologyCoverage": "full_internal_dry_solid_face_enumeration_candidate",
       "assetImportAuthorized": false,
       "assetsEmbedded": false,
       "waterfallRendered": false,
@@ -933,7 +933,27 @@
         "attempts": 35,
         "fix": "priority_flood_with_strict_3d_proof_and_bounded_reversible_sculpt",
         "validationStatus": "ci_pending"
-      }
+      },
+      "hydrologyVerified": {
+        "commit": "a0459400cee16a986f15317f34ce331e7731472b",
+        "runs": [
+          46275736717,
+          46275736712
+        ],
+        "artifactId": 15315744941,
+        "knownCells": 50331648,
+        "wetCells": 207,
+        "rivers": 2,
+        "containedLakes": 1,
+        "waterfallDescriptors": 4,
+        "sculptedCells": 348,
+        "routeSamples": 658,
+        "restoredAllChannels": true,
+        "approvedBaselineRestored": true,
+        "engineVerified": false,
+        "clientVerified": false
+      },
+      "waterfallPresentationEmbeddedCandidate": true
     }
   },
   "blockers": [
