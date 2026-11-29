@@ -18,6 +18,7 @@ from environment_fields import Environment, validate_profile, select
 from hydrology import solve
 from ecology_compiler import validate as validate_ecology, reviewed_asset, matches_fields, boxes, orientation, hash_unit, cells_for, surface, DIRS
 from assets.intelligence import build_index
+from l1_native_ecology import catalog as native_catalog, choose as choose_native, scale_range as native_scale_range, CONTACT_SHIFT
 
 APPROVED_SOLID="188af68b7cf8e8c3611f4643d59e0bf3bf4b308fcf74ecf37083dc9ebe227d7c"
 APPROVED_WORLD="8f5d09b3fe18aa1388bd3593d7de753abaa1510a594f0e0916eb6a5014e4e1a8"
@@ -264,7 +265,10 @@ def ecology(world,s,m,l,p,top,reserves):
     cfg=validate_ecology(read(DOC/"l1/ecology-profile.json"))
     idx=build_index(ROOT,cfg["project"]);b=world.bounds;origin=np.array(b[:3])//4
     need(idx["indexDigest"]==digest({k:v for k,v in idx.items() if k!="indexDigest"}),"Asset index integrity")
-    assets={r["id"]:reviewed_asset(idx,r["assetModelKey"]) for r in cfg["rules"]}
+    # Keep the historical catalog trace, but never depend on unverified content.
+    historical={r["id"]:reviewed_asset(idx,r["assetModelKey"]) for r in cfg["rules"]}
+    native=native_catalog()
+    blocked=[{"ruleId":key,"catalogModelKey":a["modelKey"],"reason":"target access/rights/pivot not verified"} for key,a in sorted(historical.items())]
     # Preserve authored views, route and spawn clearance. No asset is imported
     # from a candidate record; fresh rights/access/pivot audit is independent.
     reserves=list(reserves)
@@ -323,10 +327,20 @@ def ecology(world,s,m,l,p,top,reserves):
                 if f is None:f=fields_at(q,k)
                 if f is None or not matches_fields(f,r):rejected["environment"]+=1;continue
                 eligible[kind]+=1
-                scale=r["scaleRange"][0]+(r["scaleRange"][1]-r["scaleRange"][0])*hash_unit(cfg["seed"],stable,"scale")
+                asset=choose_native(r,stable,native)
+                lo,hi=native_scale_range(asset)
+                scale=lo+(hi-lo)*hash_unit(cfg["seed"],stable,"scale")
                 yaw=360*hash_unit(cfg["seed"],stable,"yaw")
-                asset=assets[r["id"]]
                 pos,body,support,exclusion=boxes(k,n,asset["dimensionsStuds"],scale,r["supportRadiusStuds"],r["spacingStuds"])
+                # The root may align by at most CONTACT_SHIFT along its normal.
+                # Reserve the full motion envelope, including the extra dry headroom.
+                body=list(body);exclusion=list(exclusion)
+                for axis in range(3):
+                    if n[axis]>0:body[axis+3]+=CONTACT_SHIFT
+                    if n[axis]<0:body[axis]-=CONTACT_SHIFT
+                    if n[axis]:
+                        exclusion[axis]-=CONTACT_SHIFT
+                        exclusion[axis+3]+=CONTACT_SHIFT
                 if not all(contains(b,t) for t in (body,support,exclusion)):
                     rejected["boundary"]+=1;continue
                 if any(overlaps(exclusion,t) for t in reserves):
@@ -342,7 +356,7 @@ def ecology(world,s,m,l,p,top,reserves):
                      "yawDegrees":yaw,"scale":scale,"bodyBounds":list(body),"supportBounds":list(support),
                      "exclusionBounds":list(exclusion),"asset":asset,"material":material,"biome":f["biome"],
                      "resourceProfile":r["resource"],"importAuthorized":False,"runtimeContactVerified":False,
-                     "pivotStatus":"bottom_center_estimate_requires_asset_pivot_review"}
+                     "pivotStatus":"source_authored_exact_root_contact_pending_engine"}
                 candidates.append(((hash_unit(cfg["seed"],stable,"priority"),order,stable),row))
     # Deterministic global spatial index, with a per-region and total budget.
     # Unlike R13 local dominance, this global greedy pass has no ROI seam.
@@ -377,7 +391,8 @@ def ecology(world,s,m,l,p,top,reserves):
             "maxRegionPlacements":max(regional.values(),default=0),"densityFactor":density_factor,
             "rejected":dict(rejected),"fullSurfaceCoverage":True,"crossRegionSpacingVerified":True,
             "assetImportAuthorized":False,"assetsEmbedded":False,
-            "assetBlockers":["fresh_target_access","rights_review","per_model_pivot_and_contact_review"]}
+            "sourceNative":True,"externalAssetDependencies":0,"blockedExternalCandidates":blocked,
+            "originalNativeVariants":len(native),"assetBlockers":[],"runtimeContactVerified":False}
 
 def waterfall_manifest(world,s,l,water,reserves):
     rows=[]
@@ -451,7 +466,11 @@ def generate(base,out):
     palette=np.take_along_axis(m,np.maximum(top,0)[:,None,:],axis=1)[:,0,:]
     image=colors[palette];image[l.any(axis=1)]=WATER
     Image.fromarray(image.transpose(1,0,2)).save(out/"surface-materials.png")
-    candidate=build_candidate(out,p,groups,prefix="l1-full-environment",extra_meta={"palette":list(MATERIALS),"waterfalls":falls})
+    candidate=build_candidate(out,p,groups,prefix="l1-full-environment",extra_meta={"palette":list(MATERIALS),"waterfalls":falls},native_rows=plants["plans"])
+    scene=candidate["nativeEcology"]
+    need(scene["geometryVerified"] and scene["models"]==plants["placements"] and scene["externalDependencies"]==0,"Native flora compilation incomplete")
+    plants["assetsEmbedded"]=True;plants["embeddedModels"]=scene["models"];plants["embeddedParts"]=scene["parts"];plants["compiledNativeScene"]=scene
+    write(out/"ecology.json",plants)
     features=[f for q in water for f in q["features"]]
     counts={MATERIALS[i]:int(n) for i,n in enumerate(np.bincount(m.ravel(),minlength=len(MATERIALS))) if n}
     result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":sha(s)==APPROVED_SOLID,"solidPreservedOutsideLake":True,"approvedBaselineRestored":True,"approvedBaselineSolidSha256":APPROVED_SOLID,"lakeSculpt":{k:v for k,v in lake_delta.items() if k!="patch"} if lake_delta else None,"route":route,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_diagnostics["attempts"],"lakeDiagnostics":lake_diagnostics,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRuntimeCandidates":len(falls),"waterfallPresentationEmbedded":True,"waterfallRendered":False,"remoteMutationAuthorized":False}
