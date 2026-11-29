@@ -156,7 +156,7 @@ def route_proof(world,p,surfaces,volume):
             count+=1;voxel_count+=1
     return {"fieldSamples":count,"voxelSamples":voxel_count,"segments":len(p["route"]["points"])-1,"physicalTraversalVerified":False}
 
-def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
+def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None,native_rows=None):
     project=ROOT/"games/maps/light-in-the-abyss/game/places/main"
     with tempfile.TemporaryDirectory(prefix="full-l1-",dir=project.parent) as temp:
         dest=Path(temp);shutil.copytree(project,dest,dirs_exist_ok=True)
@@ -166,12 +166,19 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
             (data/f"Tile{i:04d}.luau").write_text("return [=["+content+"]=]\n")
         meta={"schemaVersion":1,"bounds":p["bounds"],"tileStuds":SIDE,"spawn":p["spawn"],"groups":len(groups),"tiles":sum(len(g) for g in groups)}
         meta.update(extra_meta or {})
+        if native_rows is not None:
+            from l1_native_ecology import embed
+            native_meta,native_contacts,native_expected=embed(dest,data,native_rows)
+            meta["nativeEcology"]=native_meta
         (data/"Manifest.luau").write_text("return [=["+canonical(meta).decode("ascii")+"]=]\n")
         module=(Path(__file__).parent/"l1_full_runtime.luau").read_text();(src/"L1FullGeometry.luau").write_text(module)
         boot=src/"Boot.server.luau";old=boot.read_text();hook='require(script.Parent:WaitForChild("ExplorationLab")).start()'
         need(old.count(hook)==1,"Boot hook");boot.write_text(old.replace(hook,'require(script.Parent:WaitForChild("L1FullGeometry")).start()'))
         (dest/"src/Workspace/ExplorationLab.model.json").unlink()
         config=read(dest/"default.project.json");config["tree"]["Workspace"]["$properties"]["FallenPartsDestroyHeight"]=-560
+        if native_rows is not None:
+            need("ServerStorage" not in config["tree"],"Existing ServerStorage must be reconciled")
+            config["tree"]["ServerStorage"]={"$className":"ServerStorage","$path":"src/ServerStorage"}
         write(dest/"default.project.json",config)
         for file in [boot,src/"L1FullGeometry.luau",*data.glob("*.luau")]:
             subprocess.run(["luau-compile","--null",str(file)],check=True)
@@ -196,7 +203,12 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
     if extra_meta and extra_meta.get("waterfalls"):
         need("presentWaterfalls(meta.waterfalls)" in embedded_runtime and 'Instance.new("Beam")' in embedded_runtime,"Waterfall presentation not embedded")
     need((out/(prefix+".rbxl")).read_bytes().startswith(b"<roblox!"),"Binary signature")
-    return {ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    result={ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    if native_rows is not None:
+        from l1_native_ecology import verify
+        need("activateNativeEcology(meta.nativeEcology)" in embedded_runtime,"Native ecology runtime missing")
+        result["nativeEcology"]=verify(root,native_meta,native_contacts,native_expected)
+    return result
 
 def generate(out):
     start=time.monotonic();world,p,profile,surfaces,base=source()
