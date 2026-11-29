@@ -105,7 +105,7 @@
         },
         "components": [],
         "workflows": [
-          ".github/workflows/abyss-rc01-staging-sync.yml"
+          ".github/workflows/abyss-rc01-staging-sync.yml", ".github/workflows/abyss-l1-r13-staging-sync.yml"
         ],
         "reuseReview": {
           "reason": "RC01 wrapper dispatches the existing official Scene Sync workflow with exact staging identity, record=true; no Roblox credentials or Place writes in wrapper.",
