@@ -572,9 +572,9 @@ jobs:
         with:
           name: l1-full-geography
           path: dist/l1-full-geography
-      - name: Verify basin screening, leakage rejection and reversible sculpt
+      - name: Verify basin, reversible sculpt and native flora geometry regressions
         run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --self-test
-      - name: Compose exact R10 full-grid materials, supported water and catalog ecology
+      - name: Compose exact R10 full-grid materials, supported water and embedded native flora
         run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --base dist/l1-full-geography --out dist/l1-full-environment
       - uses: actions/upload-artifact@v4
         with:
@@ -605,7 +605,13 @@ jobs:
           assert e['crossRegionSpacingVerified'] and e['maxRegionPlacements']<=e['regionalLimit'] and e['placements']<=e['worldLimit']
           assert sum(e['scannedFaces'].values())>0 and sum(e['countsBySurface'].values())==e['placements']
           assert r['waterfallRuntimeCandidates']==r['waterfallDescriptors'] and r['waterfallPresentationEmbedded']
-          assert not e['assetsEmbedded'] and not e['assetImportAuthorized']
+          assert e['assetsEmbedded'] and e['sourceNative'] and e['externalAssetDependencies']==0
+          assert e['embeddedModels']==e['placements'] and 0<e['embeddedParts']<=35000
+          assert e['originalNativeVariants']==9 and not e['assetBlockers']
+          scene=e['compiledNativeScene']
+          assert scene['models']==e['embeddedModels'] and scene['parts']==e['embeddedParts']
+          assert scene['geometryVerified'] and scene['contactManifestVerified'] and scene['externalDependencies']==0
+          assert not e['assetImportAuthorized'] and not e['runtimeContactVerified']
           assert not r['clientVerified'] and not r['waterfallRendered']
           assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
           PY
