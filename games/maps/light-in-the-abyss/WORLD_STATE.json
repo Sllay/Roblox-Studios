@@ -47,7 +47,7 @@
       "T1-R09",
       "T1-R10"
     ],
-    "nextAction": "Validar composição R11 global e runtime de cachoeiras compilado; obter auditoria/direitos/acesso e contato dos modelos antes de incorporação. Sem publicação.",
+    "nextAction": "Validar candidato com modelos nativos originais incorporados e regressões de geometria/contato; registrar receipt CI antes de fechar offline. Certificação real de cliente e publicação permanecem nas Runs 3/4.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -198,7 +198,13 @@
     "approvedForThisGame": [],
     "referenceProjects": [
       "mapa-principal"
-    ]
+    ],
+    "nativeEcologyCandidate": {
+      "source": "game/tests/l1_native_ecology.py",
+      "externalAssetIds": [],
+      "variants": 9,
+      "approvedForProduction": false
+    }
   },
   "character": {
     "profile": "fixed_blocky",
@@ -953,7 +959,32 @@
         "engineVerified": false,
         "clientVerified": false
       },
-      "waterfallPresentationEmbeddedCandidate": true
+      "waterfallPresentationEmbeddedCandidate": true,
+      "previousFullEnvironmentPass": {
+        "commit": "15ce36e962771ad2d28df9586bc864e8d6591866",
+        "runs": [
+          46277389173,
+          46277389150
+        ],
+        "artifactId": 15317133142,
+        "knownCells": 50331648,
+        "scannedFaces": 224252,
+        "plannedPlants": 5000,
+        "regions": 313,
+        "waterfallsEmbedded": 4,
+        "assetsEmbedded": false
+      },
+      "assetResolution": {
+        "strategy": "source_authored_native_geometry",
+        "variantCount": 9,
+        "externalAssetIds": [],
+        "thirdPartyImportAuthorized": false,
+        "embeddedCandidate": true,
+        "validationStatus": "ci_pending",
+        "contactRuntimePolicy": "five_terrain_rays_bounded_alignment",
+        "engineContactVerified": false,
+        "clientVerified": false
+      }
     }
   },
   "blockers": [
