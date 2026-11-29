@@ -156,7 +156,7 @@ def route_proof(world,p,surfaces,volume):
             count+=1;voxel_count+=1
     return {"fieldSamples":count,"voxelSamples":voxel_count,"segments":len(p["route"]["points"])-1,"physicalTraversalVerified":False}
 
-def build_candidate(out,p,groups):
+def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
     project=ROOT/"games/maps/light-in-the-abyss/game/places/main"
     with tempfile.TemporaryDirectory(prefix="full-l1-",dir=project.parent) as temp:
         dest=Path(temp);shutil.copytree(project,dest,dirs_exist_ok=True)
@@ -165,6 +165,7 @@ def build_candidate(out,p,groups):
             content=canonical(group).decode("ascii");need(len(content)<180000 and "]=]" not in content,"Module size")
             (data/f"Tile{i:04d}.luau").write_text("return [=["+content+"]=]\n")
         meta={"schemaVersion":1,"bounds":p["bounds"],"tileStuds":SIDE,"spawn":p["spawn"],"groups":len(groups),"tiles":sum(len(g) for g in groups)}
+        meta.update(extra_meta or {})
         (data/"Manifest.luau").write_text("return [=["+canonical(meta).decode("ascii")+"]=]\n")
         module=(Path(__file__).parent/"l1_full_runtime.luau").read_text();(src/"L1FullGeometry.luau").write_text(module)
         boot=src/"Boot.server.luau";old=boot.read_text();hook='require(script.Parent:WaitForChild("ExplorationLab")).start()'
@@ -175,8 +176,8 @@ def build_candidate(out,p,groups):
         for file in [boot,src/"L1FullGeometry.luau",*data.glob("*.luau")]:
             subprocess.run(["luau-compile","--null",str(file)],check=True)
         for suffix in ("rbxlx","rbxl"):
-            subprocess.run(["rojo","build",str(dest/"default.project.json"),"-o",str((out/("l1-full-geography."+suffix)).resolve())],check=True)
-    root=ET.parse(out/"l1-full-geography.rbxlx").getroot()
+            subprocess.run(["rojo","build",str(dest/"default.project.json"),"-o",str((out/(prefix+"."+suffix)).resolve())],check=True)
+    root=ET.parse(out/(prefix+".rbxlx")).getroot()
     need(not any(name(i)=="ExplorationLab" and i.get("class")=="Model" for i in root.iter("Item")),"Lab leaked")
     embedded=[]
     for i in root.iter("Item"):
@@ -184,8 +185,8 @@ def build_candidate(out,p,groups):
         if n and n.startswith("Tile") and len(n)==8 and n[4:].isdigit():
             embedded.append((n,json.loads(script_source(i).text.split("[=[",1)[1].split("]=]",1)[0])))
     need([v for _,v in sorted(embedded)]==groups,"Embedded tile data mismatch")
-    need((out/"l1-full-geography.rbxl").read_bytes().startswith(b"<roblox!"),"Binary signature")
-    return {ext:{"bytes":(out/("l1-full-geography."+ext)).stat().st_size,"sha256":hashlib.sha256((out/("l1-full-geography."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    need((out/(prefix+".rbxl")).read_bytes().startswith(b"<roblox!"),"Binary signature")
+    return {ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
 
 def generate(out):
     start=time.monotonic();world,p,profile,surfaces,base=source()
