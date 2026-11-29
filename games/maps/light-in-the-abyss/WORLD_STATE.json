@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R13-candidate",
+  "checkpoint": "T1-R14-blockout-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
   "engineering": {
     "season": "T1",
-    "zone": "B09",
-    "currentRun": "T1-R13",
-    "lastCheckpoint": "T1-R13-candidate",
+    "zone": "B10",
+    "currentRun": "T1-R14",
+    "lastCheckpoint": "T1-R14-blockout-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar startup e recuperação R13, integrar fluxo read-only de Scene Sync, obter baseline e backup integral v2, executar roundtrip nativo isolado e preparar publicação staging revisada. Certificar cliente mobile após publicação de teste.",
+    "nextAction": "Validar blockout v2 e revisar vistas/escala; só então integrar campo volumétrico regional, provas de suporte e arte. Manter v3 staging intacta e reconciliar inventário por shards em trabalho separado.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -168,13 +168,31 @@
     "certificationPolicy": "docs/l1/certification-policy.json",
     "fullGeographyPlan": "docs/l1/full-geography-plan.json",
     "fullGeographyVerifiedOffline": true,
-    "fullEnvironmentVerifiedOffline": true
+    "fullEnvironmentVerifiedOffline": true,
+    "redesign": {
+      "designVersion": "l1-blockout-v2",
+      "plan": "docs/l1/level-design-v2.json",
+      "bounds": [
+        -4096,
+        -3328,
+        -4096,
+        4096,
+        256,
+        4096
+      ],
+      "openingDiameter": 6144,
+      "depth": 3072,
+      "entryDepth": 512,
+      "status": "blockout_candidate",
+      "nativeTerrainGenerated": false,
+      "artApproved": false
+    }
   },
   "deployment": {
     "staging": {
       "universeId": "10769712427",
       "placeId": "85688010648427",
-      "version": 2,
+      "version": 3,
       "rc01": {
         "requested": true,
         "scope": "test_preview_only",
@@ -186,6 +204,21 @@
         "baselineRun": 46203911633,
         "publicationRun": 46207628550,
         "publicationDigest": "3bf92e17f844ac1bc9de398844da677c86ee8a35799642845ca44a05fe4e2c4d"
+      },
+      "l1V3": {
+        "publicationRun": 46311962044,
+        "publicationConfirmed": true,
+        "revision": 3,
+        "previousVersion": 2,
+        "candidateSha256": "d101767ce4d2a91bdce2b28e3b331e11a37670a27c624fda0a7d5d631bacc854",
+        "backupSha256": "bcdcec42552ca49a7836503863b4ac27e89e0ab4db5d5e4667c16ce56af5a1f3",
+        "recoveryArtifactId": 15330621000,
+        "resultArtifactId": 15330770240,
+        "inventoryVerified": false,
+        "inventoryError": "Inventory limit exceeded; no partial baseline",
+        "clientOpened": true,
+        "artApproved": false,
+        "performanceCertified": false
       }
     },
     "production": {
@@ -218,7 +251,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R13.md",
+    "checkpoint": "docs/checkpoints/T1-R14.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -1045,7 +1078,7 @@
       }
     },
     "t1r13": {
-      "validationStatus": "ci_pending",
+      "validationStatus": "published_test_art_rejected",
       "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
       "bootBudgetMs": 8,
       "progressiveEcology": true,
@@ -1056,7 +1089,34 @@
       "remoteBackupVerified": false,
       "engineVerified": false,
       "clientVerified": false,
-      "publicationAuthorized": false
+      "publicationAuthorized": false,
+      "finalPass": {
+        "commit": "7d62e0ed17b63aa08fd1ab4a47ce5d6e0f2906f3",
+        "runs": [
+          46309327020,
+          46309327091
+        ],
+        "artifactId": 15329446740,
+        "independentRestoreVerified": true,
+        "publishedVersion": 3,
+        "publicationRun": 46311962044,
+        "postPublishInventoryVerified": false
+      }
+    },
+    "t1r14": {
+      "validationStatus": "ci_pending",
+      "sampledDesignPrecheck": {
+        "descentRoutes": 30,
+        "ringRoutes": 36,
+        "maxDescentGrade": 0.339339,
+        "maxRingGrade": 0.283875,
+        "islands": 6,
+        "pillars": 4,
+        "bridgeIntents": 8
+      },
+      "engineVerified": false,
+      "clientVerified": false,
+      "artApproved": false
     }
   },
   "blockers": [
