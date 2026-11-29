@@ -287,14 +287,15 @@
       "acceptance": "Materiais, vegetação, água, rios, lagos e cachoeiras no campo integral.",
       "evidence": [
         "checkpoints/T1-R11.md",
-        "../game/tests/l1_full_environment.py"
+        "../game/tests/l1_full_environment.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46275736717",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46275736717/artifacts/15315744941"
       ],
       "maturity": "M2",
       "blockers": [
-        "full_environment_ci_pending",
-        "contained_lake_verification_pending",
-        "full_ecology_coverage_pending",
+        "full_environment_final_ci_pending",
         "asset_rights_pivot_and_target_access_unverified",
+        "asset_embedding_pending",
         "waterfall_visual_unverified",
         "engine_runtime_unverified"
       ],
