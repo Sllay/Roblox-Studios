@@ -183,8 +183,8 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
     for i in root.iter("Item"):
         n=name(i)
         if n=="Manifest" and i.get("class")=="ModuleScript":
-            raw=script_source(i).text
-            if "[=[" in raw:
+            raw=script_source(i).text or ""
+            if raw.startswith("return [=[") and "]=]" in raw:
                 candidate_meta=json.loads(raw.split("[=[",1)[1].split("]=]",1)[0])
                 if "tileStuds" in candidate_meta:embedded_meta=candidate_meta
         if n=="L1FullGeometry" and i.get("class")=="ModuleScript":
