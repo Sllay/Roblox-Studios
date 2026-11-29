@@ -36,12 +36,18 @@ class AgentGatewayTests(unittest.TestCase):
         p=g.plan_request(req("agent.capability_registry","descobrir ferramenta",{"intent":"buscar uma árvore"}))
         self.assertEqual(g.execute_plan(p)["result"]["matches"][0]["id"],"asset.visual")
     def test_no_automatic_dependency_execution(self):
-        r=req("scene.query","consultar cena",{"game":PROJECT,"place":"main","environment":"staging"})
-        p=g.plan_request(r)
-        self.assertEqual(p["status"],"blocked")
-        self.assertIn("scene.sync",p["dependencyOrder"])
-        self.assertTrue(any(x.startswith("missing_prerequisite:") for x in p["blockers"]))
-        self.assertEqual(g.execute_plan(p)["status"],"blocked")
+        original=g.evidence_json
+        def without_baseline(relative):
+            if str(relative).endswith('/docs/sync/main/staging.json'):
+                raise g.Unavailable('test fixture: missing baseline')
+            return original(relative)
+        with patch.object(g,'evidence_json',side_effect=without_baseline):
+            r=req("scene.query","consultar cena",{"game":PROJECT,"place":"main","environment":"staging"})
+            p=g.plan_request(r)
+            self.assertEqual(p["status"],"blocked")
+            self.assertIn("scene.sync",p["dependencyOrder"])
+            self.assertTrue(any(x.startswith("missing_prerequisite:") for x in p["blockers"]))
+            self.assertEqual(g.execute_plan(p)["status"],"blocked")
     def test_planned_blocked(self):
         p=g.plan_request(req("terrain.volume_sculpt","escavar caverna",{}))
         self.assertIn("planned",p["blockers"])
