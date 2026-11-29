@@ -129,6 +129,102 @@ local function presentWaterfalls(rows)
     workspace:SetAttribute("L1WaterfallCount",#rows)
 end
 
+-- Original native models are already serialized in the candidate. No asset
+-- loading, external permissions, or unreviewed model pivot guesses.
+local function activateNativeEcology(meta)
+    assert(meta.sourceNative and #meta.externalAssetIds==0 and meta.models>0 and meta.models<=5000,"Native ecology manifest")
+    assert(meta.parts<=35000 and meta.contactShiftStuds==1 and meta.groups>0,"Native ecology budget")
+    local store=game:GetService("ServerStorage"):WaitForChild("L1NativeEcology")
+    assert(#store:GetChildren()==meta.groups and not workspace:FindFirstChild("L1Ecology"),"Native ecology folders")
+    local target=Instance.new("Folder")
+    target.Name="L1Ecology"
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Include
+    params.FilterDescendantsInstances={Terrain}
+    params.IgnoreWater=false
+    local ids={}
+    local total,parts,placed,rejected=0,0,0,0
+    local reasons={}
+    local function reject(reason)
+        rejected+=1
+        reasons[reason]=(reasons[reason] or 0)+1
+    end
+    for i=0,meta.groups-1 do
+        local record=Http:JSONDecode(require(Data:WaitForChild(string.format("Props%04d",i))))
+        local folder=store:WaitForChild(record.name)
+        assert(folder:IsA("Folder") and #folder:GetChildren()==#record.rows and #record.rows<=24,"Native region content")
+        local out=Instance.new("Folder")
+        out.Name=record.name
+        for _,row in ipairs(record.rows) do
+            local model=folder:FindFirstChild(row.id)
+            assert(model and model:IsA("Model") and not ids[row.id],"Native model identity")
+            ids[row.id]=true
+            total+=1
+            local children=model:GetChildren()
+            assert(#children==row.partCount,"Native model part count")
+            for _,part in ipairs(children) do
+                assert(part:IsA("Part") and part.Anchored and not part.CanCollide and not part.CanTouch and not part.CanQuery,"Native model physics")
+                assert(#part:GetChildren()==0,"Unexpected native model child")
+            end
+            parts+=#children
+            local anchor=Vector3.new(table.unpack(row.anchor))
+            local normal=Vector3.new(table.unpack(row.normal))
+            local right=Vector3.new(table.unpack(row.right))
+            local back=Vector3.new(table.unpack(row.back))
+            assert(math.abs(normal.Magnitude-1)<.001 and row.radius>0 and row.radius<=1,"Native contact profile")
+            local offsets={Vector3.zero,right*row.radius,-right*row.radius,back*row.radius,-back*row.radius}
+            local lo,hi,center=math.huge,-math.huge,0
+            local valid=true
+            local reason="contact_missing"
+            for j,offset in ipairs(offsets) do
+                local result=workspace:Raycast(anchor+offset+normal*2,-normal*4,params)
+                if not result or result.Instance~=Terrain then
+                    valid=false
+                    reason="contact_missing"
+                    break
+                end
+                if result.Material==Enum.Material.Water or result.Normal:Dot(normal)<.7 then
+                    valid=false
+                    reason="wet_or_steep"
+                    break
+                end
+                local shift=(result.Position-anchor-offset):Dot(normal)
+                if math.abs(shift)>.85 then
+                    valid=false
+                    reason="outside_reserved_shift"
+                    break
+                end
+                if j==1 then center=shift end
+                lo=math.min(lo,shift)
+                hi=math.max(hi,shift)
+            end
+            if valid and hi-lo>.45 then
+                valid=false
+                reason="uneven_root"
+            end
+            if valid then
+                local correction=center-.08
+                assert(math.abs(correction)<=meta.contactShiftStuds,"Contact correction exceeds verified envelope")
+                model:TranslateBy(normal*correction)
+                model.Parent=out
+                placed+=1
+            else
+                -- Retain the serialized model in ServerStorage for inspection;
+                -- do not plant it on an unverified surface.
+                reject(reason)
+            end
+        end
+        out.Parent=target
+        if i%4==0 then task.wait() end
+    end
+    assert(total==meta.models and parts==meta.parts and placed+rejected==total,"Native ecology accounting")
+    target.Parent=workspace
+    workspace:SetAttribute("L1EcologyEmbedded",total)
+    workspace:SetAttribute("L1EcologyPlaced",placed)
+    workspace:SetAttribute("L1EcologyRejected",rejected)
+    print("L1_NATIVE_ECOLOGY_SESSION "..Http:JSONEncode({embedded=total,placed=placed,rejected=rejected,parts=parts,reasons=reasons}))
+end
+
 function Geometry.start()
     assert(RunService:IsServer() and (RunService:IsStudio() or (tostring(game.GameId)=="10769712427" and tostring(game.PlaceId)=="85688010648427")),"L1 candidate staging only")
     assert(workspace:GetAttribute("L1GeometryReady")==nil,"Already initialized")
@@ -173,6 +269,7 @@ function Geometry.start()
     start.Spawn.Position=p+Vector3.new(0,.5,0);start.Spawn.Transparency=1
     local decal=start.Spawn:FindFirstChildWhichIsA("Decal");if decal then decal.Transparency=1 end
     if meta.waterfalls then presentWaterfalls(meta.waterfalls) end
+    if meta.nativeEcology then activateNativeEcology(meta.nativeEcology) end
     workspace:SetAttribute("L1GeometryReady",true)
     print("L1_FULL_GEOGRAPHY_SESSION_READY tiles="..#rows)
 end
