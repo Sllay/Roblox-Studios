@@ -283,7 +283,7 @@
       "dependsOn": [
         "T1-R10"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Materiais, vegetação, água, rios, lagos e cachoeiras no campo integral.",
       "evidence": [
         "checkpoints/T1-R11.md",
@@ -292,15 +292,19 @@
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46275736717/artifacts/15315744941",
         "../game/tests/l1_native_ecology.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46277389173",
-        "https://github.com/Sllay/Roblox-Studios/actions/runs/46277389173/artifacts/15317133142"
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46277389173/artifacts/15317133142",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46291755575",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46291755539",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46291755575/artifacts/15322584148"
       ],
-      "maturity": "M2",
+      "maturity": "M3",
       "blockers": [
-        "native_ecology_embedding_final_ci_pending",
         "engine_contact_and_mobile_unverified",
         "waterfall_visual_unverified"
       ],
-      "runtimeNotApplicable": false
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "2ecdd20e34be97f0aec3b74e738c92d3698ecedc",
+      "mergeCommit": "03114144fb1fec88334f919c75b3f63316212b0a"
     },
     {
       "id": "T1-R12",
@@ -309,11 +313,17 @@
       "dependsOn": [
         "T1-R11"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "R15 nativo padrão, correção de facing e controles mobile, câmera, atmosfera, spawn e integração.",
-      "evidence": [],
-      "maturity": "M0",
-      "blockers": [],
+      "evidence": [
+        "checkpoints/T1-R12.md",
+        "../game/tests/character_controls.luau"
+      ],
+      "maturity": "M2",
+      "blockers": [
+        "native_character_ci_pending",
+        "engine_character_load_contact_and_mobile_unverified"
+      ],
       "runtimeNotApplicable": false
     },
     {
