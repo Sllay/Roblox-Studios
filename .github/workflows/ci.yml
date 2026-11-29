@@ -555,3 +555,39 @@ jobs:
           path: dist/l1-full-geography/
           retention-days: 30
           if-no-files-found: error
+
+  l1-full-environment:
+    needs: l1-full-geography
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - run: bash tools/install-luau.sh
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-full-geography
+          path: dist/l1-full-geography
+      - name: Compose exact R10 full-grid materials, supported water and catalog ecology
+        run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --base dist/l1-full-geography --out dist/l1-full-environment
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-full-environment
+          path: dist/l1-full-environment/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Require environmental evidence without declaring runtime or asset approval
+        run: |
+          python - <<'PY'
+          import json
+          with open('dist/l1-full-environment/receipt.json') as f: r=json.load(f)
+          assert r['knownCells']==50331648 and r['unknownCells']==0 and r['restoredAllChannels'] and r['solidPreserved']
+          assert all(r['materials'].get(m,0)>0 for m in ('Rock','Grass','Ground','Slate'))
+          assert r['rivers']>=2 and r['containedLakes']>=1 and r['waterfallDescriptors']>0, r['waterRejected']
+          assert r['ecology']['placements']>0 and r['ecology']['windowsPlanned']>0
+          assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
+          PY
