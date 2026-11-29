@@ -179,12 +179,22 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None):
             subprocess.run(["rojo","build",str(dest/"default.project.json"),"-o",str((out/(prefix+"."+suffix)).resolve())],check=True)
     root=ET.parse(out/(prefix+".rbxlx")).getroot()
     need(not any(name(i)=="ExplorationLab" and i.get("class")=="Model" for i in root.iter("Item")),"Lab leaked")
-    embedded=[]
+    embedded=[]; embedded_meta=None; embedded_runtime=None
     for i in root.iter("Item"):
         n=name(i)
+        if n=="Manifest" and i.get("class")=="ModuleScript":
+            raw=script_source(i).text
+            if "[=[" in raw:
+                candidate_meta=json.loads(raw.split("[=[",1)[1].split("]=]",1)[0])
+                if "tileStuds" in candidate_meta:embedded_meta=candidate_meta
+        if n=="L1FullGeometry" and i.get("class")=="ModuleScript":
+            embedded_runtime=script_source(i).text
         if n and n.startswith("Tile") and len(n)==8 and n[4:].isdigit():
             embedded.append((n,json.loads(script_source(i).text.split("[=[",1)[1].split("]=]",1)[0])))
     need([v for _,v in sorted(embedded)]==groups,"Embedded tile data mismatch")
+    need(embedded_meta==meta and embedded_runtime is not None,"Embedded runtime or manifest mismatch")
+    if extra_meta and extra_meta.get("waterfalls"):
+        need("presentWaterfalls(meta.waterfalls)" in embedded_runtime and 'Instance.new("Beam")' in embedded_runtime,"Waterfall presentation not embedded")
     need((out/(prefix+".rbxl")).read_bytes().startswith(b"<roblox!"),"Binary signature")
     return {ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
 
