@@ -70,7 +70,7 @@
     }
   ],
   "wallVariation": {
-    "amplitude": 96,
+    "amplitude": 140,
     "harmonics": [
       3,
       5,
@@ -88,7 +88,16 @@
       900,
       2500,
       3072
-    ]
+    ],
+    "amplitudeDepthFade": 0.65,
+    "terraceWidthVariation": {
+      "primary": 0.4,
+      "secondary": 0.14,
+      "phaseStep": 1.37,
+      "secondaryPhaseStep": -0.9,
+      "secondaryPhase": 0.4,
+      "normalizeTotal": true
+    }
   },
   "terraces": [
     {
