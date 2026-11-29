@@ -305,12 +305,12 @@
     },
     {
       "id": "b-pillar-north",
-      "a": "i-north",
+      "a": "i-east",
       "b": "p-north"
     },
     {
       "id": "b-pillar-south",
-      "a": "i-south",
+      "a": "i-west",
       "b": "p-south"
     },
     {
@@ -329,7 +329,9 @@
     "noTerrainSpan": true,
     "maxGrade": 0.5,
     "structure": "wood_rope_or_stone_by_review",
-    "noAutoAccept": true
+    "noAutoAccept": true,
+    "endpointGradeOnly": true,
+    "clearanceSurveyRequired": true
   },
   "exit": {
     "depth": 3072,
