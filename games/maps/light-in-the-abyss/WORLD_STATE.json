@@ -47,7 +47,7 @@
       "T1-R09",
       "T1-R10"
     ],
-    "nextAction": "Validar composição R11 no volume aprovado, reconciliar bacias e revisão/importação de vegetação; não concluir Run 2 enquanto a aceitação integral não for comprovada. Sem publicação até Run 4.",
+    "nextAction": "Validar triagem de bacias, contenção R12, delta local reversível, SHA integral R10 e rotas; completar ecologia, incorporação autorizada e apresentação de cachoeiras. Sem publicação.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -922,7 +922,18 @@
       "assetsEmbedded": false,
       "waterfallRendered": false,
       "engineVerified": false,
-      "clientVerified": false
+      "clientVerified": false,
+      "hydrologyDiagnosis": {
+        "failedRun": 46231560494,
+        "failedJob": 141248769303,
+        "wetCells": 33,
+        "rivers": 2,
+        "waterfallDescriptors": 4,
+        "containedLakes": 0,
+        "attempts": 35,
+        "fix": "priority_flood_with_strict_3d_proof_and_bounded_reversible_sculpt",
+        "validationStatus": "ci_pending"
+      }
     }
   },
   "blockers": [
