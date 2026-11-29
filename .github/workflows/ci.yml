@@ -555,3 +555,63 @@ jobs:
           path: dist/l1-full-geography/
           retention-days: 30
           if-no-files-found: error
+
+  l1-full-environment:
+    needs: l1-full-geography
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - run: bash tools/install-luau.sh
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-full-geography
+          path: dist/l1-full-geography
+      - name: Verify basin, reversible sculpt and native flora geometry regressions
+        run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --self-test
+      - name: Compose exact R10 full-grid materials, supported water and embedded native flora
+        run: python games/maps/light-in-the-abyss/game/tests/l1_full_environment.py --base dist/l1-full-geography --out dist/l1-full-environment
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-full-environment
+          path: dist/l1-full-environment/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Require environmental evidence without declaring runtime or asset approval
+        run: |
+          python - <<'PY'
+          import json
+          with open('dist/l1-full-environment/receipt.json') as f: r=json.load(f)
+          assert r['knownCells']==50331648 and r['unknownCells']==0 and r['restoredAllChannels']
+          assert r['solidPreservedOutsideLake'] and r['approvedBaselineRestored']
+          assert r['approvedBaselineSolidSha256']=='188af68b7cf8e8c3611f4643d59e0bf3bf4b308fcf74ecf37083dc9ebe227d7c'
+          if not r['solidPreserved']:
+              d=r['lakeSculpt']
+              assert d and d['inverseVerified'] and d['forwardVerified'] and d['protectedIntersectionCount']==0
+              assert 0<d['changedSolidCells']<=1200 and d['changedSolidCells']==d['removedSolidCells']
+              assert d['beforeSolidSha256']!=d['afterSolidSha256']
+          else:
+              assert r['lakeSculpt'] is None and r['solidSha256']==r['approvedBaselineSolidSha256']
+          assert r['route']['fieldSamples']==r['route']['voxelSamples']==658
+          assert all(r['materials'].get(m,0)>0 for m in ('Rock','Grass','Ground','Slate'))
+          assert r['rivers']>=2 and r['containedLakes']>=1 and r['waterfallDescriptors']>0, r['waterRejected']
+          e=r['ecology']
+          assert e['placements']>0 and e['fullSurfaceCoverage'] and e['scannedCells']==50331648
+          assert e['crossRegionSpacingVerified'] and e['maxRegionPlacements']<=e['regionalLimit'] and e['placements']<=e['worldLimit']
+          assert sum(e['scannedFaces'].values())>0 and sum(e['countsBySurface'].values())==e['placements']
+          assert r['waterfallRuntimeCandidates']==r['waterfallDescriptors'] and r['waterfallPresentationEmbedded']
+          assert e['assetsEmbedded'] and e['sourceNative'] and e['externalAssetDependencies']==0
+          assert e['embeddedModels']==e['placements'] and 0<e['embeddedParts']<=35000
+          assert e['originalNativeVariants']==9 and not e['assetBlockers']
+          scene=e['compiledNativeScene']
+          assert scene['models']==e['embeddedModels'] and scene['parts']==e['embeddedParts']
+          assert scene['geometryVerified'] and scene['contactManifestVerified'] and scene['externalDependencies']==0
+          assert not e['assetImportAuthorized'] and not e['runtimeContactVerified']
+          assert not r['clientVerified'] and not r['waterfallRendered']
+          assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
+          PY

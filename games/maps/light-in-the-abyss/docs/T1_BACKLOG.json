@@ -259,18 +259,22 @@
       "dependsOn": [
         "T1-R09"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "Cobertura integral 50.331.648 voxels, continente, poço, formações, cavernas, rota até limite inferior, build native Terrain separado, restore e validação offline.",
       "evidence": [
         "checkpoints/T1-R10.md",
-        "l1/full-geography-plan.json"
+        "l1/full-geography-plan.json",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46213583370",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46213583324",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46213583370/artifacts/15291166648"
       ],
-      "maturity": "M2",
+      "maturity": "M3",
       "blockers": [
-        "full_volume_ci_pending",
         "engine_runtime_unverified"
       ],
-      "runtimeNotApplicable": false
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "b89b719fa2533a7baccede8a24d724519dc7deeb",
+      "mergeCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae"
     },
     {
       "id": "T1-R11",
@@ -279,11 +283,23 @@
       "dependsOn": [
         "T1-R10"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Materiais, vegetação, água, rios, lagos e cachoeiras no campo integral.",
-      "evidence": [],
-      "maturity": "M0",
-      "blockers": [],
+      "evidence": [
+        "checkpoints/T1-R11.md",
+        "../game/tests/l1_full_environment.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46275736717",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46275736717/artifacts/15315744941",
+        "../game/tests/l1_native_ecology.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46277389173",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46277389173/artifacts/15317133142"
+      ],
+      "maturity": "M2",
+      "blockers": [
+        "native_ecology_embedding_final_ci_pending",
+        "engine_contact_and_mobile_unverified",
+        "waterfall_visual_unverified"
+      ],
       "runtimeNotApplicable": false
     },
     {

@@ -156,7 +156,7 @@ def route_proof(world,p,surfaces,volume):
             count+=1;voxel_count+=1
     return {"fieldSamples":count,"voxelSamples":voxel_count,"segments":len(p["route"]["points"])-1,"physicalTraversalVerified":False}
 
-def build_candidate(out,p,groups):
+def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None,native_rows=None):
     project=ROOT/"games/maps/light-in-the-abyss/game/places/main"
     with tempfile.TemporaryDirectory(prefix="full-l1-",dir=project.parent) as temp:
         dest=Path(temp);shutil.copytree(project,dest,dirs_exist_ok=True)
@@ -165,27 +165,50 @@ def build_candidate(out,p,groups):
             content=canonical(group).decode("ascii");need(len(content)<180000 and "]=]" not in content,"Module size")
             (data/f"Tile{i:04d}.luau").write_text("return [=["+content+"]=]\n")
         meta={"schemaVersion":1,"bounds":p["bounds"],"tileStuds":SIDE,"spawn":p["spawn"],"groups":len(groups),"tiles":sum(len(g) for g in groups)}
+        meta.update(extra_meta or {})
+        if native_rows is not None:
+            from l1_native_ecology import embed
+            native_meta,native_contacts,native_expected=embed(dest,data,native_rows)
+            meta["nativeEcology"]=native_meta
         (data/"Manifest.luau").write_text("return [=["+canonical(meta).decode("ascii")+"]=]\n")
         module=(Path(__file__).parent/"l1_full_runtime.luau").read_text();(src/"L1FullGeometry.luau").write_text(module)
         boot=src/"Boot.server.luau";old=boot.read_text();hook='require(script.Parent:WaitForChild("ExplorationLab")).start()'
         need(old.count(hook)==1,"Boot hook");boot.write_text(old.replace(hook,'require(script.Parent:WaitForChild("L1FullGeometry")).start()'))
         (dest/"src/Workspace/ExplorationLab.model.json").unlink()
         config=read(dest/"default.project.json");config["tree"]["Workspace"]["$properties"]["FallenPartsDestroyHeight"]=-560
+        if native_rows is not None:
+            need("ServerStorage" not in config["tree"],"Existing ServerStorage must be reconciled")
+            config["tree"]["ServerStorage"]={"$className":"ServerStorage","$path":"src/ServerStorage"}
         write(dest/"default.project.json",config)
         for file in [boot,src/"L1FullGeometry.luau",*data.glob("*.luau")]:
             subprocess.run(["luau-compile","--null",str(file)],check=True)
         for suffix in ("rbxlx","rbxl"):
-            subprocess.run(["rojo","build",str(dest/"default.project.json"),"-o",str((out/("l1-full-geography."+suffix)).resolve())],check=True)
-    root=ET.parse(out/"l1-full-geography.rbxlx").getroot()
+            subprocess.run(["rojo","build",str(dest/"default.project.json"),"-o",str((out/(prefix+"."+suffix)).resolve())],check=True)
+    root=ET.parse(out/(prefix+".rbxlx")).getroot()
     need(not any(name(i)=="ExplorationLab" and i.get("class")=="Model" for i in root.iter("Item")),"Lab leaked")
-    embedded=[]
+    embedded=[]; embedded_meta=None; embedded_runtime=None
     for i in root.iter("Item"):
         n=name(i)
+        if n=="Manifest" and i.get("class")=="ModuleScript":
+            raw=script_source(i).text or ""
+            if raw.startswith("return [=[") and "]=]" in raw:
+                candidate_meta=json.loads(raw.split("[=[",1)[1].split("]=]",1)[0])
+                if "tileStuds" in candidate_meta:embedded_meta=candidate_meta
+        if n=="L1FullGeometry" and i.get("class")=="ModuleScript":
+            embedded_runtime=script_source(i).text
         if n and n.startswith("Tile") and len(n)==8 and n[4:].isdigit():
             embedded.append((n,json.loads(script_source(i).text.split("[=[",1)[1].split("]=]",1)[0])))
     need([v for _,v in sorted(embedded)]==groups,"Embedded tile data mismatch")
-    need((out/"l1-full-geography.rbxl").read_bytes().startswith(b"<roblox!"),"Binary signature")
-    return {ext:{"bytes":(out/("l1-full-geography."+ext)).stat().st_size,"sha256":hashlib.sha256((out/("l1-full-geography."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    need(embedded_meta==meta and embedded_runtime is not None,"Embedded runtime or manifest mismatch")
+    if extra_meta and extra_meta.get("waterfalls"):
+        need("presentWaterfalls(meta.waterfalls)" in embedded_runtime and 'Instance.new("Beam")' in embedded_runtime,"Waterfall presentation not embedded")
+    need((out/(prefix+".rbxl")).read_bytes().startswith(b"<roblox!"),"Binary signature")
+    result={ext:{"bytes":(out/(prefix+"."+ext)).stat().st_size,"sha256":hashlib.sha256((out/(prefix+"."+ext)).read_bytes()).hexdigest()} for ext in ("rbxl","rbxlx")}
+    if native_rows is not None:
+        from l1_native_ecology import verify
+        need("activateNativeEcology(meta.nativeEcology)" in embedded_runtime,"Native ecology runtime missing")
+        result["nativeEcology"]=verify(root,native_meta,native_contacts,native_expected)
+    return result
 
 def generate(out):
     start=time.monotonic();world,p,profile,surfaces,base=source()
