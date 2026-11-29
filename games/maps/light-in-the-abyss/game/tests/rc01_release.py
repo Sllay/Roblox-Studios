@@ -1,5 +1,5 @@
 """RC01 scoped staging adapter. No production, no generic release override."""
-import argparse, hashlib, json, os, re, shutil, struct, subprocess, urllib.request, urllib.error, urllib.parse
+import argparse, gzip, io, hashlib, json, os, re, shutil, struct, subprocess, urllib.request, urllib.error, urllib.parse
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from l1_certification import script_source,name,unrle
@@ -59,19 +59,30 @@ def verify_baseline(t,key):
     return r
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):return None
+def unwrap_backup(data):
+    limit=128*1024*1024
+    need(len(data)<=limit,"Backup size budget")
+    if data.startswith(bytes.fromhex("1f8b")):
+        with gzip.GzipFile(fileobj=io.BytesIO(data)) as f:
+            data=f.read(limit+1)
+    elif data.startswith(bytes.fromhex("28b52ffd")):
+        import zstandard
+        with zstandard.ZstdDecompressor().stream_reader(io.BytesIO(data)) as f:
+            data=f.read(limit+1)
+    need(len(data)<=limit,"Decoded backup size budget")
+    return data
 def backup(key,out):
     opener=urllib.request.build_opener(NoRedirect())
     endpoint=f"https://apis.roblox.com/asset-delivery-api/v1/assetId/{P}/version/{VERSION}"
-    with opener.open(urllib.request.Request(endpoint,headers={"x-api-key":key,"Accept":"application/json"}),timeout=60) as res:
-        data=res.read(128*1024*1024+1)
-    need(len(data)<=128*1024*1024,"Backup size budget")
-    if not data.startswith(b"<roblox"):
+    with opener.open(urllib.request.Request(endpoint,headers={"x-api-key":key,"Accept":"application/json","Accept-Encoding":"identity"}),timeout=60) as res:
+        data=unwrap_backup(res.read(128*1024*1024+1))
+    if data.lstrip().startswith(b"{"):
         meta=json.loads(data);url=meta.get("location")
         if not url:
             rows=meta.get("locations") or [];url=rows[0].get("location") if rows else None
         parsed=urllib.parse.urlparse(url or "")
         need(parsed.scheme=="https" and parsed.hostname and (parsed.hostname.endswith(".rbxcdn.com") or parsed.hostname=="rbxcdn.com"),"Unapproved backup CDN")
-        with opener.open(urllib.request.Request(url),timeout=120) as res:data=res.read(128*1024*1024+1)
+        with opener.open(urllib.request.Request(url,headers={"Accept-Encoding":"identity"}),timeout=120) as res:data=unwrap_backup(res.read(128*1024*1024+1))
     need(32<len(data)<=128*1024*1024,"Backup size")
     if data.startswith(b"<roblox!"):
         # Verify complete binary envelope/chunks (not a structural snapshot).
@@ -87,7 +98,10 @@ def backup(key,out):
         need(ended and pos==len(data),"Incomplete backup")
         suffix="rbxl"
     else:
-        need(ET.fromstring(data).tag=="roblox","Invalid backup XML");suffix="rbxlx"
+        try:root=ET.fromstring(data)
+        except ET.ParseError as exc:
+            raise ValueError("Unrecognized backup format; bytes="+str(len(data))+" signature="+data[:8].hex()) from exc
+        need(root.tag=="roblox" and any(i.get("class")=="Workspace" for i in root.iter("Item")) and any(i.get("class")=="Terrain" for i in root.iter("Item")),"Invalid backup XML");suffix="rbxlx"
     path=out/("baseline-v1."+suffix);path.write_bytes(data)
     sha,n=file_digest(path)
     return {"file":path.name,"sha256":sha,"bytes":n,"version":VERSION,"stateDigest":BASE}
