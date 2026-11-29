@@ -35,6 +35,11 @@ def candidate(src,recovery,out):
     need(rel["independentRestoreVerified"] and rel["candidate"]==CANDIDATE and rel["bundleSha256"]==RECOVERY_SHA,"Wrong recovery evidence")
     need(file_digest(recovery/"l1-candidate-recovery.zip")[0]==RECOVERY_SHA,"Recovery bundle changed")
     need(r["candidate"]["rbxl"]==CANDIDATE and record(src/"l1-full-environment.rbxl")==CANDIDATE,"Wrong candidate")
+    expected={"l1-full-environment.rbxl","l1-full-environment.rbxlx","receipt.json","environment.npz","tiles.json","ecology.json","hydrology.json","waterfalls.json"}
+    need({v["path"] for v in rel["files"]}==expected and len(rel["files"])==len(expected),"Recovery file list")
+    for row in rel["files"]:
+        need(record(src/row["path"])=={"sha256":row["sha256"],"bytes":row["bytes"]},"Recovery source mismatch: "+row["path"])
+    need(record(src/"environment.npz")=={"sha256":"f7aee5d6e37a30b8c75218c202129f15de3d571f203e10117f8aa89f215efc7b","bytes":482007},"Approved voxel source changed")
     need(r["knownCells"]==50331648 and r["ecology"]["embeddedModels"]==5000 and r["candidate"]["nativeCharacter"]["compiledSourceVerified"],"Incomplete L1")
     need(r["restoredAllChannels"] and r["approvedBaselineRestored"] and not r["remoteMutationAuthorized"],"Invalid offline evidence")
     out.mkdir(parents=True,exist_ok=False)
