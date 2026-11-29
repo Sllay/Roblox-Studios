@@ -165,10 +165,16 @@
     "minWallSupport": 24,
     "kind": "curved_cut_into_attached_wall",
     "switchbackSweepDegrees": [
-      42,
-      170
+      60,
+      120,
+      180
     ],
-    "supportPolicy": "Carve headroom into attached wall; reserve floor thickness, no union of floating slabs. Physical grade, support and clearance verified at blockout-to-terrain stage."
+    "supportPolicy": "Carve headroom into attached wall; reserve floor thickness, no union of floating slabs. Physical grade, support and clearance verified at blockout-to-terrain stage.",
+    "routeSamples": 256,
+    "wallInset": 36,
+    "connectSurface": true,
+    "ringConnections": "adjacent_sectors",
+    "exitConnection": "deferred"
   },
   "pillars": [
     {
