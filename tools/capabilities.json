@@ -6428,9 +6428,11 @@
           "additionalProperties": false
         },
         "components": [],
-        "workflows": [],
+        "workflows": [
+          ".github/workflows/abyss-rc01-playable-release.yml"
+        ],
         "reuseReview": {
-          "reason": "Reuses workspace build, deploy target validation, Scene Sync, CAS and existing journal. No second publisher or remote restore tool.",
+          "reason": "Reuses workspace build, deploy target validation, Scene Sync, CAS and existing journal. No second publisher or remote restore tool. RC01 narrowly scoped test preview adapter reuses transport, Scene Sync, native probe and immutable version backup; legacy guard stays blocked.",
           "compared": [
             "world.repository",
             "scene.sync",

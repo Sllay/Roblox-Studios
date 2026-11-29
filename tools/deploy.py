@@ -169,8 +169,20 @@ def publish(target, key):
     artifact = target["file"]
     if not artifact.is_file() or artifact.stat().st_size == 0:
         raise WorkspaceError(f"Missing/empty built Place: {artifact}. Run 'workspace.py build' first.")
-    content_type, payload = multipart_place_file(target["placeId"], artifact)
+    return _publish_verified_artifact(target, key, artifact)
+
+
+def _publish_verified_artifact(target, key, artifact, journal=None):
+    """Transport only; caller must establish scoped authority, backup and baseline."""
+    from cloud_tasks import atomic_json
+    import hashlib
     place_id = target["placeId"]
+    if journal is not None:
+        journal=Path(journal)
+        receipt={"placeId":place_id,"universeId":target["universeId"],"artifactSha256":hashlib.sha256(artifact.read_bytes()).hexdigest(),"status":"submission_unknown","retryAllowed":False}
+        with journal.open("x",encoding="utf-8") as out:
+            json.dump(receipt,out,sort_keys=True);out.flush();os.fsync(out.fileno())
+    content_type, payload = multipart_place_file(place_id, artifact)
     print(f"Publishing {target['game']}/{target['place']} to {target['environment']} "
           f"(Universe {target['universeId']}, Place {place_id})", flush=True)
     initial = request_json(f"{API_BASE}/assets/{place_id}", key, method="PATCH",
@@ -178,6 +190,8 @@ def publish(target, key):
     operation = initial.get("path") if isinstance(initial, dict) else None
     if not isinstance(operation, str) or not OPERATION_PATH.fullmatch(operation):
         raise WorkspaceError("Upload response did not contain a valid operation path")
+    if journal is not None:
+        receipt.update(status="submitted",operation=operation);atomic_json(journal,receipt)
     for attempt in range(30):
         status = request_json(f"{API_BASE}/{operation}", key)
         if not isinstance(status, dict):
@@ -190,8 +204,10 @@ def publish(target, key):
                 raise WorkspaceError(f"Publish not confirmed as public version: {status}")
             if result.get("path") != f"assets/{place_id}":
                 raise WorkspaceError("Published asset does not match requested Place ID")
+            if journal is not None:
+                receipt.update(status="published",revisionId=result.get("revisionId"));atomic_json(journal,receipt)
             print(f"SUCCESS: Place {place_id}, revision {result.get('revisionId', 'unknown')}")
-            return
+            return result
         if attempt < 29:
             time.sleep(2)
     raise WorkspaceError("Roblox did not finish the publish operation within the polling limit")

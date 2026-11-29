@@ -109,15 +109,21 @@ class JournalTests(unittest.TestCase):
             self.assertEqual(st["steps"][0]["attempt"],MAX_ATTEMPTS)
 
     def test_blocked_prerequisite_does_not_run_child(self):
-        p=g.plan_request({"schemaVersion":1,"project":PROJECT,"intent":"consultar cena","capabilityId":"scene.query","arguments":{"game":PROJECT,"place":"main","environment":"staging"}})
-        raw=spec(True)
-        raw["steps"][0]["plan"]=p
-        with Journal(self.path) as j:
-            id=j.submit(raw)["jobId"]
-            st=j.run(id)
-            self.assertEqual(st["status"],"blocked")
-            self.assertEqual([s["status"] for s in st["steps"]],["blocked","pending"])
-            self.assertEqual(st["steps"][1]["waitingOn"],["first"])
+        original=g.evidence_json
+        def without_baseline(relative):
+            if str(relative).endswith('/docs/sync/main/staging.json'):
+                raise g.Unavailable('test fixture: missing baseline')
+            return original(relative)
+        with patch.object(g,'evidence_json',side_effect=without_baseline):
+            p=g.plan_request({"schemaVersion":1,"project":PROJECT,"intent":"consultar cena","capabilityId":"scene.query","arguments":{"game":PROJECT,"place":"main","environment":"staging"}})
+            raw=spec(True)
+            raw["steps"][0]["plan"]=p
+            with Journal(self.path) as j:
+                id=j.submit(raw)["jobId"]
+                st=j.run(id)
+                self.assertEqual(st["status"],"blocked")
+                self.assertEqual([s["status"] for s in st["steps"]],["blocked","pending"])
+                self.assertEqual(st["steps"][1]["waitingOn"],["first"])
 
     def test_cycle_missing_duplicate_and_cross_project(self):
         for deps in (["first"],["unknown"],["second","second"]):
