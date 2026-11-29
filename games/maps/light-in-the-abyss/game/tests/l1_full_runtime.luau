@@ -11,7 +11,24 @@ local function region(origin)
     local p=Vector3.new(origin[1],origin[2],origin[3])
     return Region3.new(p,p+Vector3.new(128,128,128))
 end
-local function decode(runs)
+local function reader(runs)
+    local pos,left,value=1,0,0
+    return function()
+        if left==0 then
+            assert(pos+5<=#runs,"Truncated channel RLE")
+            left=assert(tonumber(string.sub(runs,pos,pos+3),16))
+            value=assert(tonumber(string.sub(runs,pos+4,pos+5),16))
+            assert(left>0 and value>=0 and value<=255,"Invalid channel RLE")
+            pos+=6
+        end
+        left-=1
+        return value
+    end,function() assert(left==0 and pos==#runs+1,"Channel RLE length mismatch") end
+end
+local function decode(runs,materialRuns,liquidRuns,palette)
+    local nextMaterial,finishMaterial,nextLiquid,finishLiquid
+    if materialRuns then nextMaterial,finishMaterial=reader(materialRuns) end
+    if liquidRuns then nextLiquid,finishLiquid=reader(liquidRuns) end
     local materials,solid,liquid={},{},{}
     local pos,left,value=1,0,0
     for x=1,N do
@@ -26,13 +43,20 @@ local function decode(runs)
                     assert(left>0 and value>=0 and value<=255,"Invalid RLE")
                     pos+=6
                 end
-                materials[x][y][z]=if value==0 then Enum.Material.Air else Enum.Material.Rock
-                solid[x][y][z]=value/255;liquid[x][y][z]=0
+                local code=if nextMaterial then nextMaterial() else (if value==0 then 0 else 1)
+                local water=if nextLiquid then nextLiquid() else 0
+                assert((code==0)==(value==0) and (value==0 or water==0),"Invalid environment channels")
+                local mat=if palette then Enum.Material[palette[code+1]] else (if code==0 then Enum.Material.Air else Enum.Material.Rock)
+                assert(mat,"Unknown material")
+                materials[x][y][z]=mat
+                solid[x][y][z]=value/255;liquid[x][y][z]=water/255
                 left-=1
             end
         end
     end
     assert(left==0 and pos==#runs+1,"RLE length mismatch")
+    if finishMaterial then finishMaterial() end
+    if finishLiquid then finishLiquid() end
     return {SolidMaterial=materials,SolidOccupancy=solid,LiquidOccupancy=liquid}
 end
 function Geometry.start()
@@ -48,6 +72,8 @@ function Geometry.start()
             for a=1,3 do assert(o[a]%128==0 and o[a]>=meta.bounds[a] and o[a]+128<=meta.bounds[a+3],"Tile outside world") end
             local key=table.concat(o,",");assert(not seen[key],"Duplicate tile");seen[key]=true
             assert(row.kind=="solid" or (row.kind=="mixed" and type(row.runs)=="string"),"Tile kind")
+            assert(not row.materialRuns or (row.kind=="mixed" and type(row.materialRuns)=="string" and meta.palette),"Material payload")
+            assert(not row.liquidRuns or (row.kind=="mixed" and type(row.liquidRuns)=="string"),"Liquid payload")
             table.insert(rows,row)
         end
     end
@@ -67,7 +93,7 @@ function Geometry.start()
         if row.kind=="solid" then
             Terrain:FillBlock(CFrame.new(o[1]+64,o[2]+64,o[3]+64),Vector3.new(128,128,128),Enum.Material.Rock)
         else
-            Terrain:WriteVoxelChannels(region(o),4,decode(row.runs))
+            Terrain:WriteVoxelChannels(region(o),4,decode(row.runs,row.materialRuns,row.liquidRuns,meta.palette))
         end
         if i%4==0 then task.wait() end
     end
