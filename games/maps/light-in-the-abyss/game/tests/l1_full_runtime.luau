@@ -141,7 +141,7 @@ end
 
 -- Original native models are already serialized in the candidate. No asset
 -- loading, external permissions, or unreviewed model pivot guesses.
-local function activateNativeEcology(meta)
+local function activateNativeEcology(meta,spawn)
     assert(meta.sourceNative and #meta.externalAssetIds==0 and meta.models>0 and meta.models<=5000,"Native ecology manifest")
     assert(meta.parts<=35000 and meta.contactShiftStuds==1 and meta.groups>0,"Native ecology budget")
     local store=game:GetService("ServerStorage"):WaitForChild("L1NativeEcology")
@@ -160,8 +160,20 @@ local function activateNativeEcology(meta)
         rejected+=1
         reasons[reason]=(reasons[reason] or 0)+1
     end
+    local ordered={}
     for i=0,meta.groups-1 do
         local record=Http:JSONDecode(require(Data:WaitForChild(string.format("Props%04d",i))))
+        local a=record.rows[1].anchor
+        local distance=(Vector3.new(a[1],a[2],a[3])-spawn).Magnitude
+        table.insert(ordered,{record=record,distance=distance})
+    end
+    table.sort(ordered,function(a,b)
+        if a.distance==b.distance then return a.record.name<b.record.name end
+        return a.distance<b.distance
+    end)
+    target.Parent=workspace
+    for _,entry in ipairs(ordered) do
+        local record=entry.record
         local folder=store:WaitForChild(record.name)
         assert(folder:IsA("Folder") and #folder:GetChildren()==#record.rows and #record.rows<=24,"Native region content")
         local out=Instance.new("Folder")
@@ -227,10 +239,11 @@ local function activateNativeEcology(meta)
             end
         end
         out.Parent=target
+        workspace:SetAttribute("L1EcologyPlaced",placed)
+        workspace:SetAttribute("L1EcologyRejected",rejected)
         yieldBudget()
     end
     assert(total==meta.models and parts==meta.parts and placed+rejected==total,"Native ecology accounting")
-    target.Parent=workspace
     workspace:SetAttribute("L1EcologyContactMs",elapsed(contactStart))
     workspace:SetAttribute("L1EcologyEmbedded",total)
     workspace:SetAttribute("L1EcologyPlaced",placed)
@@ -300,7 +313,7 @@ function Geometry.start()
     if meta.nativeEcology then
         task.defer(function()
             workspace:SetAttribute("L1EcologyReady",false)
-            local ok,err=pcall(activateNativeEcology,meta.nativeEcology)
+            local ok,err=pcall(activateNativeEcology,meta.nativeEcology,p)
             workspace:SetAttribute("L1EcologyReady",ok)
             workspace:SetAttribute("L1BootPhase",if ok then "complete" else "ecology_failed")
             if not ok then warn("L1_ECOLOGY_ACTIVATION_FAILED",tostring(err)) end
