@@ -59,6 +59,76 @@ local function decode(runs,materialRuns,liquidRuns,palette)
     if finishLiquid then finishLiquid() end
     return {SolidMaterial=materials,SolidOccupancy=solid,LiquidOccupancy=liquid}
 end
+-- Presentation only: the verified liquid channel remains authoritative.
+-- Each fall is a non-colliding, texture-independent vertical beam in a
+-- verified clear column, with a bounded mist emitter at the lower endpoint.
+local function presentWaterfalls(rows)
+    assert(#rows<=64,"Waterfall presentation budget")
+    assert(not workspace:FindFirstChild("L1Waterfalls"),"Duplicate waterfall group")
+    local group=Instance.new("Folder")
+    group.Name="L1Waterfalls"
+    for _,row in ipairs(rows) do
+        local upper=Vector3.new(table.unpack(row.top))
+        local lower=Vector3.new(table.unpack(row.bottom))
+        assert(upper.X==lower.X and upper.Z==lower.Z and upper.Y>lower.Y,"Waterfall geometry")
+        assert(row.width>0 and row.width<=4 and math.abs(upper.Y-lower.Y-row.dropStuds)<0.01,"Waterfall size")
+        local anchor=Instance.new("Part")
+        anchor.Name=row.id
+        anchor.Size=Vector3.new(0.1,0.1,0.1)
+        anchor.Position=lower
+        anchor.Transparency=1
+        anchor.Anchored=true
+        anchor.CanCollide=false
+        anchor.CanTouch=false
+        anchor.CanQuery=false
+        anchor.CastShadow=false
+        anchor.Parent=group
+        local top=Instance.new("Attachment")
+        top.Name="Upper"
+        top.Position=upper-lower
+        top.Parent=anchor
+        local bottom=Instance.new("Attachment")
+        bottom.Name="Lower"
+        bottom.Parent=anchor
+        local sheet=Instance.new("Beam")
+        sheet.Name="WaterSheet"
+        sheet.Attachment0=top
+        sheet.Attachment1=bottom
+        sheet.FaceCamera=true
+        sheet.Width0=row.width*0.84
+        sheet.Width1=row.width
+        sheet.Color=ColorSequence.new(Color3.fromRGB(173,222,235),Color3.fromRGB(221,242,246))
+        sheet.Transparency=NumberSequence.new({
+            NumberSequenceKeypoint.new(0,0.23),
+            NumberSequenceKeypoint.new(0.6,0.44),
+            NumberSequenceKeypoint.new(1,0.22),
+        })
+        sheet.LightEmission=0.12
+        sheet.LightInfluence=0.8
+        sheet.Segments=8
+        sheet.Parent=anchor
+        local mist=Instance.new("ParticleEmitter")
+        mist.Name="ImpactMist"
+        mist.Rate=8
+        mist.Lifetime=NumberRange.new(0.35,0.65)
+        mist.Speed=NumberRange.new(1.5,3)
+        mist.SpreadAngle=Vector2.new(45,45)
+        mist.Acceleration=Vector3.new(0,-4,0)
+        mist.Color=ColorSequence.new(Color3.fromRGB(221,242,246))
+        mist.Size=NumberSequence.new({
+            NumberSequenceKeypoint.new(0,0.3),
+            NumberSequenceKeypoint.new(1,1.5),
+        })
+        mist.Transparency=NumberSequence.new({
+            NumberSequenceKeypoint.new(0,0.55),
+            NumberSequenceKeypoint.new(1,1),
+        })
+        mist.Parent=bottom
+    end
+    group.Parent=workspace
+    workspace:SetAttribute("L1WaterfallCount",#rows)
+end
+
 function Geometry.start()
     assert(RunService:IsServer() and (RunService:IsStudio() or (tostring(game.GameId)=="10769712427" and tostring(game.PlaceId)=="85688010648427")),"L1 candidate staging only")
     assert(workspace:GetAttribute("L1GeometryReady")==nil,"Already initialized")
@@ -102,6 +172,7 @@ function Geometry.start()
     start.Floor.Position=p+Vector3.new(0,-.5,0);start.Floor.Transparency=1;start.Floor.CanCollide=false;start.Floor.CanQuery=false
     start.Spawn.Position=p+Vector3.new(0,.5,0);start.Spawn.Transparency=1
     local decal=start.Spawn:FindFirstChildWhichIsA("Decal");if decal then decal.Transparency=1 end
+    if meta.waterfalls then presentWaterfalls(meta.waterfalls) end
     workspace:SetAttribute("L1GeometryReady",true)
     print("L1_FULL_GEOGRAPHY_SESSION_READY tiles="..#rows)
 end
