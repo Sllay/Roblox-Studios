@@ -3,16 +3,16 @@ Reuse bounded R12 drainage and R13 ecology; material field vectorization
 implements the current R11 profile on the entire known grid. No remote writes.
 """
 from __future__ import annotations
-import argparse, copy, hashlib, itertools, json, math
+import argparse, copy, hashlib, heapq, itertools, json, math
 from collections import Counter
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from l1_full_geography import N, SIDE, source, read, write, encode, decode_runs, build_candidate
+from l1_full_geography import N, SIDE, source, read, write, encode, decode_runs, build_candidate, route_proof
 from l1_macro_evidence import ROOT, DOC
 from l1_water_evidence import choose_river, validate_scope
 from spatial_core import canonical, digest, need, overlaps
-from terrain_compiler import CODES, MATERIALS, make_packet
+from terrain_compiler import CODES, MATERIALS, make_packet, patch, apply_patch, decode
 from world_observatory import Volume, COLORS, AIR, WATER
 from environment_fields import Environment, validate_profile, select
 from hydrology import solve
@@ -58,30 +58,144 @@ def hydrology(world,solid,reserves):
             wet,proof=solve(v,{"schemaVersion":1,"worldId":world.id,"rivers":[river],"lakes":[]})
             add_water(world,solid,liquid,wet,reserves);reports.append(proof)
         except ValueError as exc: rejected.append({"region":row["id"],"reason":str(exc)})
-    # Discover a real enclosed basin on the unchanged volume; never excavate
-    # an artificial bowl or mark a leaking/unknown boundary as contained.
-    b=world.bounds;top=np.where((solid>0).any(axis=1),solid.shape[1]-1-(solid[:,::-1,:]>0).argmax(axis=1),-1)
-    core=top[2:-2,2:-2]
-    low=(core>=2)&(core<solid.shape[1]-6)
-    for dx,dz in ((-2,0),(2,0),(0,-2),(0,2)):
-        low &= core<top[2+dx:top.shape[0]-2+dx,2+dz:top.shape[1]-2+dz]
-    candidates=np.argwhere(low)+2;attempts=0;lake=False
-    for i,j in candidates:
-        i,j=int(i),int(j);h=int(top[i,j])
-        if not (8<=i<solid.shape[0]-8 and 8<=j<solid.shape[2]-8 and h>=4 and h+5<solid.shape[1]):continue
-        k=[i+b[0]//4,h+1+b[1]//4,j+b[2]//4]
-        bounds=[(k[0]-8)*4,(k[1]-4)*4,(k[2]-8)*4,(k[0]+8)*4,(k[1]+5)*4,(k[2]+8)*4]
-        if any(overlaps(bounds,r) for r in reserves) or liquid[sl(bounds,b)].any():continue
-        attempts+=1
-        try:
-            v=roi(world,bounds,solid)
-            wet,proof=solve(v,{"schemaVersion":1,"worldId":world.id,"rivers":[],"lakes":[{"id":"natural-contained-lake","seedCell":k,"levelStuds":(k[1]+1)*4}]})
-            if len(wet)<4:continue
-            add_water(world,solid,liquid,wet,reserves);reports.append(proof);lake=True;break
-        except ValueError:pass
+    natural,diagnostics=natural_lake(world,solid,liquid,reserves)
+    delta=None
+    if natural is None:
+        # A sculpt is a separately recorded R11 regional change, not an R10
+        # rewrite or an exception to the hydrology validator.
+        natural,delta=authored_lake(world,solid,liquid,reserves)
+    if natural is not None:
+        wet,proof=natural
+        add_water(world,solid,liquid,wet,reserves);reports.append(proof)
+    else:
+        rejected.append({"region":"lake","reason":"No certified natural or authored basin"})
+    return liquid,reports,rejected,diagnostics,delta
+
+def height_field(s):
+    hit=s>0
+    return np.where(hit.any(axis=1),s.shape[1]-1-hit[:,::-1,:].argmax(axis=1),-1)
+
+def spill_field(top):
+    """Priority flood: minimum escape elevation to the outer boundary.
+    This 2D screen is not a containment proof; the 3D solver is authoritative.
+    """
+    nx,nz=top.shape
+    spill=np.full(top.shape,np.iinfo(np.int32).max,dtype=np.int32)
+    q=[]
+    for x,z in itertools.product(range(nx),range(nz)):
+        if x in (0,nx-1) or z in (0,nz-1):
+            spill[x,z]=int(top[x,z]);heapq.heappush(q,(int(spill[x,z]),x,z))
+    while q:
+        level,x,z=heapq.heappop(q)
+        if level!=spill[x,z]:continue
+        for dx,dz in ((-1,0),(1,0),(0,-1),(0,1)):
+            a,c=x+dx,z+dz
+            if not (0<=a<nx and 0<=c<nz):continue
+            h=max(level,int(top[a,c]))
+            if h<spill[a,c]:
+                spill[a,c]=h;heapq.heappush(q,(h,a,c))
+    return spill
+
+def lake_plan(world,k,level,id):
+    return {"schemaVersion":1,"worldId":world.id,"rivers":[],"lakes":[
+        {"id":id,"seedCell":list(k),"levelStuds":int(level)*4}]}
+
+def natural_lake(world,solid,liquid,reserves):
+    b=world.bounds;top=height_field(solid);spill=spill_field(top)
+    depth=spill-top
+    candidates=np.argwhere((depth>=2)&(top>=4)&(top<solid.shape[1]-6))
+    # Deepest depression first, deterministic tie-break. Sample at most one
+    # seed per 16x16 column block to avoid spending the budget in one basin.
+    ranked=sorted(((int(i),int(j)) for i,j in candidates),
+                  key=lambda q:(-int(depth[q]),q))
+    seen=set();reasons=Counter();attempts=0
+    report={"method":"priority_flood_screen_then_3d_containment","screenedColumns":len(ranked),"attempts":0,"rejected":{}}
+    for i,j in ranked:
+        owner=(i//16,j//16)
+        if owner in seen:continue
+        seen.add(owner)
+        h=int(top[i,j]);nx,ny,nz=solid.shape
+        if not (12<=i<nx-12 and 12<=j<nz-12):continue
+        k=(i+b[0]//4,h+1+b[1]//4,j+b[2]//4)
+        # Try levels strictly below the estimated escape elevation.
+        # Cap the depth/ROI at the shared solver's explicit budget.
+        bounds=[(k[0]-12)*4,(k[1]-5)*4,(k[2]-12)*4,(k[0]+12)*4,(k[1]+7)*4,(k[2]+12)*4]
+        if any(overlaps(bounds,r) for r in reserves) or liquid[sl(bounds,b)].any():
+            reasons["protected_or_existing_water"]+=1;continue
+        v=roi(world,bounds,solid)
+        for level in range(min(k[1]+5,int(spill[i,j])+b[1]//4),k[1],-1):
+            attempts+=1
+            try:
+                wet,proof=solve(v,lake_plan(world,k,level,"natural-contained-lake"))
+                if len(wet)<16:
+                    reasons["too_small"]+=1;continue
+                report.update(attempts=attempts,rejected=dict(reasons),acceptedBounds=bounds)
+                return (wet,proof),report
+            except ValueError as exc:reasons[str(exc)]+=1
+            if attempts>=96:break
         if attempts>=96:break
-    if not lake:rejected.append({"region":"lake","reason":"No contained basin certified in bounded search; no unsupported liquid or geometry edit applied"})
-    return liquid,reports,rejected,attempts
+    report.update(attempts=attempts,rejected=dict(reasons))
+    return None,report
+
+def authored_lake(world,solid,liquid,reserves):
+    """Bounded reversible terrain sculpt, only on an unbroken dry rock shelf.
+    The stepped elliptical basin has a dry littoral shelf and a deeper center.
+    Quantize at native 4-stud resolution so no partial voxel acts as a dam.
+    """
+    b=world.bounds;top=height_field(solid)
+    # Prefer the northwest continental sector, far from the shaft; fall back
+    # deterministically to other flat, unreserved sectors if it is unsuitable.
+    nx,ny,nz=solid.shape
+    centers=sorted(itertools.product(range(16,nx-16,16),range(16,nz-16,16)),
+                   key=lambda k:((k[0]-96)**2+(k[1]-96)**2,k))
+    for i,j in centers:
+        h=int(top[i,j])
+        if not 5<=h<ny-4:continue
+        if not np.all(top[i-12:i+12,j-12:j+12]==h):continue
+        lo=(i-12,h-5,j-12);hi=(i+12,h+4,j+12)
+        bounds=[b[a]+lo[a]*4 for a in range(3)]+[b[a]+hi[a]*4 for a in range(3)]
+        if any(overlaps(bounds,r) for r in reserves):continue
+        q=sl(bounds,b);old=solid[q].copy()
+        if liquid[q].any() or not np.all(old[:,:6,:]==255) or old[:,6:,:].any():continue
+        new=old.copy()
+        for x,z in itertools.product(range(24),repeat=2):
+            u=(x-11.5)/8.5;v=(z-11.5)/6.5
+            angle=math.atan2(v,u)
+            radius=math.hypot(u,v)/(1+.07*math.sin(3*angle)+.04*math.cos(5*angle))
+            cut=3 if radius<.56 else 2 if radius<.83 else 1 if radius<1 else 0
+            if cut:new[x,6-cut:6,z]=0
+        changed=np.argwhere(new!=old)
+        need(0<len(changed)<=1200 and np.all(new<=old),"Lake sculpt scope")
+        before=make_packet(world.id,bounds,np.stack(((old>0).astype(np.uint8),old,np.zeros_like(old)),axis=-1).tobytes())
+        after=make_packet(world.id,bounds,np.stack(((new>0).astype(np.uint8),new,np.zeros_like(new)),axis=-1).tobytes(),evidence="offline_patched")
+        change=patch(before,after)
+        need(decode(apply_patch(after,change,reverse=True))==decode(before),"Regional lake inverse failed")
+        need(decode(apply_patch(before,change))==decode(after),"Regional lake forward failed")
+        seed=(b[0]//4+i,b[1]//4+h-2,b[2]//4+j)
+        level=b[1]//4+h
+        try:
+            wet,proof=solve(Volume([after],bounds),lake_plan(world,seed,level,"continental-sculpted-lake"))
+        except ValueError:
+            continue
+        if len(wet)<16:continue
+        # Commit only after independent 3D proof. All changes are localized to
+        # this previously empty-of-props, fully known regional core.
+        solid[q]=new
+        evidence={"kind":"bounded_lake_sculpt","bounds":bounds,"changedSolidCells":len(changed),
+                  "removedSolidCells":len(changed),"beforeSolidSha256":sha(old),"afterSolidSha256":sha(new),
+                  "patch":change,"inverseVerified":True,"forwardVerified":True,
+                  "protectedIntersectionCount":0,"nativeVoxelStuds":4,"waterLevelStuds":level*4,
+                  "baselineWorldDigest":APPROVED_WORLD}
+        return (wet,proof),evidence
+    return None,None
+
+def restore_baseline(world,s,delta):
+    if delta is None:return sha(s)==APPROVED_SOLID
+    bounds=delta["bounds"];q=sl(bounds,world.bounds);v=s[q]
+    after=make_packet(world.id,bounds,np.stack(((v>0).astype(np.uint8),v,np.zeros_like(v)),axis=-1).tobytes(),evidence="offline_patched")
+    old=decode(apply_patch(after,delta["patch"],reverse=True))
+    restored=s.copy();restored[q]=np.frombuffer(old,dtype=np.uint8).reshape(*v.shape,3)[:,:,:,1]
+    return sha(restored)==APPROVED_SOLID
 
 def paint(world,s,l,profile):
     p=validate_profile(profile)
@@ -199,7 +313,11 @@ def generate(base,out):
     with np.load(base/"occupancy.npz",allow_pickle=False) as a:s=a["solid"]
     need(s.dtype==np.uint8 and s.size==50331648 and sha(s)==receipt["fullVolumeSha256"]==APPROVED_SOLID,"Changed approved R10 volume")
     out.mkdir(parents=True,exist_ok=False);reserves=protect(world,p,surfaces)
-    l,water,water_rejected,lake_attempts=hydrology(world,s,reserves)
+    l,water,water_rejected,lake_diagnostics,lake_delta=hydrology(world,s,reserves)
+    need(restore_baseline(world,s,lake_delta),"R11 inverse did not reproduce exact R10 volume")
+    route=route_proof(world,p,surfaces,s)
+    write(out/"lake-diagnostics.json",lake_diagnostics)
+    if lake_delta:write(out/"lake-sculpt-patch.json",lake_delta)
     need(not np.any((s>0)&(l>0)),"Solid/liquid overlap")
     wet=np.argwhere(l>0)
     for x,y,z in wet:
@@ -208,7 +326,7 @@ def generate(base,out):
     m,top=paint(world,s,l,fields);checks=parity(world,s,m,l,fields,top)
     plants=ecology(world,s,m,l,fields,top,reserves)
     rows,groups=pack(world,s,m,l)
-    need(len(rows)==1536 and sha(s)==APPROVED_SOLID,"Geometry changed")
+    need(len(rows)==1536 and restore_baseline(world,s,lake_delta),"Unexpected geometry change outside reviewed R11 delta")
     np.savez_compressed(out/"environment.npz",solid=s,material=m,liquid=l)
     with np.load(out/"environment.npz",allow_pickle=False) as a:
         for row in rows:
@@ -222,7 +340,7 @@ def generate(base,out):
     candidate=build_candidate(out,p,groups,prefix="l1-full-environment",extra_meta={"palette":list(MATERIALS)})
     features=[f for q in water for f in q["features"]]
     counts={MATERIALS[i]:int(n) for i,n in enumerate(np.bincount(m.ravel(),minlength=len(MATERIALS))) if n}
-    result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":True,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_attempts,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRendered":False,"remoteMutationAuthorized":False}
+    result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":sha(s)==APPROVED_SOLID,"solidPreservedOutsideLake":True,"approvedBaselineRestored":True,"approvedBaselineSolidSha256":APPROVED_SOLID,"lakeSculpt":{k:v for k,v in lake_delta.items() if k!="patch"} if lake_delta else None,"route":route,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_diagnostics["attempts"],"lakeDiagnostics":lake_diagnostics,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRendered":False,"remoteMutationAuthorized":False}
     write(out/"receipt.json",{**result,"receiptDigest":digest(result)})
     print("T1_R11_ENVIRONMENT_CANDIDATE",json.dumps(result,sort_keys=True),flush=True)
 if __name__=="__main__":
