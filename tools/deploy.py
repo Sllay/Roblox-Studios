@@ -131,13 +131,16 @@ def resolve(games, targets, game_slug, place_slug, environment):
 
 
 def multipart_place_file(place_id, source):
+    formats={".rbxlx":("place.rbxlx","application/xml"),".rbxl":("place.rbxl","application/octet-stream")}
+    if source.suffix not in formats:raise WorkspaceError("Unsupported Place file format")
+    filename,media_type=formats[source.suffix]
     boundary = "----RobloxWorkspace" + uuid.uuid4().hex
     metadata = json.dumps({"assetId": int(place_id), "assetType": "Place", "published": True})
     body = (
         f"--{boundary}\r\nContent-Disposition: form-data; name=\"request\"\r\n"
         f"Content-Type: application/json\r\n\r\n{metadata}\r\n"
-        f"--{boundary}\r\nContent-Disposition: form-data; name=\"fileContent\"; filename=\"place.rbxlx\"\r\n"
-        f"Content-Type: application/xml\r\n\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"fileContent\"; filename=\"{filename}\"\r\n"
+        f"Content-Type: {media_type}\r\n\r\n"
     ).encode("utf-8") + source.read_bytes() + f"\r\n--{boundary}--\r\n".encode("utf-8")
     return f"multipart/form-data; boundary={boundary}", body
 
@@ -198,6 +201,8 @@ def _publish_verified_artifact(target, key, artifact, journal=None):
             raise WorkspaceError("Invalid operation response")
         if status.get("done") is True:
             if "error" in status:
+                if journal is not None:
+                    receipt.update(status="processing_rejected",error=status["error"]);atomic_json(journal,receipt)
                 raise WorkspaceError(f"Roblox processing failed: {status['error']}")
             result = status.get("response")
             if not isinstance(result, dict) or result.get("isPublished") is not True:

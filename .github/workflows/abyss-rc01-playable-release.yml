@@ -1,7 +1,7 @@
 name: Abyss RC01 playable staging release (one shot)
 on:
   push:
-    branches: [main, feat/abyss-rc01-playable-release]
+    branches: [main, feat/abyss-rc01-playable-release, fix/abyss-rc01-binary-release]
     paths: ['.github/workflows/abyss-rc01-playable-release.yml', 'games/maps/light-in-the-abyss/game/tests/rc01_release.py']
 permissions:
   contents: read
@@ -32,6 +32,7 @@ jobs:
           run-id: 46203612698
           github-token: ${{ github.token }}
           path: dist/rc01-input
+      - uses: CompeyDev/setup-rokit@v0.2.1
       - name: Prepare reviewed server-only staging candidate
         run: python games/maps/light-in-the-abyss/game/tests/rc01_release.py adapt --source dist/rc01-input --out dist/rc01
       - name: Verify remote baseline, immutable backup and isolated native roundtrip

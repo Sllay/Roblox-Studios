@@ -1,5 +1,5 @@
 """RC01 scoped staging adapter. No production, no generic release override."""
-import argparse, gzip, io, hashlib, json, os, re, shutil, struct, subprocess, urllib.request, urllib.error, urllib.parse
+import argparse, gzip, io, hashlib, json, os, re, shutil, struct, subprocess, tempfile, urllib.request, urllib.error, urllib.parse
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from l1_certification import script_source,name,unrle
@@ -43,14 +43,30 @@ def adapt(src,out):
     m.text=m.text.replace('print("L1_PREVIEW_NATIVE_READBACK_PASS studio_play_only chunks="','workspace:SetAttribute("AbyssRC01Ready",true)\n    print("L1_PREVIEW_NATIVE_READBACK_PASS staging_session chunks="')
     need("AbyssRC01Ready" in m.text and json.loads(m.text.split("[=[",1)[1].split("]=]",1)[0])==cfg,"Embedded data changed")
     out.mkdir(parents=True,exist_ok=False)
-    tree.write(out/"candidate.rbxlx",encoding="utf-8",xml_declaration=True)
+
     (out/"Boot.generated.luau").write_text(b.text)
     (out/"L1Preview.generated.luau").write_text(m.text)
     write(out/"payload.json",cfg)
     for f in ("Boot.generated.luau","L1Preview.generated.luau"):
         subprocess.run(["luau-compile","--null",str(out/f)],check=True)
-    sha,n=file_digest(out/"candidate.rbxlx")
-    write(out/"candidate.json",{"sha256":sha,"bytes":n,"previewReceipt":RECEIPT,"payloadDigest":PAYLOAD,"universeId":U,"placeId":P,"coverage":"partial_session_generation","fullVoxelCoverage":False,"assetsEmbedded":False})
+    # Use Rojo's serializers directly, never submit hand-rewritten XML.
+    project=Path(__file__).resolve().parents[1]/"places/main"
+    with tempfile.TemporaryDirectory(prefix="rc01-build-",dir=project.parent) as temp:
+        build=Path(temp);shutil.copytree(project,build,dirs_exist_ok=True)
+        source=build/"src/ServerScriptService"
+        (source/"Boot.server.luau").write_text(b.text)
+        (source/"L1Preview.luau").write_text(m.text)
+        (build/"src/Workspace/ExplorationLab.model.json").unlink()
+        for suffix in ("rbxlx","rbxl"):
+            subprocess.run(["rojo","build",str(build/"default.project.json"),"-o",str((out/("candidate."+suffix)).resolve())],check=True)
+    compiled=ET.parse(out/"candidate.rbxlx").getroot()
+    for expected,source_text in (("Boot",b.text),("L1Preview",m.text)):
+        actual=[script_source(i).text for i in compiled.iter("Item") if name(i)==expected]
+        need(actual==[source_text],"Rojo source mismatch: "+expected)
+    need(not any(name(i)=="ExplorationLab" and i.get("class")=="Model" for i in compiled.iter("Item")),"Lab leaked")
+    need((out/"candidate.rbxl").read_bytes().startswith(b"<roblox!"),"Invalid binary signature")
+    sha,n=file_digest(out/"candidate.rbxl")
+    write(out/"candidate.json",{"sha256":sha,"bytes":n,"previewReceipt":RECEIPT,"payloadDigest":PAYLOAD,"universeId":U,"placeId":P,"format":"rbxl","coverage":"partial_session_generation","fullVoxelCoverage":False,"assetsEmbedded":False})
 def verify_baseline(t,key):
     r=require_current(t,key,expected=VERSION)
     need(r["stateDigest"]==BASE and r["loadedVersion"]==VERSION,"Baseline changed; review, no publish")
@@ -127,9 +143,9 @@ def publish(out):
     need(p["candidate"]==candidate and p["nativeRoundtrip"]=="pass" and p["placeId"]==P and p["universeId"]==U,"Preflight identity")
     b=p["baseline"];need(b["version"]==VERSION and b["stateDigest"]==BASE and b["file"] in ("baseline-v1.rbxl","baseline-v1.rbxlx"),"Backup scope")
     need(file_digest(out/b["file"])==(b["sha256"],b["bytes"]),"Backup changed")
-    need(file_digest(out/"candidate.rbxlx")==(candidate["sha256"],candidate["bytes"]),"Candidate changed")
+    need(file_digest(out/"candidate.rbxl")==(candidate["sha256"],candidate["bytes"]),"Candidate changed")
     verify_baseline(t,key)
-    result=_publish_verified_artifact(t,key,out/"candidate.rbxlx",journal=out/"publish-journal.json")
+    result=_publish_verified_artifact(t,key,out/"candidate.rbxl",journal=out/"publish-journal.json")
     revision=int(result["revisionId"]);need(revision>VERSION,"Unexpected revision")
     observed=capture(t,key,read_version=revision)
     need(observed["loadedVersion"]==revision,"Readback revision mismatch")
