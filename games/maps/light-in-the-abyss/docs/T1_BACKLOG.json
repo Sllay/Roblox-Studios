@@ -251,6 +251,68 @@
       "runtimeNotApplicable": false,
       "verifiedCommit": "d8bda7bc8d7280b927a3349bae63369cfca7b23b",
       "mergeCommit": "ad4f413075eb0b06018ec7c522f05e2e23ff7b94"
+    },
+    {
+      "id": "T1-R10",
+      "zone": "B06",
+      "title": "Run 1 — Geografia integral",
+      "dependsOn": [
+        "T1-R09"
+      ],
+      "status": "in_progress",
+      "acceptance": "Cobertura integral 50.331.648 voxels, continente, poço, formações, cavernas, rota até limite inferior, build native Terrain separado, restore e validação offline.",
+      "evidence": [
+        "checkpoints/T1-R10.md",
+        "l1/full-geography-plan.json"
+      ],
+      "maturity": "M2",
+      "blockers": [
+        "full_volume_ci_pending",
+        "engine_runtime_unverified"
+      ],
+      "runtimeNotApplicable": false
+    },
+    {
+      "id": "T1-R11",
+      "zone": "B07",
+      "title": "Run 2 — Ambiente natural",
+      "dependsOn": [
+        "T1-R10"
+      ],
+      "status": "pending",
+      "acceptance": "Materiais, vegetação, água, rios, lagos e cachoeiras no campo integral.",
+      "evidence": [],
+      "maturity": "M0",
+      "blockers": [],
+      "runtimeNotApplicable": false
+    },
+    {
+      "id": "T1-R12",
+      "zone": "B08",
+      "title": "Run 3 — Jogabilidade e apresentação",
+      "dependsOn": [
+        "T1-R11"
+      ],
+      "status": "pending",
+      "acceptance": "R15 nativo padrão, correção de facing e controles mobile, câmera, atmosfera, spawn e integração.",
+      "evidence": [],
+      "maturity": "M0",
+      "blockers": [],
+      "runtimeNotApplicable": false
+    },
+    {
+      "id": "T1-R13",
+      "zone": "B09",
+      "title": "Run 4 — Otimização e publicação",
+      "dependsOn": [
+        "T1-R12"
+      ],
+      "status": "pending",
+      "acceptance": "Desempenho, streaming, testes engine, backup, publicação staging e avaliação humana da L1.",
+      "evidence": [],
+      "maturity": "M0",
+      "blockers": [],
+      "runtimeNotApplicable": false
     }
   ]
 }

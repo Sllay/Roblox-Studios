@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R09-offline-verified",
-  "checkpointType": "offline_validation",
-  "status": "engineering_in_progress",
-  "sourceBaselineCommit": "40d5e058dc3c4e3a660223e0d93beedcf5568089",
+  "checkpoint": "T1-R10-candidate",
+  "checkpointType": "implementation_candidate",
+  "status": "engineering_candidate",
+  "sourceBaselineCommit": "002f0d8494c048ab13dc9212f49e84251a1775d5",
   "engineering": {
     "season": "T1",
-    "zone": "B05",
-    "currentRun": "T1-R09",
-    "lastCheckpoint": "T1-R09-offline-verified",
+    "zone": "B06",
+    "currentRun": "T1-R10",
+    "lastCheckpoint": "T1-R10-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -46,7 +46,7 @@
       "T1-R08",
       "T1-R09"
     ],
-    "nextAction": "RC01: validar candidato jogável staging-only, backup integral v1 e roundtrip nativo isolado, depois publicação única no alvo confirmado com readback. Não promover produção.",
+    "nextAction": "Validar cobertura integral R10 e candidato separado; após CI aprovada integrar Run 1, depois Run 2 ambiente. Não publicar até Run 4.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -63,7 +63,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "certification_candidate_offline",
+        "status": "full_geography_candidate",
         "bounds": [
           -1024,
           -512,
@@ -162,22 +162,25 @@
     "materialFields": "docs/l1/material-fields.json",
     "ecologyProfile": "docs/l1/ecology-profile.json",
     "ecologyComposition": "docs/l1/ecology-composition.json",
-    "certificationPolicy": "docs/l1/certification-policy.json"
+    "certificationPolicy": "docs/l1/certification-policy.json",
+    "fullGeographyPlan": "docs/l1/full-geography-plan.json"
   },
   "deployment": {
     "staging": {
       "universeId": "10769712427",
       "placeId": "85688010648427",
-      "version": null,
+      "version": 2,
       "rc01": {
         "requested": true,
         "scope": "test_preview_only",
         "baselineStatus": "verified_remote_v1",
-        "published": false,
+        "published": true,
         "remoteMutationAuthorized": false,
         "baselineDigest": "0b52f3641643afdc4d547d83339161f79b57ed38dfe03eb0dc67ce0aeffa96cd",
         "baselineVersion": 1,
-        "baselineRun": 46203911633
+        "baselineRun": 46203911633,
+        "publicationRun": 46207628550,
+        "publicationDigest": "3bf92e17f844ac1bc9de398844da677c86ee8a35799642845ca44a05fe4e2c4d"
       }
     },
     "production": {
@@ -185,7 +188,7 @@
       "placeId": null,
       "version": null
     },
-    "published": false,
+    "published": true,
     "authorized": false
   },
   "assets": {
@@ -202,10 +205,10 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R09.md",
+    "checkpoint": "docs/checkpoints/T1-R10.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
-    "validationStatus": "verified_offline",
+    "validationStatus": "ci_pending",
     "registry": "tools/capabilities.json",
     "r01": {
       "commit": "b3fd15791472e97dcdf71d1acc0dfdbba08bd75f",

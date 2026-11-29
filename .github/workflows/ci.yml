@@ -534,3 +534,24 @@ jobs:
           path: dist/character-foundation/
           retention-days: 7
           if-no-files-found: error
+
+  l1-full-geography:
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - run: bash tools/install-luau.sh
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - name: Compile complete L1 geography and distinct native session candidate
+        run: python games/maps/light-in-the-abyss/game/tests/l1_full_geography.py --out dist/l1-full-geography
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-full-geography
+          path: dist/l1-full-geography/
+          retention-days: 30
+          if-no-files-found: error
