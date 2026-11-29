@@ -10,7 +10,7 @@ from rc01_release import target,NoRedirect,unwrap_backup,U,P,read,write
 from spatial_core import need,canonical,digest
 from world_repository import file_digest
 from release_safety import verify_receipt
-from scene_sync import require_current,compile_task,capture
+from scene_sync import require_current,compile_task,capture,state_path,sha as scene_sha
 from terrain_compiler import make_packet
 from terrain_native_probe import config,compose,validate_result
 from cloud_tasks import run_task
@@ -21,6 +21,10 @@ CANDIDATE={"sha256":"d101767ce4d2a91bdce2b28e3b331e11a37670a27c624fda0a7d5d631ba
 ENV_RECEIPT="8416178a2c4a6436db2b5902401ac829452ae3a96bc441081cfd957f47f1ad0d"
 RECOVERY_SHA="7f8b6280c3533fd6013732457746d42275ae2aaa4cca4a2e7ef49fd025d46444"
 def identity(t,key):
+    local=read(state_path(t))
+    need(local["universeId"]==U and local["placeId"]==P,"Wrong checked-in Scene Sync target")
+    need(local["loadedVersion"]==VERSION and local["stateDigest"]==BASE,"Stale release checkout: synchronize authoritative v2 Scene Sync baseline from main")
+    need(scene_sha(local["records"])==BASE,"Checked-in baseline integrity failure")
     r=require_current(t,key,expected=VERSION)
     need(r["stateDigest"]==BASE,"Unexpected staging digest; reconcile")
     roots={v["name"] for v in r["records"].values() if v.get("service")=="Workspace" and len(v.get("path",[]))==1}
