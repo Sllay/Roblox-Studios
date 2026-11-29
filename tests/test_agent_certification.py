@@ -50,8 +50,30 @@ class AgentCertificationTests(unittest.TestCase):
         for key in ("universeId","placeId"):
             self.assertEqual(target[key],str(state["deployment"]["staging"][key]))
         self.assertFalse(target["fullPlaceBuildAuthoritative"])
-        self.assertFalse(state["deployment"]["authorized"])
-        self.assertFalse(state["deployment"]["published"])
+        deployment=state["deployment"]
+        self.assertIs(deployment["authorized"],False)
+        # A previous staging publication is historical evidence, not current
+        # authorization or proof that the current engineering candidate shipped.
+        staging=deployment["staging"]
+        preview=staging.get("rc01",{})
+        self.assertIs(deployment["published"],preview.get("published",False))
+        self.assertIs(preview.get("remoteMutationAuthorized",False),False)
+        if deployment["published"]:
+            self.assertIs(preview["published"],True)
+            self.assertIs(preview["requested"],True)
+            self.assertEqual(preview["scope"],"test_preview_only")
+            self.assertEqual(preview["baselineStatus"],"verified_remote_v1")
+            self.assertGreater(staging["version"],preview["baselineVersion"])
+            for key in ("baselineRun","publicationRun"):
+                self.assertIs(type(preview[key]),int)
+                self.assertGreater(preview[key],0)
+            self.assertNotEqual(preview["baselineRun"],preview["publicationRun"])
+            for key in ("baselineDigest","publicationDigest"):
+                self.assertRegex(preview[key],r"^[0-9a-f]{64}$")
+        else:
+            self.assertIs(deployment["published"],False)
+        for key in ("universeId","placeId","version"):
+            self.assertIsNone(deployment["production"][key])
         with self.assertRaises(deploy.WorkspaceError):
             deploy.resolve(games,targets,PROJECT,"main","production")
     def test_reuse_review_and_writer_negative(self):
