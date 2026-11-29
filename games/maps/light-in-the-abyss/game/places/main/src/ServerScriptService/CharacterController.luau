@@ -33,6 +33,8 @@ local function createNativeTemplate()
     end)
     d:Destroy()
     assert(ok and typeof(model)=="Instance","Native R15 generation failed: "..tostring(model))
+    local generated=model:FindFirstChildOfClass("Humanoid")
+    if generated and not generated:FindFirstChildOfClass("Animator") then Instance.new("Animator").Parent=generated end
     local h,root=check(model)
     if not h then model:Destroy();error("Native template invalid: "..tostring(root)) end
     model.Name="StarterCharacter"
