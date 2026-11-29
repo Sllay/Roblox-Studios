@@ -1,0 +1,349 @@
+{
+  "schemaVersion": 1,
+  "worldId": "light-in-the-abyss",
+  "designVersion": "l1-blockout-v2",
+  "status": "candidate_not_art_approved",
+  "units": "studs",
+  "seed": 712,
+  "bounds": [
+    -4096,
+    -3328,
+    -4096,
+    4096,
+    256,
+    4096
+  ],
+  "surfaceY": 0,
+  "depth": 3072,
+  "openingDiameter": 6144,
+  "entryDepth": 512,
+  "voxelStuds": 4,
+  "regionStuds": 128,
+  "profile": [
+    {
+      "d": 0,
+      "r": 3072
+    },
+    {
+      "d": 512,
+      "r": 3024
+    },
+    {
+      "d": 584,
+      "r": 2496
+    },
+    {
+      "d": 1008,
+      "r": 2432
+    },
+    {
+      "d": 1080,
+      "r": 1984
+    },
+    {
+      "d": 1504,
+      "r": 1920
+    },
+    {
+      "d": 1576,
+      "r": 1472
+    },
+    {
+      "d": 2016,
+      "r": 1408
+    },
+    {
+      "d": 2088,
+      "r": 960
+    },
+    {
+      "d": 2592,
+      "r": 896
+    },
+    {
+      "d": 2664,
+      "r": 512
+    },
+    {
+      "d": 3072,
+      "r": 416
+    }
+  ],
+  "wallVariation": {
+    "amplitude": 96,
+    "harmonics": [
+      3,
+      5,
+      7
+    ],
+    "weights": [
+      0.55,
+      0.3,
+      0.15
+    ],
+    "phasePerDepth": 0.0007
+  },
+  "terraces": [
+    {
+      "id": "t1",
+      "d": [
+        512,
+        584
+      ],
+      "label": "Mirantes superiores"
+    },
+    {
+      "id": "t2",
+      "d": [
+        1008,
+        1080
+      ],
+      "label": "Bosques de encosta"
+    },
+    {
+      "id": "t3",
+      "d": [
+        1504,
+        1576
+      ],
+      "label": "Galerias e pilares"
+    },
+    {
+      "id": "t4",
+      "d": [
+        2016,
+        2088
+      ],
+      "label": "Vale das pontes"
+    },
+    {
+      "id": "t5",
+      "d": [
+        2592,
+        2664
+      ],
+      "label": "Terraços inferiores"
+    }
+  ],
+  "sectors": [
+    {
+      "id": "north",
+      "angle": 0
+    },
+    {
+      "id": "northeast",
+      "angle": 60
+    },
+    {
+      "id": "southeast",
+      "angle": 120
+    },
+    {
+      "id": "south",
+      "angle": 180
+    },
+    {
+      "id": "southwest",
+      "angle": 240
+    },
+    {
+      "id": "northwest",
+      "angle": 300
+    }
+  ],
+  "trail": {
+    "width": 24,
+    "clearance": 20,
+    "maxGrade": 0.35,
+    "minWallSupport": 24,
+    "kind": "curved_cut_into_attached_wall",
+    "switchbackSweepDegrees": 42
+  },
+  "pillars": [
+    {
+      "id": "p-north",
+      "angle": 15,
+      "radius": 1350,
+      "topDepth": 1280,
+      "baseDepth": 2180,
+      "topRadius": 112,
+      "baseRadius": 220
+    },
+    {
+      "id": "p-east",
+      "angle": 105,
+      "radius": 1020,
+      "topDepth": 1640,
+      "baseDepth": 2664,
+      "topRadius": 108,
+      "baseRadius": 220
+    },
+    {
+      "id": "p-south",
+      "angle": 190,
+      "radius": 1260,
+      "topDepth": 1440,
+      "baseDepth": 2180,
+      "topRadius": 136,
+      "baseRadius": 236
+    },
+    {
+      "id": "p-west",
+      "angle": 285,
+      "radius": 950,
+      "topDepth": 1900,
+      "baseDepth": 2750,
+      "topRadius": 108,
+      "baseRadius": 220
+    }
+  ],
+  "islands": [
+    {
+      "id": "i-north",
+      "angle": 20,
+      "radius": 2050,
+      "topDepth": 640,
+      "radii": [
+        196,
+        85,
+        146
+      ],
+      "access": "bridge"
+    },
+    {
+      "id": "i-east",
+      "angle": 90,
+      "radius": 1570,
+      "topDepth": 1110,
+      "radii": [
+        164,
+        72,
+        120
+      ],
+      "access": "bridge"
+    },
+    {
+      "id": "i-south",
+      "angle": 185,
+      "radius": 1550,
+      "topDepth": 780,
+      "radii": [
+        200,
+        100,
+        148
+      ],
+      "access": "bridge"
+    },
+    {
+      "id": "i-west",
+      "angle": 275,
+      "radius": 1120,
+      "topDepth": 1320,
+      "radii": [
+        150,
+        80,
+        106
+      ],
+      "access": "bridge"
+    },
+    {
+      "id": "i-inner",
+      "angle": 145,
+      "radius": 510,
+      "topDepth": 1900,
+      "radii": [
+        128,
+        65,
+        100
+      ],
+      "access": "glider_future"
+    },
+    {
+      "id": "i-high",
+      "angle": 320,
+      "radius": 1080,
+      "topDepth": 350,
+      "radii": [
+        138,
+        64,
+        108
+      ],
+      "access": "glider_future"
+    }
+  ],
+  "bridgeIntents": [
+    {
+      "id": "b-wall-north",
+      "a": "t1-north",
+      "b": "i-north"
+    },
+    {
+      "id": "b-wall-south",
+      "a": "t1-south",
+      "b": "i-south"
+    },
+    {
+      "id": "b-wall-east",
+      "a": "t2-southeast",
+      "b": "i-east"
+    },
+    {
+      "id": "b-wall-west",
+      "a": "t2-northwest",
+      "b": "i-west"
+    },
+    {
+      "id": "b-pillar-north",
+      "a": "i-north",
+      "b": "p-north"
+    },
+    {
+      "id": "b-pillar-south",
+      "a": "i-south",
+      "b": "p-south"
+    },
+    {
+      "id": "b-pillar-crossing",
+      "a": "p-north",
+      "b": "p-south"
+    },
+    {
+      "id": "b-pillar-east",
+      "a": "p-east",
+      "b": "p-west"
+    }
+  ],
+  "bridgePolicy": {
+    "mode": "authored_endpoint_survey_required",
+    "noTerrainSpan": true,
+    "maxGrade": 0.5,
+    "structure": "wood_rope_or_stone_by_review",
+    "noAutoAccept": true
+  },
+  "exit": {
+    "depth": 3072,
+    "radius": 416,
+    "mode": "reserved_l2_not_open"
+  },
+  "art": {
+    "grass": "#65a83f",
+    "sunlitGrass": "#a6cc55",
+    "rock": "#777e76",
+    "soil": "#9a7951",
+    "water": "#459ac0",
+    "haze": "#a3c7d9",
+    "notes": [
+      "Bright green native grass and mature stylized vegetation; no primitive sphere crowns as final art.",
+      "Natural irregular cliff silhouettes; no repetitive material stripes.",
+      "World-space waterfall, no camera-facing planes; supported liquid channels only.",
+      "R15 default avatar with readable appearance; fix all-black skin independently."
+    ]
+  },
+  "validation": {
+    "conceptOnly": true,
+    "fullVolumeMaterialization": false,
+    "engineVerified": false,
+    "clientVerified": false,
+    "publicationAuthorized": false
+  }
+}
