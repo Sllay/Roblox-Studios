@@ -359,8 +359,15 @@ def ecology(world,s,m,l,p,top,reserves):
         accepted.append(row);regional[region]+=1
     need(len({q["id"] for q in accepted})==len(accepted),"Duplicate prop")
     need(sum(seen_faces.values())>0 and len(accepted)>0,"Empty global ecology")
-    for row in accepted:
+    verified=defaultdict(list)
+    for i,row in enumerate(accepted):
         need(all(cell(q)==(0,0,0) for q in cells_for(row["bodyBounds"])),"Final prop clearance")
+        need(all((c:=cell(q)) is not None and c[1]==255 and c[2]==0 for q in cells_for(row["supportBounds"])),"Final prop support")
+        need(not any(overlaps(row["exclusionBounds"],r) for r in reserves),"Final prop reservation")
+        keys=list(cells_for(row["exclusionBounds"]))
+        need(not any(overlaps(row["exclusionBounds"],accepted[j]["exclusionBounds"])
+                     for j in {j for k in keys for j in verified[k]}),"Final cross-region spacing")
+        for k in keys:verified[k].append(i)
     counts=Counter(q["surface"] for q in accepted)
     return {"assetIndexDigest":idx["indexDigest"],"scannedCells":int(s.size),"scannedFaces":dict(seen_faces),
             "eligibleAfterDensity":dict(eligible),"candidates":len(candidates),"placements":len(accepted),
