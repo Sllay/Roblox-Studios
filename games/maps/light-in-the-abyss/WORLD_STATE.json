@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
-  "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R11-candidate",
+  "updatedAt": "2026-11-29",
+  "checkpoint": "T1-R12-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
-  "sourceBaselineCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
+  "sourceBaselineCommit": "03114144fb1fec88334f919c75b3f63316212b0a",
   "engineering": {
     "season": "T1",
-    "zone": "B07",
-    "currentRun": "T1-R11",
-    "lastCheckpoint": "T1-R11-candidate",
+    "zone": "B08",
+    "currentRun": "T1-R12",
+    "lastCheckpoint": "T1-R12-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -45,9 +45,10 @@
       "T1-R07",
       "T1-R08",
       "T1-R09",
-      "T1-R10"
+      "T1-R10",
+      "T1-R11"
     ],
-    "nextAction": "Validar candidato com modelos nativos originais incorporados e regressões de geometria/contato; registrar receipt CI antes de fechar offline. Certificação real de cliente e publicação permanecem nas Runs 3/4.",
+    "nextAction": "Validar integração R15 nativa, spawn calculado, controles de área segura e build completo. Preservar geografia e ambiente; confirmar engine/cliente e publicação somente na Run 4.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -165,7 +166,8 @@
     "ecologyComposition": "docs/l1/ecology-composition.json",
     "certificationPolicy": "docs/l1/certification-policy.json",
     "fullGeographyPlan": "docs/l1/full-geography-plan.json",
-    "fullGeographyVerifiedOffline": true
+    "fullGeographyVerifiedOffline": true,
+    "fullEnvironmentVerifiedOffline": true
   },
   "deployment": {
     "staging": {
@@ -207,13 +209,15 @@
     }
   },
   "character": {
-    "profile": "fixed_blocky",
-    "candidateRig": "R15_fixed_blocky_motor6d",
-    "certified": false
+    "profile": "roblox_native_r15",
+    "candidateRig": "R15_engine_default",
+    "certified": false,
+    "customBody": false,
+    "defaultAnimate": true
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R11.md",
+    "checkpoint": "docs/checkpoints/T1-R12.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -919,13 +923,13 @@
       "remoteMutationAuthorized": false
     },
     "t1r11": {
-      "validationStatus": "ci_pending",
+      "validationStatus": "verified_offline",
       "sourceBaselineCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
       "fullMaterialGridCandidate": true,
       "hydrologyCandidate": true,
       "ecologyCoverage": "full_internal_dry_solid_face_enumeration_candidate",
       "assetImportAuthorized": false,
-      "assetsEmbedded": false,
+      "assetsEmbedded": true,
       "waterfallRendered": false,
       "engineVerified": false,
       "clientVerified": false,
@@ -980,11 +984,47 @@
         "externalAssetIds": [],
         "thirdPartyImportAuthorized": false,
         "embeddedCandidate": true,
-        "validationStatus": "ci_pending",
+        "validationStatus": "verified_offline",
         "contactRuntimePolicy": "five_terrain_rays_bounded_alignment",
         "engineContactVerified": false,
         "clientVerified": false
+      },
+      "finalPass": {
+        "commit": "2ecdd20e34be97f0aec3b74e738c92d3698ecedc",
+        "mergeCommit": "03114144fb1fec88334f919c75b3f63316212b0a",
+        "runs": [
+          46291755575,
+          46291755539
+        ],
+        "artifactId": 15322584148,
+        "knownCells": 50331648,
+        "scannedFaces": 224252,
+        "embeddedModels": 5000,
+        "embeddedParts": 24062,
+        "variants": 9,
+        "regions": 289,
+        "externalDependencies": 0,
+        "rivers": 2,
+        "lakes": 1,
+        "waterfallsEmbedded": 4,
+        "rbxlSha256": "c181b720dc234e5c621d2e4dc0e45cae3ec555ff1bc67afa5ca133bafafd0149",
+        "rbxlxSha256": "f81f6b9ebec98b433c441708539dd32ef6569d05b310e5d80c0e345974e32d3e",
+        "runtimeVerified": false,
+        "clientVerified": false
       }
+    },
+    "t1r12": {
+      "sourceBaselineCommit": "03114144fb1fec88334f919c75b3f63316212b0a",
+      "validationStatus": "ci_pending",
+      "nativeFactory": "CreateHumanoidModelFromDescriptionAsync",
+      "engineVerified": false,
+      "clientVerified": false,
+      "compiledSourceGate": true,
+      "spawnEnvelope": "native_template_geometry",
+      "nativeAnimation": true,
+      "legacyFixedRigInactive": true,
+      "touchLayout": "core_ui_safe_area",
+      "publicationAuthorized": false
     }
   },
   "blockers": [
