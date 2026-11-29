@@ -341,16 +341,38 @@
       "acceptance": "Desempenho, streaming, testes engine, backup, publicação staging e avaliação humana da L1.",
       "evidence": [
         "checkpoints/T1-R13.md",
-        "../game/tests/l1_release_evidence.py"
+        "../game/tests/l1_release_evidence.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46309327020",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46311962044"
+      ],
+      "maturity": "M3",
+      "blockers": [
+        "v3_published_inventory_limit",
+        "art_rejected_by_owner",
+        "mobile_performance_unverified"
+      ],
+      "runtimeNotApplicable": false
+    },
+    {
+      "id": "T1-R14",
+      "zone": "B10",
+      "title": "Redesign L1 — concept, escala e blockout 3D",
+      "dependsOn": [
+        "T1-R13"
+      ],
+      "dependencyPolicy": "R13 offline e publicação v3 confirmadas; certificação e arte não concluídas; redesign autorizado por feedback",
+      "status": "in_progress",
+      "acceptance": "Campo de macroforma em 360 graus, entrada alta, funil irregular, terraços amplos, pilares enraizados, ilhas e conexões planejadas; vistas e OBJ reproduzíveis, inclinação amostral e conectividade lógica; revisão visual antes de Terrain.",
+      "evidence": [
+        "checkpoints/T1-R14.md",
+        "l1/level-design-v2.json",
+        "../game/tests/l1_level_design.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "optimized_candidate_ci_pending",
-        "fresh_staging_scene_sync",
-        "complete_v2_backup",
-        "native_roundtrip",
-        "verified_full_candidate_publish_adapter",
-        "runtime_readback_and_mobile_certification"
+        "ci_pending",
+        "concept_and_blockout_visual_review",
+        "physical_support_and_bridge_landing_unverified"
       ],
       "runtimeNotApplicable": false
     }

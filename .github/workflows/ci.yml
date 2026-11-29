@@ -643,3 +643,20 @@ jobs:
           path: dist/l1-release-evidence/
           retention-days: 30
           if-no-files-found: error
+
+  l1-level-design-blockout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate analytical design and export inspectable geometry
+        run: python games/maps/light-in-the-abyss/game/tests/l1_level_design.py --out dist/l1-level-design-blockout
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-level-design-blockout
+          path: dist/l1-level-design-blockout/
+          retention-days: 30
+          if-no-files-found: error
