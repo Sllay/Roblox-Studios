@@ -55,3 +55,6 @@ O dono definiu agente único no escopo atual e autorizou avançar para R20 com b
 
 ## Fechamento T0 — 2026-11-28
 R20 passou CI e foi integrada no PR #37. 21/21 RUNs encerradas no escopo offline/documental autorizado; T0 M3, sem afirmar engine M4/cliente M5. T1-R01 inicia contrato de mundo e staging read-only, com escala candidata condicionada a probes e segurança de publicação ainda bloqueada. Ver checkpoint T0-R20 e WORLD_STATE.
+
+## T1 reaberta — avaliação real RC01 v2
+RC01 abriu no cliente mobile, mas apresentou rampa isolada, horizonte vazio, placeholders, corpo custom invertido e botões sobrepostos. A cobertura era somente 96.256/50.331.648 células, não L1 concluída. R10 (Run 1) geografia integral; R11 (Run 2) ambiente natural; R12 (Run 3) R15 padrão e jogabilidade/apresentação; R13 (Run 4) otimização, publicação e teste real. Preservar T1-R01..R09 como histórico de infraestrutura, sem considerar temporada concluída. Não publicar nova prévia parcial como L1.
