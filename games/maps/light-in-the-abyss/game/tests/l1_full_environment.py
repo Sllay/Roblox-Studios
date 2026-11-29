@@ -115,7 +115,7 @@ def natural_lake(world,solid,liquid,reserves):
         if owner in seen:continue
         seen.add(owner)
         h=int(top[i,j]);nx,ny,nz=solid.shape
-        if not (12<=i<nx-12 and 12<=j<nz-12):continue
+        if not (12<=i<nx-12 and 12<=j<nz-12 and 4<=h<ny-7):continue
         k=(i+b[0]//4,h+1+b[1]//4,j+b[2]//4)
         # Try levels strictly below the estimated escape elevation.
         # Cap the depth/ROI at the shared solver's explicit budget.
@@ -343,6 +343,45 @@ def generate(base,out):
     result={"schemaVersion":1,"r10Receipt":receipt["receiptDigest"],"worldDigest":world.world_digest,"solidSha256":sha(s),"materialSha256":sha(m),"liquidSha256":sha(l),"knownCells":int(s.size),"unknownCells":0,"tileCount":len(rows),"restoredAllChannels":True,"solidPreserved":sha(s)==APPROVED_SOLID,"solidPreservedOutsideLake":True,"approvedBaselineRestored":True,"approvedBaselineSolidSha256":APPROVED_SOLID,"lakeSculpt":{k:v for k,v in lake_delta.items() if k!="patch"} if lake_delta else None,"route":route,"materials":counts,"scalarMaterialChecks":checks,"materialBoundaryPolicy":"retain Rock where neighbor context is unknown","wetCells":len(wet),"unsupportedLiquidCells":0,"solidIntersectionCount":0,"rivers":sum(f["kind"]=="river" for f in features),"containedLakes":sum(f["kind"]=="lake" for f in features),"waterfallDescriptors":sum(len(f.get("waterfalls",[])) for f in features),"waterRejected":water_rejected,"lakeAttempts":lake_diagnostics["attempts"],"lakeDiagnostics":lake_diagnostics,"ecology":{k:v for k,v in plants.items() if k!="plans"},"candidate":candidate,"engineVerified":False,"clientVerified":False,"waterfallRendered":False,"remoteMutationAuthorized":False}
     write(out/"receipt.json",{**result,"receiptDigest":digest(result)})
     print("T1_R11_ENVIRONMENT_CANDIDATE",json.dumps(result,sort_keys=True),flush=True)
+def self_test():
+    from types import SimpleNamespace
+    from unittest.mock import patch as mock_patch
+    # Flat-bottom depression: a strict local-minimum test would miss its
+    # plateau, whereas priority-flood finds the enclosing spill height.
+    top=np.full((9,9),8,dtype=np.int32);top[3:6,3:6]=4
+    need(np.all(spill_field(top)[3:6,3:6]==8),"Flat basin screening")
+    top[4,:4]=4
+    need(spill_field(top)[4,4]==4,"Open drainage channel classified as lake")
+    w=SimpleNamespace(id="test-lake",bounds=[0,0,0,256,64,256])
+    solid=np.zeros((64,16,64),dtype=np.uint8);solid[:,:9,:]=255
+    original=solid.copy();liquid=np.zeros_like(solid)
+    result,delta=authored_lake(w,solid,liquid,[w.bounds])
+    need(result is None and delta is None and np.array_equal(solid,original),"Protected terrain mutated")
+    result,delta=authored_lake(w,solid,liquid,[])
+    need(result is not None and delta is not None,"Sculpt regression")
+    wet,proof=result
+    need(len(wet)>=16 and proof["unsupportedLiquidCells"]==0 and proof["solidIntersectionCount"]==0,"Lake containment regression")
+    need(np.count_nonzero(original!=solid)==delta["changedSolidCells"],"Unexpected external sculpt")
+    with mock_patch(__name__+".APPROVED_SOLID",sha(original)):
+        need(restore_baseline(w,solid,delta),"Baseline rollback regression")
+        tampered=solid.copy();tampered[0,0,0]=0
+        need(not restore_baseline(w,tampered,delta),"Untracked edit escaped baseline proof")
+    # Open a channel from a wet seed to the boundary below lake level.
+    # This must still fail in the unchanged shared 3D solver.
+    k=next(iter(wet));b=delta["bounds"];q=sl(b,w.bounds)
+    breached=solid.copy()
+    breached[b[0]//4:k[0]+1,k[1],k[2]]=0
+    try:
+        solve(roi(w,b,breached),lake_plan(w,k,delta["waterLevelStuds"]//4,"leak-regression"))
+    except ValueError:
+        pass
+    else:
+        raise ValueError("Leaking basin accepted")
+    print("R11_LAKE_REGRESSION_PASS",flush=True)
+
 if __name__=="__main__":
-    parser=argparse.ArgumentParser();parser.add_argument("--base",type=Path,required=True);parser.add_argument("--out",type=Path,required=True)
-    args=parser.parse_args();generate(args.base,args.out)
+    parser=argparse.ArgumentParser();parser.add_argument("--base",type=Path);parser.add_argument("--out",type=Path);parser.add_argument("--self-test",action="store_true")
+    args=parser.parse_args()
+    if args.self_test:self_test()
+    else:
+        parser.error("--base and --out required") if not args.base or not args.out else generate(args.base,args.out)
