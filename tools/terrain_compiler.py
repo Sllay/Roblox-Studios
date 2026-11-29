@@ -131,6 +131,32 @@ def compile_chunk(world,k,raw_profile,*,include_halo=False):
                 "features":fs,"nodes":ns,"profile":{"samplesPerAxis":q,"defaultMaterial":cfg["defaultMaterial"],"materialVolumes":mat,"waterVolumes":water}})
     return make_packet(world.id,b,out,dependency=dep)
 
+def compile_sampled_region(world_id,b,sampler,dependency,*,samples_per_axis=2,material="Rock"):
+    """Bounded vector field adapter, same native packet schema and quantization.
+    Optional NumPy is imported only for this path. Sampler receives broadcast
+    XYZ arrays of absolute subvoxel centers and returns finite signed values.
+    Dry geometry only; hydrology remains an independent reviewed pass.
+    """
+    import numpy as np
+    b,n=grid_bounds(b)
+    need(samples_per_axis in (2,4) and material in CODES and material!="Air","Sampled region profile")
+    q=samples_per_axis
+    need(math.prod(n)*q**3<=MAX_EVAL,"Sampled region work budget")
+    axis=[np.arange(b[i],b[i+3],STEP,dtype=np.float64) for i in range(3)]
+    count=np.zeros(n,dtype=np.uint8)
+    offsets=[STEP*(i+.5)/q for i in range(q)]
+    for dx,dy,dz in itertools.product(offsets,repeat=3):
+        values=np.asarray(sampler(axis[0][:,None,None]+dx,axis[1][None,:,None]+dy,axis[2][None,None,:]+dz),dtype=np.float64)
+        values=np.broadcast_to(values,n)
+        need(np.isfinite(values).all(),"Nonfinite sampled density")
+        count+=(values<0)
+    solid=np.floor(count.astype(np.float64)*255/(q**3)+.5).astype(np.uint8)
+    data=np.zeros((*n,3),dtype=np.uint8)
+    data[...,0]=np.where(solid>0,CODES[material],0)
+    data[...,1]=solid
+    dep=digest({"compilerVersion":VERSION,"fieldDependency":dependency,"bounds":list(b),"samplesPerAxis":q,"material":material})
+    return make_packet(world_id,b,data.tobytes(),dependency=dep)
+
 def compare(a,b):
     ad=decode(a);bd=decode(b)
     need(a["worldId"]==b["worldId"],"World mismatch")
