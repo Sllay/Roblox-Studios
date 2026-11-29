@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R12-candidate",
+  "checkpoint": "T1-R13-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
-  "sourceBaselineCommit": "03114144fb1fec88334f919c75b3f63316212b0a",
+  "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
   "engineering": {
     "season": "T1",
-    "zone": "B08",
-    "currentRun": "T1-R12",
-    "lastCheckpoint": "T1-R12-candidate",
+    "zone": "B09",
+    "currentRun": "T1-R13",
+    "lastCheckpoint": "T1-R13-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -46,9 +46,10 @@
       "T1-R08",
       "T1-R09",
       "T1-R10",
-      "T1-R11"
+      "T1-R11",
+      "T1-R12"
     ],
-    "nextAction": "Validar integração R15 nativa, spawn calculado, controles de área segura e build completo. Preservar geografia e ambiente; confirmar engine/cliente e publicação somente na Run 4.",
+    "nextAction": "Validar startup e recuperação R13, integrar fluxo read-only de Scene Sync, obter baseline e backup integral v2, executar roundtrip nativo isolado e preparar publicação staging revisada. Certificar cliente mobile após publicação de teste.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -217,7 +218,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R12.md",
+    "checkpoint": "docs/checkpoints/T1-R13.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -1015,7 +1016,7 @@
     },
     "t1r12": {
       "sourceBaselineCommit": "03114144fb1fec88334f919c75b3f63316212b0a",
-      "validationStatus": "ci_pending",
+      "validationStatus": "verified_offline",
       "nativeFactory": "CreateHumanoidModelFromDescriptionAsync",
       "engineVerified": false,
       "clientVerified": false,
@@ -1024,6 +1025,37 @@
       "nativeAnimation": true,
       "legacyFixedRigInactive": true,
       "touchLayout": "core_ui_safe_area",
+      "publicationAuthorized": false,
+      "finalPass": {
+        "commit": "bbdc71997bc0bfebfb2b520f7e8ecd876a4ee728",
+        "mergeCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
+        "runs": [
+          46297913443,
+          46297913456
+        ],
+        "artifactId": 15325750157,
+        "pythonTests": 388,
+        "knownCells": 50331648,
+        "embeddedModels": 5000,
+        "embeddedParts": 24062,
+        "routeSamples": 658,
+        "rbxlSha256": "93ba88531fcbab3a4bad15c87bec1e37d3806b867cf1df7b570f662aaa38eeec",
+        "engineVerified": false,
+        "clientVerified": false
+      }
+    },
+    "t1r13": {
+      "validationStatus": "ci_pending",
+      "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
+      "bootBudgetMs": 8,
+      "progressiveEcology": true,
+      "atomicModelStreaming": true,
+      "offlineCandidateRecovery": "ci_pending",
+      "stagingSyncWorkflow": ".github/workflows/abyss-l1-r13-staging-sync.yml",
+      "remoteBaselineVerified": false,
+      "remoteBackupVerified": false,
+      "engineVerified": false,
+      "clientVerified": false,
       "publicationAuthorized": false
     }
   },
