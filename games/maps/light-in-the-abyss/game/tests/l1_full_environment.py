@@ -464,9 +464,11 @@ def generate(base,out):
     need(len(rows)==1536 and restore_baseline(world,s,lake_delta),"Unexpected geometry change outside reviewed R11 delta")
     np.savez_compressed(out/"environment.npz",solid=s,material=m,liquid=l)
     with np.load(out/"environment.npz",allow_pickle=False) as a:
+        restored={channel:a[channel] for channel in ("solid","material","liquid")}
         for row in rows:
             b=row["origin"]+[x+SIDE for x in row["origin"]];q=sl(b,world.bounds)
-            for channel in ("solid","material","liquid"):need(sha(a[channel][q])==row[channel+"Sha256"],"Restored channel tile")
+            for channel in ("solid","material","liquid"):need(sha(restored[channel][q])==row[channel+"Sha256"],"Restored channel tile")
+        del restored
     write(out/"tiles.json",rows);write(out/"hydrology.json",water);write(out/"ecology.json",plants)
     colors=np.array([COLORS.get(v,AIR) for v in MATERIALS],dtype=np.uint8)
     palette=np.take_along_axis(m,np.maximum(top,0)[:,None,:],axis=1)[:,0,:]

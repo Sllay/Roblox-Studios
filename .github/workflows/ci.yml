@@ -619,3 +619,27 @@ jobs:
           assert not r['clientVerified'] and not r['waterfallRendered']
           assert not r['unsupportedLiquidCells'] and not r['solidIntersectionCount'] and not r['remoteMutationAuthorized']
           PY
+
+  l1-release-evidence:
+    needs: l1-full-environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install pinned dependencies for shared CAS and gateway modules
+        run: python -m pip install Pillow==11.3.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-full-environment
+          path: dist/l1-full-environment
+      - name: Verify exact complete candidate and independent CAS recovery
+        run: python games/maps/light-in-the-abyss/game/tests/l1_release_evidence.py --source dist/l1-full-environment --out dist/l1-release-evidence
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-release-evidence
+          path: dist/l1-release-evidence/
+          retention-days: 30
+          if-no-files-found: error

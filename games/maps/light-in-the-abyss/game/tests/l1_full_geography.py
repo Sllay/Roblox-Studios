@@ -229,7 +229,7 @@ def build_candidate(out,p,groups,*,prefix="l1-full-geography",extra_meta=None,na
 
     if native_rows is not None:
         from l1_native_ecology import verify
-        need("activateNativeEcology(meta.nativeEcology)" in embedded_runtime,"Native ecology runtime missing")
+        need("pcall(activateNativeEcology,meta.nativeEcology,p)" in embedded_runtime,"Native ecology runtime missing")
         result["nativeEcology"]=verify(root,native_meta,native_contacts,native_expected)
     return result
 

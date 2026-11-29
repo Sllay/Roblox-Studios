@@ -7,6 +7,16 @@ local Data=script.Parent:WaitForChild("L1GeometryData")
 local Geometry={}
 local N=32
 local channels={"SolidMaterial","SolidOccupancy","LiquidOccupancy"}
+-- Time-slice CPU work rather than assuming every batch of four tiles costs
+-- the same. Engine calls themselves are synchronous and cannot be preempted.
+local budgetStart=os.clock()
+local function yieldBudget()
+    if os.clock()-budgetStart>=.008 then
+        task.wait()
+        budgetStart=os.clock()
+    end
+end
+local function elapsed(start)return math.floor((os.clock()-start)*1000+.5)end
 local function region(origin)
     local p=Vector3.new(origin[1],origin[2],origin[3])
     return Region3.new(p,p+Vector3.new(128,128,128))
@@ -131,7 +141,7 @@ end
 
 -- Original native models are already serialized in the candidate. No asset
 -- loading, external permissions, or unreviewed model pivot guesses.
-local function activateNativeEcology(meta)
+local function activateNativeEcology(meta,spawn)
     assert(meta.sourceNative and #meta.externalAssetIds==0 and meta.models>0 and meta.models<=5000,"Native ecology manifest")
     assert(meta.parts<=35000 and meta.contactShiftStuds==1 and meta.groups>0,"Native ecology budget")
     local store=game:GetService("ServerStorage"):WaitForChild("L1NativeEcology")
@@ -144,13 +154,26 @@ local function activateNativeEcology(meta)
     params.IgnoreWater=false
     local ids={}
     local total,parts,placed,rejected=0,0,0,0
+    local contactStart=os.clock()
     local reasons={}
     local function reject(reason)
         rejected+=1
         reasons[reason]=(reasons[reason] or 0)+1
     end
+    local ordered={}
     for i=0,meta.groups-1 do
         local record=Http:JSONDecode(require(Data:WaitForChild(string.format("Props%04d",i))))
+        local a=record.rows[1].anchor
+        local distance=(Vector3.new(a[1],a[2],a[3])-spawn).Magnitude
+        table.insert(ordered,{record=record,distance=distance})
+    end
+    table.sort(ordered,function(a,b)
+        if a.distance==b.distance then return a.record.name<b.record.name end
+        return a.distance<b.distance
+    end)
+    target.Parent=workspace
+    for _,entry in ipairs(ordered) do
+        local record=entry.record
         local folder=store:WaitForChild(record.name)
         assert(folder:IsA("Folder") and #folder:GetChildren()==#record.rows and #record.rows<=24,"Native region content")
         local out=Instance.new("Folder")
@@ -206,6 +229,7 @@ local function activateNativeEcology(meta)
                 local correction=center-.08
                 assert(math.abs(correction)<=meta.contactShiftStuds,"Contact correction exceeds verified envelope")
                 model:TranslateBy(normal*correction)
+                model.ModelStreamingMode=Enum.ModelStreamingMode.Atomic
                 model.Parent=out
                 placed+=1
             else
@@ -215,10 +239,12 @@ local function activateNativeEcology(meta)
             end
         end
         out.Parent=target
-        if i%4==0 then task.wait() end
+        workspace:SetAttribute("L1EcologyPlaced",placed)
+        workspace:SetAttribute("L1EcologyRejected",rejected)
+        yieldBudget()
     end
     assert(total==meta.models and parts==meta.parts and placed+rejected==total,"Native ecology accounting")
-    target.Parent=workspace
+    workspace:SetAttribute("L1EcologyContactMs",elapsed(contactStart))
     workspace:SetAttribute("L1EcologyEmbedded",total)
     workspace:SetAttribute("L1EcologyPlaced",placed)
     workspace:SetAttribute("L1EcologyRejected",rejected)
@@ -228,6 +254,8 @@ end
 function Geometry.start()
     assert(RunService:IsServer() and (RunService:IsStudio() or (tostring(game.GameId)=="10769712427" and tostring(game.PlaceId)=="85688010648427")),"L1 candidate staging only")
     assert(workspace:GetAttribute("L1GeometryReady")==nil,"Already initialized")
+    local startedAt=os.clock();budgetStart=startedAt
+    workspace:SetAttribute("L1BootPhase","manifest")
     local meta=Http:JSONDecode(require(Data:WaitForChild("Manifest")))
     assert(meta.schemaVersion==1 and meta.tileStuds==128 and meta.groups>0 and meta.tiles>0,"Manifest")
     local seen={};local rows={}
@@ -247,13 +275,18 @@ function Geometry.start()
     -- Candidate is built with empty native Terrain. Check every write region for
     -- preexisting occupancy before touching it. No retry after partial failure;
     -- this is ephemeral server generation, not persisted mutation.
+    workspace:SetAttribute("L1BootPhase","preflight")
+    local preflightStart=os.clock()
     for i,row in ipairs(rows) do
         local old=Terrain:ReadVoxelChannels(region(row.origin),4,channels)
         for x=1,N do for y=1,N do for z=1,N do
             assert(old.SolidOccupancy[x][y][z]==0 and old.LiquidOccupancy[x][y][z]==0 and old.SolidMaterial[x][y][z]==Enum.Material.Air,"Nonempty candidate terrain")
         end end end
-        if i%4==0 then task.wait() end
+        yieldBudget()
     end
+    workspace:SetAttribute("L1PreflightMs",elapsed(preflightStart))
+    workspace:SetAttribute("L1BootPhase","terrain")
+    local terrainStart=os.clock()
     for i,row in ipairs(rows) do
         local o=row.origin
         if row.kind=="solid" then
@@ -261,8 +294,9 @@ function Geometry.start()
         else
             Terrain:WriteVoxelChannels(region(o),4,decode(row.runs,row.materialRuns,row.liquidRuns,meta.palette))
         end
-        if i%4==0 then task.wait() end
+        yieldBudget()
     end
+    workspace:SetAttribute("L1TerrainWriteMs",elapsed(terrainStart))
     local start=workspace:WaitForChild("StartArea")
     local p=Vector3.new(meta.spawn[1],meta.spawn[2],meta.spawn[3])
     start.Floor.Position=p+Vector3.new(0,-.5,0);start.Floor.Transparency=1;start.Floor.CanCollide=false;start.Floor.CanQuery=false
@@ -270,8 +304,22 @@ function Geometry.start()
     start.Spawn.CanCollide=false;start.Spawn.CanQuery=false;start.Spawn.CanTouch=false
     local decal=start.Spawn:FindFirstChildWhichIsA("Decal");if decal then decal.Transparency=1 end
     if meta.waterfalls then presentWaterfalls(meta.waterfalls) end
-    if meta.nativeEcology then activateNativeEcology(meta.nativeEcology) end
+    -- Character startup can proceed after terrain and the spawn marker are
+    -- ready. Decoration is noncolliding, so contact checks need not gate it.
     workspace:SetAttribute("L1GeometryReady",true)
+    workspace:SetAttribute("L1TerrainReadyMs",elapsed(startedAt))
+    workspace:SetAttribute("L1BootPhase","terrain_ready")
     print("L1_FULL_GEOGRAPHY_SESSION_READY tiles="..#rows)
+    if meta.nativeEcology then
+        task.defer(function()
+            workspace:SetAttribute("L1EcologyReady",false)
+            local ok,err=pcall(activateNativeEcology,meta.nativeEcology,p)
+            workspace:SetAttribute("L1EcologyReady",ok)
+            workspace:SetAttribute("L1BootPhase",if ok then "complete" else "ecology_failed")
+            if not ok then warn("L1_ECOLOGY_ACTIVATION_FAILED",tostring(err)) end
+        end)
+    else
+        workspace:SetAttribute("L1BootPhase","complete")
+    end
 end
 return Geometry

@@ -313,18 +313,22 @@
       "dependsOn": [
         "T1-R11"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "acceptance": "R15 nativo padrão, correção de facing e controles mobile, câmera, atmosfera, spawn e integração.",
       "evidence": [
         "checkpoints/T1-R12.md",
-        "../game/tests/character_controls.luau"
+        "../game/tests/character_controls.luau",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46297913443",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46297913456",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46297913443/artifacts/15325750157"
       ],
-      "maturity": "M2",
+      "maturity": "M3",
       "blockers": [
-        "native_character_ci_pending",
         "engine_character_load_contact_and_mobile_unverified"
       ],
-      "runtimeNotApplicable": false
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "bbdc71997bc0bfebfb2b520f7e8ecd876a4ee728",
+      "mergeCommit": "3805325deec64feffdc9d0016118e2895a03c4f9"
     },
     {
       "id": "T1-R13",
@@ -333,11 +337,21 @@
       "dependsOn": [
         "T1-R12"
       ],
-      "status": "pending",
+      "status": "in_progress",
       "acceptance": "Desempenho, streaming, testes engine, backup, publicação staging e avaliação humana da L1.",
-      "evidence": [],
-      "maturity": "M0",
-      "blockers": [],
+      "evidence": [
+        "checkpoints/T1-R13.md",
+        "../game/tests/l1_release_evidence.py"
+      ],
+      "maturity": "M2",
+      "blockers": [
+        "optimized_candidate_ci_pending",
+        "fresh_staging_scene_sync",
+        "complete_v2_backup",
+        "native_roundtrip",
+        "verified_full_candidate_publish_adapter",
+        "runtime_readback_and_mobile_certification"
+      ],
       "runtimeNotApplicable": false
     }
   ]
