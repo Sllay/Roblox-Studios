@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-28",
-  "checkpoint": "T1-R10-candidate",
+  "checkpoint": "T1-R11-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
-  "sourceBaselineCommit": "002f0d8494c048ab13dc9212f49e84251a1775d5",
+  "sourceBaselineCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
   "engineering": {
     "season": "T1",
-    "zone": "B06",
-    "currentRun": "T1-R10",
-    "lastCheckpoint": "T1-R10-candidate",
+    "zone": "B07",
+    "currentRun": "T1-R11",
+    "lastCheckpoint": "T1-R11-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -44,9 +44,10 @@
       "T1-R06",
       "T1-R07",
       "T1-R08",
-      "T1-R09"
+      "T1-R09",
+      "T1-R10"
     ],
-    "nextAction": "Validar cobertura integral R10 e candidato separado; após CI aprovada integrar Run 1, depois Run 2 ambiente. Não publicar até Run 4.",
+    "nextAction": "Validar composição R11 no volume aprovado, reconciliar bacias e revisão/importação de vegetação; não concluir Run 2 enquanto a aceitação integral não for comprovada. Sem publicação até Run 4.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -63,7 +64,7 @@
       {
         "id": "l1",
         "season": "T1",
-        "status": "full_geography_candidate",
+        "status": "full_environment_candidate",
         "bounds": [
           -1024,
           -512,
@@ -163,7 +164,8 @@
     "ecologyProfile": "docs/l1/ecology-profile.json",
     "ecologyComposition": "docs/l1/ecology-composition.json",
     "certificationPolicy": "docs/l1/certification-policy.json",
-    "fullGeographyPlan": "docs/l1/full-geography-plan.json"
+    "fullGeographyPlan": "docs/l1/full-geography-plan.json",
+    "fullGeographyVerifiedOffline": true
   },
   "deployment": {
     "staging": {
@@ -205,7 +207,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R10.md",
+    "checkpoint": "docs/checkpoints/T1-R11.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -888,6 +890,39 @@
       "regressionReceipt": "7eef8ec652c51088e3dbcb8a360889d23c597f4e7524c07ff3f986b8b0eb11d0",
       "assetsEmbedded": false,
       "publishStatus": "blocked"
+    },
+    "t1r10": {
+      "verifiedCommit": "b89b719fa2533a7baccede8a24d724519dc7deeb",
+      "mergeCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
+      "validatedMergeRef": "58d4fcd2b6bd2289ab85c3066b567ea8eb3ebb8e",
+      "runs": [
+        46213583370,
+        46213583324
+      ],
+      "fullVoxelCoverage": true,
+      "knownCells": 50331648,
+      "tileCount": 1536,
+      "unknownCells": 0,
+      "solidSha256": "188af68b7cf8e8c3611f4643d59e0bf3bf4b308fcf74ecf37083dc9ebe227d7c",
+      "worldDigest": "8f5d09b3fe18aa1388bd3593d7de753abaa1510a594f0e0916eb6a5014e4e1a8",
+      "restoredAllTiles": true,
+      "artifactId": 15291166648,
+      "engineVerified": false,
+      "clientVerified": false,
+      "nativeTerrainWritten": false,
+      "remoteMutationAuthorized": false
+    },
+    "t1r11": {
+      "validationStatus": "ci_pending",
+      "sourceBaselineCommit": "79def1cd0b69ae198a64076f75694d8de9be58ae",
+      "fullMaterialGridCandidate": true,
+      "hydrologyCandidate": true,
+      "ecologyCoverage": "stratified_windows_only",
+      "assetImportAuthorized": false,
+      "assetsEmbedded": false,
+      "waterfallRendered": false,
+      "engineVerified": false,
+      "clientVerified": false
     }
   },
   "blockers": [
