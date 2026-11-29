@@ -81,7 +81,14 @@
       0.3,
       0.15
     ],
-    "phasePerDepth": 0.0007
+    "phasePerDepth": 0.0007,
+    "depthWarpStuds": 112,
+    "depthWarpFade": [
+      512,
+      900,
+      2500,
+      3072
+    ]
   },
   "terraces": [
     {
@@ -157,7 +164,11 @@
     "maxGrade": 0.35,
     "minWallSupport": 24,
     "kind": "curved_cut_into_attached_wall",
-    "switchbackSweepDegrees": 42
+    "switchbackSweepDegrees": [
+      42,
+      170
+    ],
+    "supportPolicy": "Carve headroom into attached wall; reserve floor thickness, no union of floating slabs. Physical grade, support and clearance verified at blockout-to-terrain stage."
   },
   "pillars": [
     {
@@ -165,7 +176,7 @@
       "angle": 15,
       "radius": 1350,
       "topDepth": 1280,
-      "baseDepth": 2180,
+      "baseDepth": 2320,
       "topRadius": 112,
       "baseRadius": 220
     },
@@ -183,7 +194,7 @@
       "angle": 190,
       "radius": 1260,
       "topDepth": 1440,
-      "baseDepth": 2180,
+      "baseDepth": 2320,
       "topRadius": 136,
       "baseRadius": 236
     },
