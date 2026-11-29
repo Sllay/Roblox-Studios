@@ -1,8 +1,9 @@
 """R13: verify actual full-world candidate and recover its exact binary via R04 CAS.
 Never confuse local recovery with a backup of the published Roblox Place.
 """
-import argparse,json,tempfile,shutil
+import argparse,json,tempfile,shutil,sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[5]/"tools"))
 from spatial_core import canonical,digest,need
 from release_safety import source_commit,verify_receipt,file_record,target_scope
 from deploy import load_all
@@ -11,6 +12,7 @@ from world_repository import Store
 def write(p,v):p.write_bytes(canonical(v)+b"\n")
 
 def certify(src,out):
+    src=src.resolve();out=out.resolve()
     commit=source_commit()
     r=json.loads((src/"receipt.json").read_text());verify_receipt(r)
     c=r["candidate"];e=r["ecology"]
