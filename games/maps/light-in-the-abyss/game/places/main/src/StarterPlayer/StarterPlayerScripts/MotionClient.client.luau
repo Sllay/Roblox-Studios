@@ -50,7 +50,7 @@ end
 local function action(name,state,obj)
     if state~=Enum.UserInputState.Begin and state~=Enum.UserInputState.End and state~=Enum.UserInputState.Cancel then return Enum.ContextActionResult.Pass end
     if state==Enum.UserInputState.Begin and UserInputService:GetFocusedTextBox() then return Enum.ContextActionResult.Pass end
-    if setSource(name,tostring(obj.KeyCode),state==Enum.UserInputState.Begin) then return Enum.ContextActionResult.Sink end
+    if setSource(name,if obj then tostring(obj.KeyCode) else "unknown",state==Enum.UserInputState.Begin) then return Enum.ContextActionResult.Sink end
     return Enum.ContextActionResult.Pass
 end
 for _,a in ipairs(actions) do
