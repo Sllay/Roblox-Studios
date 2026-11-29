@@ -1108,11 +1108,13 @@
       "sampledDesignPrecheck": {
         "descentRoutes": 30,
         "ringRoutes": 36,
-        "maxDescentGrade": 0.339339,
-        "maxRingGrade": 0.283875,
+        "maxDescentGrade": 0.316253,
+        "maxRingGrade": 0.293817,
         "islands": 6,
         "pillars": 4,
-        "bridgeIntents": 8
+        "bridgeIntents": 8,
+        "minIslandWallGapApproxStuds": 131,
+        "terraceWidthVariation": true
       },
       "engineVerified": false,
       "clientVerified": false,
