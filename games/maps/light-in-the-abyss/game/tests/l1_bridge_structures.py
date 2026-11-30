@@ -3,23 +3,24 @@ No Place writes, terrain modifications, script injection, or asset imports.
 Rojo XML readback is required; native physical traversal is not claimed.
 """
 from __future__ import annotations
-import argparse, json, math, subprocess, tempfile, hashlib
+import argparse, json, math, subprocess, tempfile, hashlib, gzip
 from collections import Counter, defaultdict
 from pathlib import Path
 import xml.etree.ElementTree as ET
 import numpy as np
 from PIL import Image,ImageDraw
 from l1_level_design import PLAN,audit
-from l1_regional_sculpt import Field,write
+from l1_regional_sculpt import Field,write,bbox
 from l1_route_survey import Survey
-from spatial_core import digest,need,canonical
+from spatial_core import digest,need,canonical,contains
+from terrain_compiler import decode,coord_index,channel_stats
 from l1_certification import name
 from l1_native_ecology import props,vector
 
 FIELD="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc"
 WIDTH=12
 THICK=.8
-MAX_SECTION=16
+MAX_SECTION=24
 MAX_ERROR=.08
 OVERLAP=.12
 POST_STEP=32
@@ -160,6 +161,54 @@ def compile_and_readback(tree,out):
     need(seen==set(expected),"Incomplete native bridge build")
     return {"parts":len(seen),"fileSha256":hashlib.sha256(target.read_bytes()).hexdigest(),"fileBytes":target.stat().st_size,"geometryReadback":True}
 
+def cover_bridge_regions(field,tree,rows,out,probe_blocks):
+    # Materialize only the model owners and immediate landing neighbors.
+    # No inference about the uncompiled remainder of the L1 world.
+    keys={tuple(map(int,g["Name"].removeprefix("Region_").split("_"))) for g in tree["Children"]}
+    owner_count=len(keys)
+    for row in rows:
+        for pos in (row["start"],row["end"]):
+            k=tuple(math.floor(v/REGION) for v in pos);keys.add(k)
+            for axis in range(3):
+                for direction in (-1,1):
+                    q=list(k);q[axis]+=direction
+                    if contains(field.p["bounds"],bbox(q)):keys.add(tuple(q))
+    need(0<len(keys)<=384,"Bridge regional coverage budget")
+    index=[];parity=0
+    with (out/"bridge-region-packets.jsonl.gz").open("wb") as handle:
+        with gzip.GzipFile(filename="",fileobj=handle,mode="wb",mtime=0) as archive:
+            for k in sorted(keys):
+                packet=field.packet(k);raw=decode(packet)
+                index.append({"key":list(k),"packetDigest":packet["packetDigest"],"payloadSha256":packet["payloadSha256"],**channel_stats(packet)})
+                # Compare compact model-probe blocks against complete owner
+                # regions at exactly the same absolute native cell coordinates.
+                for i in range(4):
+                    for j in range(4):
+                        for l in range(4):
+                            block=(k[0]*4+i,k[1]*4+j,k[2]*4+l)
+                            small=probe_blocks.get(block)
+                            if small is None:continue
+                            sp,sr=small
+                            origin=[v//4 for v in sp["bounds"][:3]]
+                            for x in range(8):
+                                for y in range(8):
+                                    for z in range(8):
+                                        cell=(origin[0]+x,origin[1]+y,origin[2]+z)
+                                        a=coord_index(sp,cell);b=coord_index(packet,cell)
+                                        need(sr[a:a+3]==raw[b:b+3],"Bridge region/probe channel mismatch")
+                                        parity+=1
+                archive.write(canonical(packet)+b"\n")
+    need(parity>0,"No compact/full region comparison")
+    with gzip.open(out/"bridge-region-packets.jsonl.gz","rb") as handle:
+        actual=[]
+        for line in handle:
+            packet=json.loads(line);decode(packet);actual.append(packet["packetDigest"])
+    need(actual==[r["packetDigest"] for r in index],"Region packet archive mismatch")
+    write(out/"bridge-region-index.json",index)
+    return {"modelOwnerRegions":owner_count,"regionsCompiled":len(index),
+            "knownCells":sum(r["voxels"] for r in index),"sharedCellsVerified":parity,
+            "archiveVerified":True,"allModelOwnerRegionsCovered":True,"fullWorldCoverage":False}
+
 def preview(rows,out):
     # Engineering elevations for the exact compiled centerlines, not game art.
     img=Image.new("RGB",(1280,880),(20,32,42));d=ImageDraw.Draw(img)
@@ -194,13 +243,14 @@ def run(source,out):
     need(count<=MAX_PARTS,"Native bridge part budget exceeded")
     write(out/"L1Bridges.model.json",tree)
     compiled=compile_and_readback(tree,out)
+    coverage=cover_bridge_regions(field,tree,rows,out,s.cache)
     preview(rows,out)
     report={"schemaVersion":1,"fieldDigest":FIELD,"sourceSurveyDigest":digest(receipt),"bridgeCount":8,
         "nativeParts":count,"regions":len(tree["Children"]),"maxRegionParts":max(len(g["Children"]) for g in tree["Children"]),
         "maxSectionStuds":MAX_SECTION,"maxCenterlineDeviation":MAX_ERROR,"nativeModel":compiled,
         "blockedWalkingSamples":sum(r["blockedWalkingSamples"] for r in proof),
         "deepDeckBodyOverlapSamples":sum(r["deepDeckBodyOverlapSamples"] for r in proof),
-        "compiledProbeBlocks":len(s.rows),"bridges":proof,"sourceNative":True,"externalAssetIds":[],
+        "compiledProbeBlocks":len(s.rows),"regionalCoverage":coverage,"bridges":proof,"sourceNative":True,"externalAssetIds":[],
         "runtimePhysicsVerified":False,"clientVerified":False,"fullWorldCoverage":False,"publicationAuthorized":False}
     write(out/"receipt.json",report);print("L1_NATIVE_BRIDGES",json.dumps({k:v for k,v in report.items() if k!="bridges"},sort_keys=True),flush=True)
 if __name__=="__main__":
