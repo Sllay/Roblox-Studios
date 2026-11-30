@@ -176,14 +176,22 @@
     "switchbackSweepDegrees": [
       60,
       120,
-      180
+      240
     ],
     "supportPolicy": "Carve headroom into attached wall; reserve floor thickness, no union of floating slabs. Physical grade, support and clearance verified at blockout-to-terrain stage.",
     "routeSamples": 256,
     "wallInset": 36,
     "connectSurface": true,
     "ringConnections": "adjacent_sectors",
-    "exitConnection": "deferred"
+    "exitConnection": "deferred",
+    "routePolicy": "parallel_sector_descent_in_warped_depth",
+    "bandSweepDegrees": [
+      -60,
+      -60,
+      -120,
+      120,
+      240
+    ]
   },
   "pillars": [
     {
@@ -346,7 +354,11 @@
     "structure": "wood_rope_or_stone_by_review",
     "noAutoAccept": true,
     "endpointGradeOnly": true,
-    "clearanceSurveyRequired": true
+    "clearanceSurveyRequired": true,
+    "approachPolicy": "subtractive_supported_portal_to_observed_edge",
+    "wallApproachMax": 640,
+    "islandApproachFloorOffset": 10,
+    "edgeGapCheckStuds": 32
   },
   "exit": {
     "depth": 3072,
