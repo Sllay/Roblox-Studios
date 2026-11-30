@@ -748,6 +748,7 @@ jobs:
           r=json.loads(Path('dist/l1-native-bridges/receipt.json').read_text())
           assert r['bridgeCount']==8 and r['nativeModel']['geometryReadback']
           assert r['nativeParts']==r['nativeModel']['parts']<=4800
+          assert r['endpointRegressionPassed'] and r['endpointRoundoffMaxStuds']<=1e-9
           assert r['regionalCoverage']['archiveVerified'] and r['regionalCoverage']['allModelOwnerRegionsCovered']
           assert not r['blockedWalkingSamples'] and not r['deepDeckBodyOverlapSamples'], r['bridges']
           assert not r['runtimePhysicsVerified'] and not r['publicationAuthorized']
