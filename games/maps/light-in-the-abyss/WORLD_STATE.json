@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar preflight de duas páginas e survey read-only de conexões/perfurações. Após autorização específica, executar lab v3 isolado com falha injetada e restauração. Revisar candidatos de design, invalidar e recompilar regiões afetadas; avaliar armazenamento nativo/capacidade integral e travessia. Sem publicar.",
+    "nextAction": "Validar dispatcher e integrar em main; verificar execução nativa de duas páginas e journal, sem replay. Revisar projeto de acessos/perfurações conforme survey, certificar capacidade do mundo e travessia; sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1389,7 +1389,7 @@
         "vmPassed": true
       },
       "nativePageProof": {
-        "status": "offline_preflight_pending",
+        "status": "authorized_dispatch_pending",
         "sourceArtifactId": 15345162297,
         "pageKeys": [
           [
@@ -1411,14 +1411,33 @@
         "explicitNewLabConfirmationRequired": true,
         "engineExecuted": false,
         "saved": false,
-        "published": false
+        "published": false,
+        "preflightRun": 46350278623,
+        "preflightArtifactId": 15345424548,
+        "scriptSha256": "0aed52a884fd8c19fd8ace829d9fb6550ef1677d903890393ef4c48c41e9a947",
+        "approvedImplementation": "4415bb6d10f6fdd82d4beee4a73cbbb45286f600",
+        "explicitUnsavedLabConfirmed": true,
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-page-dispatch.yml"
       },
       "connectionReview": {
-        "status": "ci_pending",
+        "status": "verified_offline_redesign_required",
         "intents": 14,
         "pillarOptionsPerPillar": 6,
         "fieldModified": false,
-        "sourceArtifactId": 15345162297
+        "sourceArtifactId": 15345162297,
+        "ciRun": 46350278623,
+        "artifactId": 15345424548,
+        "acceptedBridges": 0,
+        "landingRejected": 14,
+        "gradeRejected": 0,
+        "pillarCandidates": {
+          "p-east": 4,
+          "p-west": 2,
+          "p-north": 0,
+          "p-south": 0
+        },
+        "voxelProbes": 133281,
+        "exactArchiveRegions": 547
       }
     }
   },
