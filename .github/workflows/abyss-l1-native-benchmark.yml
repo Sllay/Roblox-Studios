@@ -1,0 +1,106 @@
+name: Abyss L1 native materialization benchmark
+on:
+  pull_request:
+    paths:
+      - 'tools/terrain_native_benchmark.*'
+      - 'games/maps/light-in-the-abyss/game/tests/l1_materialization_plan.py'
+      - '.github/workflows/abyss-l1-native-benchmark.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_unsaved_lab:
+        description: "Confirm disposable staging v3 session writes and restoration; no Place save"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-native-benchmark-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: bash tools/install-luau.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-world-coverage
+          path: dist/coverage-original
+          run-id: 46338868760
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-world-coverage
+          path: dist/coverage-repeat
+          run-id: 46340595558
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-native-bridges
+          path: dist/bridge-source
+          run-id: 46337502194
+          github-token: ${{ github.token }}
+      - name: Validate both exact coverage artifacts and stable geometric identity
+        run: |
+          python games/maps/light-in-the-abyss/game/tests/l1_materialization_plan.py --source dist/coverage-original --out dist/plan-original
+          python games/maps/light-in-the-abyss/game/tests/l1_materialization_plan.py --source dist/coverage-repeat --out dist/plan-repeat
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a,b=[json.loads(Path("dist/plan-"+k+"/materialization-plan.json").read_text()) for k in ("original","repeat")]
+          assert a["geometryDigest"]==b["geometryDigest"]
+          assert a["solidBoxes"]==b["solidBoxes"] and a["sampledOwners"]==b["sampledOwners"]
+          assert a["scheduledOperations"]==b["scheduledOperations"]==19518
+          assert a["sourceIndexDigest"]!=b["sourceIndexDigest"]
+          print("L1_EXACT_GEOMETRY_REPRODUCIBLE")
+          PY
+      - name: Prepare and compile all native benchmark scripts without remote access
+        run: python tools/terrain_native_benchmark.py --bridges dist/bridge-source --out dist/benchmark-preflight
+      - uses: actions/upload-artifact@v4
+        with:
+          name: materialization-plan
+          path: dist/plan-repeat/
+          if-no-files-found: error
+          retention-days: 30
+  benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_unsaved_lab && github.ref == 'refs/heads/main'
+    needs: prepare
+    strategy:
+      fail-fast: true
+      max-parallel: 1
+      matrix:
+        mode: [split, grouped, mixed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: bash tools/install-luau.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-native-bridges
+          path: dist/bridge-source
+          run-id: 46337502194
+          github-token: ${{ github.token }}
+      - name: Run single isolated version-pinned native measurement
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Reconcile previous native task journal before submitting a new attempt"; exit 2; }
+          python tools/terrain_native_benchmark.py --bridges dist/bridge-source --out dist/native-benchmark --mode "$MODE" --read-version 3 --confirm-unsaved-lab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-benchmark-${{ matrix.mode }}
+          path: dist/native-benchmark/
+          retention-days: 30
+          if-no-files-found: error
