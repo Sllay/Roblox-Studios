@@ -1,0 +1,207 @@
+"""Build isolated native bridge models from the accepted R15 survey.
+No Place writes, terrain modifications, script injection, or asset imports.
+Rojo XML readback is required; native physical traversal is not claimed.
+"""
+from __future__ import annotations
+import argparse, json, math, subprocess, tempfile, hashlib
+from collections import Counter, defaultdict
+from pathlib import Path
+import xml.etree.ElementTree as ET
+import numpy as np
+from PIL import Image,ImageDraw
+from l1_level_design import PLAN,audit
+from l1_regional_sculpt import Field,write
+from l1_route_survey import Survey
+from spatial_core import digest,need,canonical
+from l1_certification import name
+from l1_native_ecology import props,vector
+
+FIELD="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc"
+WIDTH=12
+THICK=.8
+MAX_SECTION=16
+MAX_ERROR=.08
+OVERLAP=.12
+POST_STEP=32
+MAX_PARTS=4800
+REGION=128
+UP=np.array([0.,1.,0.])
+
+def unit(v):
+    length=np.linalg.norm(v);need(length>1e-9,"Degenerate vector")
+    return v/length
+def frame(a,b):
+    back=unit(b-a);right=unit(np.cross(UP,back));up=unit(np.cross(back,right))
+    r=np.column_stack((right,up,back))
+    need(np.allclose(r.T@r,np.eye(3),atol=1e-9) and np.linalg.det(r)>.999999,"Invalid frame")
+    return r
+def native_part(id,center,size,r,kind,shade=0):
+    color={
+      "deck":(.43+shade,.29+shade,.16+shade),
+      "rail":(.30,.20,.12),"post":(.31,.23,.15),
+      "brace":(.23,.17,.11)}[kind]
+    return {"Name":id,"ClassName":"Part","Properties":{
+        "Anchored":True,"CanCollide":kind in ("deck","rail","post"),
+        "CanTouch":False,"CanQuery":True,"CastShadow":kind in ("deck","post"),
+        "Shape":"Block","Material":"WoodPlanks" if kind=="deck" else "Wood",
+        "Color":list(color),"Size":[float(v) for v in size],
+        "CFrame":np.asarray(center).tolist()+r.ravel().tolist(),
+        "TopSurface":"Smooth","BottomSurface":"Smooth"}}
+def section_ranges(points):
+    # Reduce parts without shifting the surveyed curve beyond 0.08 studs.
+    i=0;rows=[]
+    while i<len(points)-1:
+        j=i+1
+        while j+1<len(points):
+            a,b=points[i],points[j+1]
+            delta=b-a
+            if np.linalg.norm(delta)>MAX_SECTION:break
+            t=(points[i:j+2]-a)@delta/(delta@delta)
+            e=np.max(np.linalg.norm(points[i:j+2]-(a+t[:,None]*delta),axis=1))
+            if e>MAX_ERROR:break
+            j+=1
+        rows.append((i,j));i=j
+    return rows
+def compile_bridge(row):
+    points=np.asarray(row["deckCenterline"],dtype=float)
+    need(row["accepted"] and row["blockedProbes"]==0 and len(points)>2,"Unapproved span")
+    need(np.allclose(points[0],row["start"]) and np.allclose(points[-1],row["end"]),"Endpoint drift")
+    parts=[];segments=[];walk=0.;next_post=0.
+    for i,(lo,hi) in enumerate(section_ranges(points)):
+        a,b=points[lo],points[hi];r=frame(a,b);right,up,back=r.T
+        length=float(np.linalg.norm(b-a));mid=(a+b)/2
+        need(length<=MAX_SECTION+.001,"Section length budget")
+        # Walking top coincides with the surveyed centerline, not a floating slab.
+        center=mid-up*THICK/2
+        parts.append(native_part(f"Deck{i:04d}",center,[WIDTH,THICK,length+OVERLAP],r,"deck",((i*17)%7-3)*.009))
+        # Two guardrails per side, with upper rail and intermediate beam.
+        for sign in (-1,1):
+            for h in (1.35,3.3):
+                c=mid+right*(sign*5.55)+up*h
+                parts.append(native_part(f"Rail{i:04d}_{sign}_{int(h*100)}",c,[.48,.55,length+OVERLAP],r,"rail"))
+        while next_post<=walk+length+1e-8:
+            t=max(0.,min(1.,(next_post-walk)/length));q=a+(b-a)*t
+            for sign in (-1,1):
+                c=q+right*(sign*5.55)+UP*1.7
+                parts.append(native_part(f"Post{i:04d}_{int(next_post)}_{sign}",c,[.9,3.8,.9],np.eye(3),"post"))
+            next_post+=POST_STEP
+        segments.append({"start":lo,"end":hi,"length":length,"topA":a.tolist(),"topB":b.tolist(),"basis":r.tolist()})
+        walk+=length
+    # End posts independent of the regular cadence.
+    r=frame(points[-2],points[-1])
+    for sign in (-1,1):
+        parts.append(native_part(f"EndPost{sign}",points[-1]+r[:,0]*(sign*5.55)+UP*1.7,[.9,3.8,.9],np.eye(3),"post"))
+    return parts,segments
+
+def inspect_parts(s,parts,segments,row):
+    """Probe the actual model's walking/rail volume, not just its centerline.
+    Terrain below deck can overlap near natural supported landings; only
+    certify the occupied walking/rail envelope above the deck surface.
+    Record below-deck and deep span intersection separately.
+    """
+    start=np.array(row["start"]);end=np.array(row["end"]);walk=0;blocked=[];buried=[];checks=0
+    for seg in segments:
+        a=np.array(seg["topA"]);b=np.array(seg["topB"]);r=np.array(seg["basis"]);right,up,back=r.T
+        length=seg["length"]
+        for t in np.linspace(0,1,max(2,math.ceil(length/4)+1)):
+            q=a+(b-a)*t
+            shore=min(np.linalg.norm(q-start),np.linalg.norm(q-end))<=64
+            # Upper surface and actual avatar/rail envelope; avoid pretending
+            # a boundary voxel at the supported shore is exact collision.
+            for w in (-5.5,0,5.5):
+                for h in (2,6,10,14):
+                    pos=q+right*w+UP*h;occ=s.cell(pos);checks+=1
+                    if occ>64:blocked.append({"position":pos.tolist(),"occupancy":occ})
+                occ=s.cell(q+right*w-up*.4)
+                if occ>64 and not shore:buried.append({"position":(q+right*w-up*.4).tolist(),"occupancy":occ})
+        walk+=length
+    # Serialized decks have continuous centerline, bounded grade, and no gap.
+    need(all(a["topB"]==b["topA"] for a,b in zip(segments,segments[1:])),"Deck discontinuity")
+    need(segments[0]["topA"]==row["start"] and segments[-1]["topB"]==row["end"],"Deck endpoints mismatch")
+    return {"checks":checks,"blockedWalkingSamples":len(blocked),"blockedExamples":blocked[:24],
+            "deepDeckBodyOverlapSamples":len(buried),"deepOverlapExamples":buried[:24],
+            "sections":len(segments),"walkLengthStuds":round(walk,3),
+            "physicalContactVerified":False}
+
+def region_of(part):
+    p=part["Properties"]["CFrame"][:3]
+    return tuple(math.floor(v/REGION) for v in p)
+def model_tree(rows):
+    groups=defaultdict(list)
+    for id,parts in rows:
+        for part in parts:
+            k=region_of(part);groups[k].append({**part,"Name":id+"_"+part["Name"]})
+    children=[]
+    for k,parts in sorted(groups.items()):
+        label="Region_"+"_".join(map(str,k))
+        children.append({"Name":label,"ClassName":"Model","Children":parts})
+    return {"ClassName":"Folder","Children":children}
+
+def compile_and_readback(tree,out):
+    expected={p["Name"]:p["Properties"] for g in tree["Children"] for p in g["Children"]}
+    need(len(expected)==sum(len(g["Children"]) for g in tree["Children"]),"Duplicate native part")
+    with tempfile.TemporaryDirectory(prefix="l1-bridge-model-") as tmp:
+        tmp=Path(tmp)
+        write(tmp/"L1Bridges.model.json",tree)
+        write(tmp/"default.project.json",{"name":"L1Bridges","tree":{"$path":"L1Bridges.model.json"}})
+        target=(out/"L1Bridges.rbxmx").resolve()
+        subprocess.run(["rojo","build",str(tmp/"default.project.json"),"-o",str(target)],check=True)
+    root=ET.parse(target).getroot();seen=set()
+    for item in root.iter("Item"):
+        cls=item.get("class");need(cls in ("Folder","Model","Part"),"Unexpected model class")
+        if cls!="Part":continue
+        n=name(item);need(n in expected and n not in seen and not item.findall("Item"),"Native bridge identity")
+        seen.add(n);p=props(item);v=expected[n]
+        for k in ("Anchored","CanCollide","CanTouch","CanQuery","CastShadow"):
+            need(p[k.lower()].text.lower()==str(v[k]).lower(),"Native bridge collision policy")
+        cf=vector(p["cframe"],["X","Y","Z"]+[f"R{i}{j}" for i in range(3) for j in range(3)])
+        size=vector(p["size"],["X","Y","Z"])
+        need(np.allclose(cf,v["CFrame"],rtol=0,atol=.001) and np.allclose(size,v["Size"],rtol=0,atol=.001),"Native bridge geometry changed during build")
+    need(seen==set(expected),"Incomplete native bridge build")
+    return {"parts":len(seen),"fileSha256":hashlib.sha256(target.read_bytes()).hexdigest(),"fileBytes":target.stat().st_size,"geometryReadback":True}
+
+def preview(rows,out):
+    # Engineering elevations for the exact compiled centerlines, not game art.
+    img=Image.new("RGB",(1280,880),(20,32,42));d=ImageDraw.Draw(img)
+    d.text((20,15),"L1 BRIDGE STRUCTURES | measured centerlines | independent elevations (not to common scale)",fill="white")
+    for i,row in enumerate(rows):
+        p=np.asarray(row["deckCenterline"]);x=20+(i%2)*630;y=50+(i//2)*205
+        horizontal=np.linalg.norm(p[:,[0,2]]-p[0,[0,2]],axis=1)
+        scale=570/max(horizontal[-1],1);lo=min(p[:,1])-18;hi=max(p[:,1])+18
+        vertical=min(scale*2,125/max(hi-lo,1))
+        pts=[(x+20+float(h)*scale,y+145-(float(q)-lo)*vertical) for h,q in zip(horizontal,p[:,1])]
+        d.line(pts,fill=(211,161,100),width=5)
+        for a,b in (pts[0],pts[-1]):d.rectangle((a-6,b-3,a+6,b+12),fill=(145,153,138))
+        d.text((x,y),row["id"]+" | "+str(round(row["spanStuds"]))+" studs",fill="white")
+    img.save(out/"bridge-elevations.png")
+
+def run(source,out):
+    receipt=json.loads((source/"receipt.json").read_text());rows=json.loads((source/"bridge-survey.json").read_text())
+    need(receipt["fieldDigest"]==FIELD and receipt["designGatePassed"] and receipt["verifiedOpenEndpoints"]==16 and receipt["passedRouteProbes"]==1386,"Incorrect survey baseline")
+    p=json.loads(PLAN.read_text());nodes,routes,bridges,design=audit(p);field=Field(p,nodes,routes)
+    need(field.dep==FIELD and receipt["designDigest"]==design["designDigest"],"Terrain changed since survey")
+    need({r["id"] for r in rows}=={b["id"] for b in bridges} and len(rows)==8,"Bridge scope")
+    out.mkdir(parents=True,exist_ok=False);s=Survey(field,out/"model-probe-packets.jsonl.gz")
+    models=[];proof=[]
+    try:
+        for row in rows:
+            parts,segs=compile_bridge(row);models.append((row["id"],parts))
+            report=inspect_parts(s,parts,segs,row)
+            proof.append({"id":row["id"],"parts":len(parts),**report})
+    finally:s.close()
+    tree=model_tree(models);count=sum(len(parts) for _,parts in models)
+    # Real parts are split into bounded owner groups; no whole-bridge atomic streaming.
+    need(count<=MAX_PARTS,"Native bridge part budget exceeded")
+    write(out/"L1Bridges.model.json",tree)
+    compiled=compile_and_readback(tree,out)
+    preview(rows,out)
+    report={"schemaVersion":1,"fieldDigest":FIELD,"sourceSurveyDigest":digest(receipt),"bridgeCount":8,
+        "nativeParts":count,"regions":len(tree["Children"]),"maxRegionParts":max(len(g["Children"]) for g in tree["Children"]),
+        "maxSectionStuds":MAX_SECTION,"maxCenterlineDeviation":MAX_ERROR,"nativeModel":compiled,
+        "blockedWalkingSamples":sum(r["blockedWalkingSamples"] for r in proof),
+        "deepDeckBodyOverlapSamples":sum(r["deepDeckBodyOverlapSamples"] for r in proof),
+        "compiledProbeBlocks":len(s.rows),"bridges":proof,"sourceNative":True,"externalAssetIds":[],
+        "runtimePhysicsVerified":False,"clientVerified":False,"fullWorldCoverage":False,"publicationAuthorized":False}
+    write(out/"receipt.json",report);print("L1_NATIVE_BRIDGES",json.dumps({k:v for k,v in report.items() if k!="bridges"},sort_keys=True),flush=True)
+if __name__=="__main__":
+    a=argparse.ArgumentParser();a.add_argument("--source",type=Path,required=True);a.add_argument("--out",type=Path,required=True);args=a.parse_args();run(args.source,args.out)
