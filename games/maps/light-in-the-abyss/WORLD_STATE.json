@@ -3,15 +3,15 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R14-blockout-candidate",
+  "checkpoint": "T1-R15-regional-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
   "engineering": {
     "season": "T1",
-    "zone": "B10",
-    "currentRun": "T1-R14",
-    "lastCheckpoint": "T1-R14-blockout-candidate",
+    "zone": "B11",
+    "currentRun": "T1-R15",
+    "lastCheckpoint": "T1-R15-regional-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar blockout v2 e revisar vistas/escala; só então integrar campo volumétrico regional, provas de suporte e arte. Manter v3 staging intacta e reconciliar inventário por shards em trabalho separado.",
+    "nextAction": "Validar pacotes regionais de escultura, seams, cortes inversíveis e probes reais de ocupação; corrigir falhas de apoio/clearance antes de expandir cobertura e de construir pontes. Não publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -183,7 +183,7 @@
       "openingDiameter": 6144,
       "depth": 3072,
       "entryDepth": 512,
-      "status": "blockout_candidate",
+      "status": "regional_sculpt_candidate",
       "nativeTerrainGenerated": false,
       "artApproved": false
     }
@@ -251,7 +251,7 @@
   },
   "evidence": {
     "audit": "docs/audit/T0-R00_AUDIT_2026-11-28.md",
-    "checkpoint": "docs/checkpoints/T1-R14.md",
+    "checkpoint": "docs/checkpoints/T1-R15.md",
     "worldSnapshots": [],
     "runtimeCaptures": [],
     "validationStatus": "ci_pending",
@@ -1104,7 +1104,7 @@
       }
     },
     "t1r14": {
-      "validationStatus": "ci_pending",
+      "validationStatus": "verified_offline",
       "sampledDesignPrecheck": {
         "descentRoutes": 30,
         "ringRoutes": 36,
@@ -1118,7 +1118,38 @@
       },
       "engineVerified": false,
       "clientVerified": false,
-      "artApproved": false
+      "artApproved": false,
+      "finalPass": {
+        "commit": "fdab3b3b2ff63543061831759c9d02c25e85b920",
+        "mergeCommit": "c1e50183eee068500fa437f38b71a090c7d0876a",
+        "runs": [
+          46323632170,
+          46323632195
+        ],
+        "artifactId": 15334473427,
+        "designDigest": "4e1054eb42d753fc1ed0896f11ab601968b60afcbf3f18aed0b1710e20d6f2e4",
+        "triangles": 68816,
+        "vertices": 34920,
+        "descents": 30,
+        "rings": 36,
+        "maxSampledGrade": 0.316252,
+        "minIslandWallGap": 131.465,
+        "artApproved": false
+      }
+    },
+    "t1r15": {
+      "validationStatus": "ci_pending",
+      "fieldOperator": "shared_radial_profile",
+      "compiler": "compile_sampled_region",
+      "regionStuds": 128,
+      "haloStuds": 8,
+      "geometryScope": "bounded_dry_preview",
+      "nativeTerrainGenerated": false,
+      "physicalTraversalVerified": false,
+      "bridgeSurveyVerified": false,
+      "engineVerified": false,
+      "clientVerified": false,
+      "publicationAuthorized": false
     }
   },
   "blockers": [
