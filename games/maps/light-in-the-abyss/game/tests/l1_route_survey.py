@@ -89,6 +89,33 @@ def landing(s,origin,target,limit):
         last=pos;run+=1
     return last,{"supportStations":run,"edgeGapObserved":gap,"searchLimit":limit}
 
+def fixed_landing(s,approach):
+    origin=np.asarray(approach["origin"],float);v=np.asarray(approach["direction"],float);lat=lateral(v)
+    last=None;run=0;first_gap=None;gap_streak=0;failures=[]
+    for d in range(0,int(approach["limit"])+1,4):
+        q=origin+v*d
+        checks=s.support(q,lat)
+        supported=all(r["pass"] for r in checks)
+        drop=all(max(r["occupancies"][:2])<=64 for r in checks)
+        if supported:
+            if first_gap is not None:break # do not jump over a gap to another ledge
+            last=q;run+=1;continue
+        if last is None:
+            failures.append({"distance":d,"checks":checks})
+            if d>=8:break
+            continue
+        if first_gap is None:first_gap=d
+        failures.append({"distance":d,"checks":checks})
+        gap_streak=gap_streak+1 if drop else 0
+        # Partial footprint loss at the lip is expected. Prove actual open
+        # space beyond the lip, rather than calling a blocked ceiling a gap.
+        if gap_streak>=3 and d-first_gap<=s.field.p["bridgePolicy"]["edgeGapCheckStuds"]:
+            return last,{"supportStations":run,"edgeGapObserved":True,"searchLimit":approach["limit"],
+                         "firstUnsupportedStuds":first_gap,"openDropStations":gap_streak,"method":"fixed_cut_approach"}
+        if d-first_gap>s.field.p["bridgePolicy"]["edgeGapCheckStuds"]:break
+    return last,{"supportStations":run,"edgeGapObserved":False,"searchLimit":approach["limit"],
+                 "firstUnsupportedStuds":first_gap,"openDropStations":gap_streak,"method":"fixed_cut_approach","failureExamples":failures[:4]}
+
 def bridge_report(s,p,nodes,bridges):
     landmarks={i["id"]:i for i in p["pillars"]+p["islands"]}
     def limit(id):
@@ -98,7 +125,9 @@ def bridge_report(s,p,nodes,bridges):
     rows=[]
     for b in bridges:
         a,c=b["a"],b["b"];o,t=nodes[a],nodes[c]
-        x,ax=landing(s,o,t,limit(a));z,zx=landing(s,t,o,limit(c))
+        ap=s.field.approaches.get(b["id"]+":a");bp=s.field.approaches.get(b["id"]+":b")
+        x,ax=fixed_landing(s,ap) if ap else landing(s,o,t,limit(a))
+        z,zx=fixed_landing(s,bp) if bp else landing(s,t,o,limit(c))
         row={"id":b["id"],"a":a,"b":c,"landingA":ax,"landingB":zx,"accepted":False}
         if x is None or z is None:
             row["reason"]="missing_supported_landing";rows.append(row);continue
@@ -109,8 +138,14 @@ def bridge_report(s,p,nodes,bridges):
         # Straight/slightly sagging authored deck envelope, not a physical
         # rope simulation. Probe interior every <=4 studs at three widths.
         n=math.ceil(length/4);sag=min(16,length*.008);points=[];blocked=[]
+        shore=min(24/length,.12)
         for j in range(n+1):
-            t=j/n;q=x+(z-x)*t;q[1]-=4*sag*t*(1-t);points.append(q.tolist())
+            t=j/n;q=x+(z-x)*t
+            # Horizontal shore transitions avoid dipping the deck into the
+            # lip immediately after departing a supported landing.
+            u=max(0,min(1,(t-shore)/(1-2*shore)))
+            q[1]=x[1]+(z[1]-x[1])*u-4*sag*u*(1-u)
+            points.append(q.tolist())
             if j==0 or j==n:continue
             for w in (-6,0,6):
                 for h in (2,6,10,14):
@@ -206,5 +241,7 @@ def run(out,baseline):
       "fullWorldCoverage":False,"physicalTraversalVerified":False,"engineVerified":False,
       "clientVerified":False,"publicationAuthorized":False,"elapsedSeconds":round(time.perf_counter()-start,3)}
     write(out/"receipt.json",report);print("L1_ROUTE_SURVEY",json.dumps(report,sort_keys=True),flush=True)
+    print("L1_ROUTE_FAILURES",json.dumps([r for r in rr if r["failures"]],sort_keys=True),flush=True)
+    print("L1_BRIDGE_RESULTS",json.dumps([{k:v for k,v in r.items() if k not in ("deckCenterline","blockedExamples")} for r in br],sort_keys=True),flush=True)
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);a.add_argument("--baseline",type=Path,required=True);args=a.parse_args();run(args.out,args.baseline)
