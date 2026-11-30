@@ -702,3 +702,14 @@ jobs:
           path: dist/l1-route-survey/
           retention-days: 30
           if-no-files-found: error
+
+      - name: Require route and bridge design acceptance after retaining diagnostics
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("dist/l1-route-survey/receipt.json").read_text())
+          assert r["plannedRouteProbes"]==1386 and r["unknownRouteProbes"]==0
+          assert r["packetArchiveVerified"] and r["previewRegionParity"]["equal"]
+          assert r["designGatePassed"], f"Design rejected: {r['failedRouteProbes']} route probes, {r['bridgeRejected']} bridges"
+          PY
