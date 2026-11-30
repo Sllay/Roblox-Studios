@@ -18,6 +18,7 @@ from l1_certification import name
 from l1_native_ecology import props,vector
 
 FIELD="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc"
+ENDPOINT_EPS=1e-9
 WIDTH=12
 THICK=.8
 MAX_SECTION=24
@@ -63,10 +64,32 @@ def section_ranges(points):
             j+=1
         rows.append((i,j));i=j
     return rows
+def canonical_centerline(row):
+    points=np.array(row["deckCenterline"],dtype=float,copy=True)
+    need(points.ndim==2 and points.shape[1]==3 and len(points)>2 and np.isfinite(points).all(),"Invalid surveyed centerline")
+    ends=np.array([row["start"],row["end"]],dtype=float)
+    need(ends.shape==(2,3) and np.isfinite(ends).all(),"Invalid surveyed endpoints")
+    error=float(np.max(np.abs(points[[0,-1]]-ends)))
+    # Strict absolute tolerance: no relative tolerance increasing with world
+    # coordinates. Only canonicalize floating-point interpolation roundoff.
+    need(error<=ENDPOINT_EPS,f"Endpoint drift: {error} studs")
+    points[0]=ends[0];points[-1]=ends[1]
+    return points,error
+
+def endpoint_regression():
+    row={"start":[1000.,-1200.,0.],"end":[-800.,-1400.,1500.],
+         "deckCenterline":[[1000.,-1200.,0.],[100.,-1300.,750.],[-800.+1e-13,-1400.,1500.]]}
+    p,e=canonical_centerline(row)
+    need(e>0 and p[-1].tolist()==row["end"] and p[1].tolist()==row["deckCenterline"][1],"Canonical endpoint regression")
+    row["deckCenterline"][-1][0]+=.00001
+    try:canonical_centerline(row)
+    except ValueError as exc:need("Endpoint drift" in str(exc),"Unexpected regression error")
+    else:raise ValueError("Real endpoint drift accepted")
+    return True
+
 def compile_bridge(row):
-    points=np.asarray(row["deckCenterline"],dtype=float)
-    need(row["accepted"] and row["blockedProbes"]==0 and len(points)>2,"Unapproved span")
-    need(np.allclose(points[0],row["start"]) and np.allclose(points[-1],row["end"]),"Endpoint drift")
+    points,error=canonical_centerline(row)
+    need(row["accepted"] and row["blockedProbes"]==0,"Unapproved span")
     parts=[];segments=[];walk=0.;next_post=0.
     for i,(lo,hi) in enumerate(section_ranges(points)):
         a,b=points[lo],points[hi];r=frame(a,b);right,up,back=r.T
@@ -92,7 +115,7 @@ def compile_bridge(row):
     r=frame(points[-2],points[-1])
     for sign in (-1,1):
         parts.append(native_part(f"EndPost{sign}",points[-1]+r[:,0]*(sign*5.55)+UP*1.7,[.9,3.8,.9],np.eye(3),"post"))
-    return parts,segments
+    return parts,segments,error
 
 def inspect_parts(s,parts,segments,row):
     """Probe the actual model's walking/rail volume, not just its centerline.
@@ -225,6 +248,7 @@ def preview(rows,out):
     img.save(out/"bridge-elevations.png")
 
 def run(source,out):
+    need(endpoint_regression(),"Endpoint regression")
     receipt=json.loads((source/"receipt.json").read_text());rows=json.loads((source/"bridge-survey.json").read_text())
     need(receipt["fieldDigest"]==FIELD and receipt["designGatePassed"] and receipt["verifiedOpenEndpoints"]==16 and receipt["passedRouteProbes"]==1386,"Incorrect survey baseline")
     p=json.loads(PLAN.read_text());nodes,routes,bridges,design=audit(p);field=Field(p,nodes,routes)
@@ -234,9 +258,9 @@ def run(source,out):
     models=[];proof=[]
     try:
         for row in rows:
-            parts,segs=compile_bridge(row);models.append((row["id"],parts))
+            parts,segs,error=compile_bridge(row);models.append((row["id"],parts))
             report=inspect_parts(s,parts,segs,row)
-            proof.append({"id":row["id"],"parts":len(parts),**report})
+            proof.append({"id":row["id"],"parts":len(parts),"endpointRoundoffStuds":error,**report})
     finally:s.close()
     tree=model_tree(models);count=sum(len(parts) for _,parts in models)
     # Real parts are split into bounded owner groups; no whole-bridge atomic streaming.
@@ -246,7 +270,7 @@ def run(source,out):
     coverage=cover_bridge_regions(field,tree,rows,out,s.cache)
     preview(rows,out)
     report={"schemaVersion":1,"fieldDigest":FIELD,"sourceSurveyDigest":digest(receipt),"bridgeCount":8,
-        "nativeParts":count,"regions":len(tree["Children"]),"maxRegionParts":max(len(g["Children"]) for g in tree["Children"]),
+        "nativeParts":count,"endpointRoundoffMaxStuds":max(r["endpointRoundoffStuds"] for r in proof),"endpointRegressionPassed":True,"regions":len(tree["Children"]),"maxRegionParts":max(len(g["Children"]) for g in tree["Children"]),
         "maxSectionStuds":MAX_SECTION,"maxCenterlineDeviation":MAX_ERROR,"nativeModel":compiled,
         "blockedWalkingSamples":sum(r["blockedWalkingSamples"] for r in proof),
         "deepDeckBodyOverlapSamples":sum(r["deepDeckBodyOverlapSamples"] for r in proof),
