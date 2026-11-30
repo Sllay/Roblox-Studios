@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-regional-candidate",
+  "checkpoint": "T1-R15-route-survey-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-regional-candidate",
+    "lastCheckpoint": "T1-R15-route-survey-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar pacotes regionais de escultura, seams, cortes inversíveis e probes reais de ocupação; corrigir falhas de apoio/clearance antes de expandir cobertura e de construir pontes. Não publicar.",
+    "nextAction": "Validar survey dos 1386 probes e 8 pontes; corrigir rejeições reais de suporte/clearance e revisar cortes. Expandir terreno regional antes de arte; sem publicação.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1149,7 +1149,26 @@
       "bridgeSurveyVerified": false,
       "engineVerified": false,
       "clientVerified": false,
-      "publicationAuthorized": false
+      "publicationAuthorized": false,
+      "regionalPass": {
+        "commit": "74c7c662580ca15b33f005a0b906f48ed98dc329",
+        "mergeCommit": "6906a87be7a70e2b843d8f664c035290ed480b62",
+        "runs": [
+          46327406577,
+          46327406587
+        ],
+        "jobsPassed": 18,
+        "regions": 48
+      },
+      "routeSurvey": {
+        "status": "ci_pending",
+        "plannedRouteProbes": 1386,
+        "bridgeIntents": 8,
+        "blockStuds": 32,
+        "archiveReadbackRequired": true,
+        "previewRegionParityRequired": true,
+        "fullWorldCoverage": false
+      }
     }
   },
   "blockers": [
