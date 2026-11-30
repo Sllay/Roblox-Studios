@@ -5822,14 +5822,12 @@
           ],
           "additionalProperties": false
         },
-        "components": [
-          "games/maps/light-in-the-abyss/game/tests/l1_world_coverage.py"
-        ],
+        "components": [],
         "workflows": [
           ".github/workflows/abyss-l1-world-coverage.yml"
         ],
         "reuseReview": {
-          "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação.",
+          "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação. Orquestração específica do mapa permanece em game/tests; o workflow abyss-l1-world-coverage.yml é registrado aqui. O registro de componentes aceita somente tools/.",
           "compared": [
             "world.spatial_core",
             "terrain.volume_sculpt",
