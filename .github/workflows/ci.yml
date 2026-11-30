@@ -712,4 +712,6 @@ jobs:
           assert r["plannedRouteProbes"]==1386 and r["unknownRouteProbes"]==0
           assert r["packetArchiveVerified"] and r["previewRegionParity"]["equal"]
           assert r["designGatePassed"], f"Design rejected: {r['failedRouteProbes']} route probes, {r['bridgeRejected']} bridges"
+          assert r["verifiedOpenEndpoints"]==16 and all(r["landingRegression"].values())
+          assert r["fieldDigest"]=="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc", "This landing-only correction must preserve the reviewed field"
           PY
