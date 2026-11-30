@@ -1,0 +1,62 @@
+name: Abyss L1 progressive regional package
+on:
+  pull_request:
+    paths:
+      - 'games/maps/light-in-the-abyss/game/tests/l1_regional_package.py'
+      - 'games/maps/light-in-the-abyss/game/tests/l1_*materializer*.luau'
+      - '.github/workflows/abyss-l1-regional-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-regional-package-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0
+      - run: bash tools/install-luau.sh
+      - name: Compile isolated native adapter and test reusable writer in portable Luau VM
+        run: |
+          luau-compile --null games/maps/light-in-the-abyss/game/tests/l1_progressive_materializer.luau
+          luau-compile --null games/maps/light-in-the-abyss/game/tests/l1_studio_materializer_adapter.luau
+          luau games/maps/light-in-the-abyss/game/tests/l1_progressive_materializer_test.luau
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-world-coverage
+          path: dist/coverage-source
+          run-id: 46342177798
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: dist/coverage-shards
+          run-id: 46342177798
+          github-token: ${{ github.token }}
+      - name: Verify all 16 source shards and encode exact bounded spatial pages
+        run: python games/maps/light-in-the-abyss/game/tests/l1_regional_package.py --source dist/coverage-source --shards dist/coverage-shards --out dist/l1-regional-package
+      - name: Verify full-world manifest and non-publication contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("dist/l1-regional-package/manifest.json").read_text())
+          assert p["owners"]==114688 and p["knownCells"]==3758096384
+          assert len(p["pages"])==2048 and sum(x["rows"] for x in p["pages"])==p["owners"]
+          assert p["counts"]=={"air":20811,"sampled":8069,"solid":85808}
+          assert p["bridgeModel"]["parts"]==3356 and p["maxCellsPerWrite"]==32768
+          assert not p["nativeTerrainMaterialized"] and not p["publicationAuthorized"]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-regional-package
+          path: dist/l1-regional-package/
+          retention-days: 30
+          if-no-files-found: error

@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-native-benchmark-preflight",
+  "checkpoint": "T1-R15-regional-package-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-native-benchmark-preflight",
+    "lastCheckpoint": "T1-R15-regional-package-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar e integrar dispatcher de execução única autorizado; conferir run nativa separada e journals por modo, sem retry de POST ou save. Analisar resultados e custo antes de materialização.",
+    "nextAction": "Confirmar pacote completo e VM de materialização progressiva. Avaliar estratégia de geração persistida offline/engine e limite de capacidade; não materializar bilhões de células no boot sem prova. Resolver design adicional e validar travessia física, depois R16. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1312,7 +1312,7 @@
         "publicationAuthorized": false
       },
       "nativeBenchmark": {
-        "status": "authorized_dispatch_pending",
+        "status": "verified_engine_bounded_lab",
         "workflow": ".github/workflows/abyss-l1-native-benchmark.yml",
         "readVersion": 3,
         "modes": [
@@ -1325,12 +1325,57 @@
         "sourcePayloadSha256": "009f0d10c5a12a42200e6ed60663683091e2c9c8c596163b3673fd0ba6089e5f",
         "saved": false,
         "published": false,
-        "engineExecuted": false,
+        "engineExecuted": true,
         "preflightRun": 46342177898,
         "materializationPlanArtifact": 15342408886,
         "approvedImplementation": "052f0f2303f14ddc151fa201de12023a1e4baec0",
         "explicitUnsavedLabConfirmed": true,
-        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml"
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml",
+        "run": 46346227972,
+        "dispatchRun": 46346198464,
+        "artifacts": {
+          "split": 15343679030,
+          "grouped": 15344660610,
+          "mixed": 15343704422
+        },
+        "testedCells": 557056,
+        "maxSolidError": 0,
+        "allRestored": true,
+        "terrainMemoryReliable": false,
+        "measurementsMs": {
+          "split": {
+            "prepare": 2.773,
+            "write": 4.259,
+            "readback": 49.867,
+            "restoreAndVerify": 40.436
+          },
+          "grouped": {
+            "prepare": 21.165,
+            "write": 4.865,
+            "readback": 54.521,
+            "restoreAndVerify": 63.946
+          },
+          "mixed": {
+            "prepare": 6.199,
+            "write": 1.138,
+            "readback": 12.422,
+            "restoreAndVerify": 15.947
+          }
+        }
+      },
+      "regionalPackage": {
+        "status": "ci_pending",
+        "sourceRun": 46342177798,
+        "sourceArtifactId": 15342064148,
+        "plannedPages": 2048,
+        "plannedOwners": 114688,
+        "maxCellsPerWrite": 32768,
+        "bufferReuse": true,
+        "explicitAir": true,
+        "standaloneStudioAdapter": true,
+        "activeBootIntegrated": false,
+        "nativeTerrainMaterialized": false,
+        "publicationAuthorized": false
       }
     }
   },
