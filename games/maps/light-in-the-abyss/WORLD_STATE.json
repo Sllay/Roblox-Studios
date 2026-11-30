@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-native-bridges-candidate",
+  "checkpoint": "T1-R15-dry-coverage-verified-materialization-plan",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-native-bridges-candidate",
+    "lastCheckpoint": "T1-R15-dry-coverage-verified-materialization-plan",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar modelos com transições locais, 48 colunas de apoio, zero colisões, grade e readback. Campo e XZ preservados. Não publicar antes de cobertura e revisão visual.",
+    "nextAction": "Confirmar CI geral do PR71 após correção de registro e regressão de partição. Reusar cobertura aprovada; depois benchmark nativo limitado em sessão isolada e estratégia de materialização/restore. Revisar conexões/perfurações pendentes com novo digest se alterar campo. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1197,7 +1197,7 @@
         }
       },
       "nativeBridges": {
-        "status": "shore_transition_ci_pending",
+        "status": "verified_offline",
         "modelCount": 8,
         "ownerRegionStuds": 128,
         "maxSectionStuds": 24,
@@ -1238,7 +1238,69 @@
           "requiredBearingColumns": 48,
           "fieldPreserved": true,
           "independentArchivedProbeTest": "zero_known_blocked_walking_zero_unknown_walking"
+        },
+        "finalPass": {
+          "head": "2cf411b002b614f3d22a491e096d3fecb8af981b",
+          "merge": "f95650d37537b23744c0a2af142d851b0f5dae9e",
+          "runs": [
+            46337502194,
+            46337502157
+          ],
+          "artifactId": 15340292858,
+          "parts": 3356,
+          "bridges": 8,
+          "bearingColumns": 48,
+          "blockedWalking": 0,
+          "deepOverlap": 0,
+          "regions": 201,
+          "knownCells": 6586368,
+          "modelSha256": "8deac4144a53686ca2d978e14af14e6fab7326bc09b994d7114c48261171e65a"
         }
+      },
+      "fullDryCoverage": {
+        "status": "verified_offline",
+        "fieldDigest": "f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc",
+        "plannedOwners": 114688,
+        "plannedCells": 3758096384,
+        "shards": 16,
+        "baselineRun": 46337502194,
+        "baselineArtifacts": [
+          15341016457,
+          15340292858
+        ],
+        "fullWorldCoverage": true,
+        "nativeTerrainMaterialized": false,
+        "publicationAuthorized": false,
+        "fullDryVoxelCoverage": true,
+        "regions": 114688,
+        "knownCells": 3758096384,
+        "unknownCells": 0,
+        "counts": {
+          "air": 20811,
+          "solid": 85808,
+          "sampled": 8069
+        },
+        "ciRun": 46338868760,
+        "artifactId": 15341535733,
+        "indexDigest": "33c57ed0d353c7183a925f3501acddf01f101caddf694d075dfb3db215200cea",
+        "previousRegionsVerified": 241,
+        "haloProofs": 30,
+        "uniformAudits": 140,
+        "maxShardRssKiB": 85144,
+        "compressedSampledBytes": 18263018,
+        "registryFix": "bfcd67bffd92f1fe072c3a07e33ebacbde5c1da8"
+      },
+      "materializationPlan": {
+        "status": "candidate_ci_pending",
+        "uniformSolidOperations": 11449,
+        "sampledOperations": 8069,
+        "totalOperations": 19518,
+        "individualNonAirOwners": 93877,
+        "maxCellsPerWrite": 262144,
+        "emptyBaselineRequired": true,
+        "nativeMemoryMeasured": false,
+        "nativeTerrainMaterialized": false,
+        "publicationAuthorized": false
       }
     }
   },

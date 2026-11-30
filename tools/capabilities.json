@@ -105,7 +105,8 @@
         },
         "components": [],
         "workflows": [
-          ".github/workflows/abyss-rc01-staging-sync.yml", ".github/workflows/abyss-l1-r13-staging-sync.yml"
+          ".github/workflows/abyss-rc01-staging-sync.yml",
+          ".github/workflows/abyss-l1-r13-staging-sync.yml"
         ],
         "reuseReview": {
           "reason": "RC01 wrapper dispatches the existing official Scene Sync workflow with exact staging identity, record=true; no Roblox credentials or Place writes in wrapper.",
@@ -5822,9 +5823,11 @@
           "additionalProperties": false
         },
         "components": [],
-        "workflows": [],
+        "workflows": [
+          ".github/workflows/abyss-l1-world-coverage.yml"
+        ],
         "reuseReview": {
-          "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação.",
+          "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação. Orquestração específica do mapa permanece em game/tests; o workflow abyss-l1-world-coverage.yml é registrado aqui. O registro de componentes aceita somente tools/.",
           "compared": [
             "world.spatial_core",
             "terrain.volume_sculpt",
@@ -6429,7 +6432,8 @@
         },
         "components": [],
         "workflows": [
-          ".github/workflows/abyss-rc01-playable-release.yml", ".github/workflows/abyss-l1-staging-release.yml"
+          ".github/workflows/abyss-rc01-playable-release.yml",
+          ".github/workflows/abyss-l1-staging-release.yml"
         ],
         "reuseReview": {
           "reason": "Reuses workspace build, deploy target validation, Scene Sync, CAS and existing journal. No second publisher or remote restore tool. RC01 narrowly scoped test preview adapter reuses transport, Scene Sync, native probe and immutable version backup; legacy guard stays blocked.",
