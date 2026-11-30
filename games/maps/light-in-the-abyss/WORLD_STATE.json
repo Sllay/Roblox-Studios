@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar survey dos 1386 probes e 8 pontes; corrigir rejeições reais de suporte/clearance e revisar cortes. Expandir terreno regional antes de arte; sem publicação.",
+    "nextAction": "Confirmar gate estrito 1386/1386 probes e 8/8 pontes; revisar falhas detalhadas e cortes orgânicos; sem publicação até cobertura e arte.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1161,12 +1161,15 @@
         "regions": 48
       },
       "routeSurvey": {
-        "status": "ci_pending",
+        "status": "correction_ci_pending",
+        "previousRun": 46328703235,
+        "previousArtifactId": 15336184804,
+        "previousPassed": 1357,
+        "previousFailed": 29,
+        "previousBridgeAccepted": 2,
         "plannedRouteProbes": 1386,
         "bridgeIntents": 8,
-        "blockStuds": 32,
-        "archiveReadbackRequired": true,
-        "previewRegionParityRequired": true,
+        "strictDesignGate": true,
         "fullWorldCoverage": false
       }
     }
