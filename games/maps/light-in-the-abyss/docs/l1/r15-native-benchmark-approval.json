@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "approved": true,
+  "authorization": "User replied Prossiga directly to explicit request for three disposable staging tests with restoration and no publication.",
+  "version": 3,
+  "universeId": "10769712427",
+  "placeId": "85688010648427",
+  "modes": [
+    "split",
+    "grouped",
+    "mixed"
+  ],
+  "approvedImplementation": "052f0f2303f14ddc151fa201de12023a1e4baec0",
+  "saveAuthorized": false,
+  "publicationAuthorized": false,
+  "replayAuthorized": false
+}
