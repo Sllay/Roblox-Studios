@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-route-survey-candidate",
+  "checkpoint": "T1-R15-native-bridges-candidate",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-route-survey-candidate",
+    "lastCheckpoint": "T1-R15-native-bridges-candidate",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar CI do levantamento de borda com campo f8cbc346 preservado, 1386 probes, 8 pontes e 16 extremidades abertas. Reavaliar visual e cobertura regional antes de publicar.",
+    "nextAction": "Validar modelos com transições locais, 48 colunas de apoio, zero colisões, grade e readback. Campo e XZ preservados. Não publicar antes de cobertura e revisão visual.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1161,7 +1161,7 @@
         "regions": 48
       },
       "routeSurvey": {
-        "status": "landing_only_revalidation_pending",
+        "status": "verified_offline",
         "previousRun": 46333443448,
         "previousArtifactId": 15339211686,
         "previousPassed": 1386,
@@ -1179,7 +1179,66 @@
         "bridgeIntents": 8,
         "requiredOpenEndpoints": 16,
         "strictDesignGate": true,
-        "fullWorldCoverage": false
+        "fullWorldCoverage": false,
+        "finalPass": {
+          "commit": "642aba73a189a8066f2862bc4a39dccb7e06373c",
+          "mergeCommit": "88d8afad87f2bab1741457805f941a09bcbefbcc",
+          "runs": [
+            46334604226,
+            46334609626,
+            46334609628
+          ],
+          "artifactId": 15339761736,
+          "passedRouteProbes": 1386,
+          "bridgeAccepted": 8,
+          "verifiedOpenEndpoints": 16,
+          "designGatePassed": true,
+          "knownCells": 1238016
+        }
+      },
+      "nativeBridges": {
+        "status": "shore_transition_ci_pending",
+        "modelCount": 8,
+        "ownerRegionStuds": 128,
+        "maxSectionStuds": 24,
+        "maxCurveDeviationStuds": 0.08,
+        "maxPartBudget": 4800,
+        "fullWorldCoverage": false,
+        "physicalTraversalVerified": false,
+        "publicationAuthorized": false,
+        "previousRun": 46336397266,
+        "diagnosis": {
+          "surveyArtifactId": 15340115582,
+          "endpointMismatchCount": 4,
+          "maxEndpointErrorStuds": 1.1368683772161603e-13,
+          "absoluteToleranceStuds": 1e-9,
+          "partialArchiveWalkingBlocked": 10,
+          "walkingUnknown": 9,
+          "deepBodyUnknown": 349,
+          "fieldPreserved": true
+        },
+        "previousModel": {
+          "artifactId": 15340440800,
+          "parts": 3327,
+          "regions": 201,
+          "knownCells": 6586368,
+          "readback": true,
+          "blockedWalkingSamples": 10,
+          "deepOverlap": 0
+        },
+        "transitionDiagnosis": {
+          "surveyArtifactId": 15340186540,
+          "expectedLifts": {
+            "b-pillar-south:b": 3,
+            "b-pillar-crossing:a": 2,
+            "b-pillar-east:b": 6
+          },
+          "blendStuds": 32,
+          "maxLiftStuds": 8,
+          "requiredBearingColumns": 48,
+          "fieldPreserved": true,
+          "independentArchivedProbeTest": "zero_known_blocked_walking_zero_unknown_walking"
+        }
       }
     }
   },

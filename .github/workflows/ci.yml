@@ -715,3 +715,44 @@ jobs:
           assert r["verifiedOpenEndpoints"]==16 and all(r["landingRegression"].values())
           assert r["fieldDigest"]=="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc", "This landing-only correction must preserve the reviewed field"
           PY
+
+  l1-native-bridges:
+    needs: l1-route-survey
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-route-survey
+          path: dist/l1-route-survey
+      - name: Compile native bridge structures and complete owner regions
+        run: python games/maps/light-in-the-abyss/game/tests/l1_bridge_structures.py --source dist/l1-route-survey --out dist/l1-native-bridges
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l1-native-bridges
+          path: dist/l1-native-bridges/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Require native model readback and sampled geometry acceptance
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('dist/l1-native-bridges/receipt.json').read_text())
+          assert r['bridgeCount']==8 and r['nativeModel']['geometryReadback']
+          assert r['nativeParts']==r['nativeModel']['parts']<=4800
+          assert r['endpointRegressionPassed'] and r['endpointRoundoffMaxStuds']<=1e-9
+          assert r['initialBlockedWalkingSamples']==10 and r['adjustedLandings']==3
+          assert r['verifiedBearingColumns']==48 and r['maxLandingLiftStuds']<=8
+          assert all(b['maxModelGrade']<=0.5 for b in r['bridges'])
+          assert r['regionalCoverage']['archiveVerified'] and r['regionalCoverage']['allModelOwnerRegionsCovered']
+          assert not r['blockedWalkingSamples'] and not r['deepDeckBodyOverlapSamples'], r['bridges']
+          assert not r['runtimePhysicsVerified'] and not r['publicationAuthorized']
+          PY

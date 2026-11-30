@@ -392,13 +392,16 @@
         "checkpoints/T1-R15.md",
         "../game/tests/l1_regional_sculpt.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46327406587",
-        "../game/tests/l1_route_survey.py"
+        "../game/tests/l1_route_survey.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46334604226",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46334604226/artifacts/15339761736",
+        "../game/tests/l1_bridge_structures.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "route_survey_ci_pending",
+        "native_bridge_model_ci_pending",
         "regional_coverage_partial",
-        "bridge_and_route_acceptance_pending",
+        "full_route_physical_traversal_unverified",
         "art_review_pending"
       ],
       "runtimeNotApplicable": false
