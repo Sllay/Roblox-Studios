@@ -12,7 +12,7 @@ from spatial_core import canonical,digest,need,radial_profile_radius,contains
 from terrain_compiler import compile_sampled_region,decode,compare,patch,apply_patch,coord_index,channel_stats
 from world_observatory import Volume, section, COLORS, AIR
 
-VERSION="l1-regional-sculpt-v1"
+VERSION="l1-regional-sculpt-v2"
 SIDE=128
 HALO=8
 def write(p,v):p.write_bytes(canonical(v)+b"\n")
@@ -25,7 +25,7 @@ def rough(x,y,z):
            +2*np.sin(x/9+y/17+z/13))
 class Field:
     def __init__(self,p,nodes,routes,caves=True):
-        self.p=p;self.nodes=nodes;self.routes=routes;self.segments={};self.caves=[]
+        self.p=p;self.nodes=nodes;self.routes=routes;self.segments={};self.caves=[];self.approaches={}
         self.dep=digest({"operatorVersion":VERSION,"plan":p,"routes":routes,"caves":caves})
         for route in routes:
             for a,b in zip(route["points"],route["points"][1:]):self.add(a,b,14,24,"trail")
@@ -36,6 +36,24 @@ class Field:
                 points=[a-v*10,a+v*66,a+v*128+lateral*42,a+v*170+lateral*86]
                 self.caves.append({"id":name+"-gallery","points":[v.tolist() for v in points]})
                 for l,r in zip(points,points[1:]):self.add(l,r,15,26,"gallery")
+        # Access corridors are cut only in the existing mass. They do not
+        # create decks, fill gaps, or change the surrounding macro silhouette.
+        island_by_id={i["id"]:i for i in p["islands"]}
+        for bridge in p["bridgeIntents"]:
+            for end,other in (("a","b"),("b","a")):
+                name=bridge[end];origin=np.array(nodes[name],dtype=float)
+                target=np.array(nodes[bridge[other]],dtype=float)
+                v=target-origin;v[1]=0;distance=float(np.linalg.norm(v));v/=distance
+                island=island_by_id.get(name)
+                if island:
+                    limit=min(max(island["radii"])*1.5,distance*.4)
+                    origin[1]-=p["bridgePolicy"]["islandApproachFloorOffset"]
+                elif name.startswith("t"):
+                    limit=min(p["bridgePolicy"]["wallApproachMax"],distance*.65)
+                else:continue
+                stop=origin+v*limit
+                self.add(origin,stop,16,26,"bridge-approach")
+                self.approaches[bridge["id"]+":"+end]={"origin":origin.tolist(),"direction":v.tolist(),"limit":float(limit),"sourceNode":name}
     def add(self,a,b,width,height,kind):
         a,b=np.asarray(a,float),np.asarray(b,float)
         lo=np.minimum(a,b)-[width,4,width];hi=np.maximum(a,b)+[width,height+4,width]
@@ -206,7 +224,7 @@ def run(out):
     report={"schemaVersion":1,"designDigest":design["designDigest"],"fieldDigest":field.dep,
       "regionsCompiled":len(rows),"knownCells":sum(r["voxels"] for r in rows),"worldCells":design["denseGridCellsAvoided"],
       "fullCoverage":False,"seams":seams,"reversibleSubtractionVerified":True,"removedOrReducedVoxels":len(delta["changes"]),
-      "routeProbes":{k:v for k,v in probes.items() if k!="failures"},"caveIntents":field.caves,
+      "routeProbes":{k:v for k,v in probes.items() if k!="failures"},"caveIntents":field.caves,"bridgeApproachCuts":field.approaches,
       "landmarkProbes":{"total":len(landmarks),"passed":sum(r["verified"] for r in landmarks),"failed":[r["id"] for r in landmarks if not r["verified"]]},
       "physicalTraversalVerified":False, "allSampledRoutesPassed":probes["failed"]==0,
       "elapsedOfflineSeconds":round(time.perf_counter()-start,3),"regions":rows,
