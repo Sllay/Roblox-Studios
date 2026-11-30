@@ -1,0 +1,76 @@
+name: Abyss L1 complete dry regional coverage
+on:
+  pull_request:
+    paths:
+      - 'games/maps/light-in-the-abyss/game/tests/l1_world_coverage.py'
+      - '.github/workflows/abyss-l1-world-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-world-coverage-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  coverage:
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - name: Compile exact bounded shard
+        id: shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          label=$(printf '%02d' "$SHARD")
+          echo "label=$label" >> "$GITHUB_OUTPUT"
+          python games/maps/light-in-the-abyss/game/tests/l1_world_coverage.py shard --index "$SHARD" --out "dist/coverage-$label"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ steps.shard.outputs.label }}
+          path: dist/coverage-${{ steps.shard.outputs.label }}/
+          retention-days: 30
+          if-no-files-found: error
+  aggregate:
+    needs: coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: dist/coverage
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-regional-sculpt
+          path: dist/baseline
+          run-id: 46337502194
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-native-bridges
+          path: dist/bridges
+          run-id: 46337502194
+          github-token: ${{ github.token }}
+      - name: Verify complete nonoverlapping ownership and exact prior model/region digests
+        run: python games/maps/light-in-the-abyss/game/tests/l1_world_coverage.py aggregate --source dist/coverage --baseline dist/baseline --bridges dist/bridges --out dist/l1-world-coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-world-coverage
+          path: dist/l1-world-coverage/
+          retention-days: 30
+          if-no-files-found: error
