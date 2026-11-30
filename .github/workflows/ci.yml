@@ -679,3 +679,26 @@ jobs:
           path: dist/l1-regional-sculpt/
           retention-days: 30
           if-no-files-found: error
+
+  l1-route-survey:
+    needs: l1-regional-sculpt
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-regional-sculpt
+          path: dist/l1-regional-sculpt
+      - name: Survey every planned trail probe and bridge envelope
+        run: python games/maps/light-in-the-abyss/game/tests/l1_route_survey.py --baseline dist/l1-regional-sculpt --out dist/l1-route-survey
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-route-survey
+          path: dist/l1-route-survey/
+          retention-days: 30
+          if-no-files-found: error
