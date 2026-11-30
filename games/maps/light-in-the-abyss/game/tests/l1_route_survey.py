@@ -1,0 +1,178 @@
+"""R15 complete planned probe coverage and bridge landing/span survey.
+Exact native-channel packets for bounded 32-stud blocks, no full-world allocation.
+A survey may reject a design; successful execution does not approve rejected routes.
+"""
+from __future__ import annotations
+import argparse, gzip, json, math, time
+from collections import Counter
+from pathlib import Path
+import numpy as np
+from PIL import Image,ImageDraw
+from l1_level_design import PLAN,audit,metrics
+from l1_regional_sculpt import Field,write,native_cell,scalar
+from terrain_compiler import compile_sampled_region,decode,coord_index
+from spatial_core import canonical,digest,need,contains
+
+BLOCK=32
+class Survey:
+    def __init__(self,field,out):
+        self.field=field;self.cache={};self.rows=[];self.out=out
+        self.archive=gzip.GzipFile(filename="",fileobj=out.open("wb"),mode="wb",mtime=0)
+    def close(self):
+        self.archive.close()
+    def cell(self,p):
+        p=tuple(float(v) for v in p)
+        k=tuple(math.floor(v/BLOCK) for v in p)
+        if k not in self.cache:
+            b=tuple(v*BLOCK for v in k)+tuple((v+1)*BLOCK for v in k)
+            need(contains(self.field.p["bounds"],b),"Survey outside world envelope")
+            packet=compile_sampled_region(self.field.p["worldId"],b,
+                lambda x,y,z:self.field.sample(x,y,z,b),{"field":self.field.dep,"surveyBlock":list(k)})
+            raw=decode(packet)
+            self.cache[k]=(packet,raw)
+            self.rows.append({"key":list(k),"packetDigest":packet["packetDigest"],"payloadSha256":packet["payloadSha256"]})
+            self.archive.write(canonical(packet)+b"\n")
+        packet,raw=self.cache[k]
+        return native_cell(packet,p,raw)[1]
+    def support(self,p,lateral):
+        rows=[]
+        for w in (-8,0,8):
+            q=np.asarray(p)+lateral*w
+            values=[self.cell(q+[0,h,0]) for h in (-10,-6,6,10,14)]
+            rows.append({"side":w,"occupancies":values,"pass":min(values[:2])>=128 and max(values[2:])<=64})
+        return rows
+
+def unit_xz(a,b):
+    v=np.asarray(b,float)-a;v[1]=0
+    n=np.linalg.norm(v);need(n>1e-6,"Degenerate XZ direction")
+    return v/n
+def lateral(v):return np.array([-v[2],0,v[0]])
+def routes_report(s,routes):
+    rows=[]
+    for r in routes:
+        points=r["points"];checks=[]
+        for i in (32,64,96,128,160,192,224):
+            q=np.asarray(points[i],float);v=unit_xz(np.asarray(points[i-1]),points[i+1])
+            for c in s.support(q,lateral(v)):checks.append({"index":i,"position":q.tolist(),**c})
+        failed=[c for c in checks if not c["pass"]]
+        rows.append({"a":r["a"],"b":r["b"],"kind":r["kind"],"probes":len(checks),
+                     "passed":len(checks)-len(failed),"failures":failed})
+    need(len(rows)==66 and sum(r["probes"] for r in rows)==1386,"Complete planned probe count")
+    return rows
+
+def floor_candidate(s,q,lat,nominal_y):
+    # Search the actual field, then validate quantized support across the
+    # full proposed deck footprint; no synthetic platforms or height fudge.
+    for y in sorted(range(math.floor(nominal_y)-24,math.floor(nominal_y)+25,4),key=lambda y:abs(y-nominal_y)):
+        pos=np.array([q[0],y,q[2]],float)
+        if scalar(s.field,pos+[0,-8,0])>=0 or scalar(s.field,pos+[0,10,0])<0:continue
+        check=s.support(pos,lat)
+        if all(r["pass"] for r in check):return pos
+    return None
+
+def landing(s,origin,target,limit):
+    o=np.asarray(origin,float);v=unit_xz(o,target);lat=lateral(v)
+    # Find the furthest contiguous supported landing along the proposed span.
+    # Stop at first gap after support; never hop over terrain obstructions.
+    last=None;gap=False;run=0
+    for d in range(0,int(limit)+1,8):
+        q=o+v*d
+        pos=floor_candidate(s,q,lat,o[1] if last is None else last[1])
+        if pos is None:
+            if last is not None:gap=True;break
+            if d>=16:break
+            continue
+        if last is not None and abs(pos[1]-last[1])>4:break
+        last=pos;run+=1
+    return last,{"supportStations":run,"edgeGapObserved":gap,"searchLimit":limit}
+
+def bridge_report(s,p,nodes,bridges):
+    landmarks={i["id"]:i for i in p["pillars"]+p["islands"]}
+    def limit(id):
+        i=landmarks.get(id)
+        if i is None:return 128
+        return int(1.3*i.get("topRadius",max(i.get("radii",[0]))))
+    rows=[]
+    for b in bridges:
+        a,c=b["a"],b["b"];o,t=nodes[a],nodes[c]
+        x,ax=landing(s,o,t,limit(a));z,zx=landing(s,t,o,limit(c))
+        row={"id":b["id"],"a":a,"b":c,"landingA":ax,"landingB":zx,"accepted":False}
+        if x is None or z is None:
+            row["reason"]="missing_supported_landing";rows.append(row);continue
+        row["start"]=x.tolist();row["end"]=z.tolist()
+        v=unit_xz(x,z);lat=lateral(v);length=math.hypot(z[0]-x[0],z[2]-x[2])
+        if length<24:
+            row["reason"]="span_too_short";rows.append(row);continue
+        # Straight/slightly sagging authored deck envelope, not a physical
+        # rope simulation. Probe interior every <=4 studs at three widths.
+        n=math.ceil(length/4);sag=min(16,length*.008);points=[];blocked=[]
+        for j in range(n+1):
+            t=j/n;q=x+(z-x)*t;q[1]-=4*sag*t*(1-t);points.append(q.tolist())
+            if j==0 or j==n:continue
+            for w in (-6,0,6):
+                for h in (2,6,10,14):
+                    pos=q+lat*w+[0,h,0]
+                    # Cheap continuous field rejection is conservative only
+                    # as a prefilter; every clearance sample gets native data.
+                    occ=s.cell(pos)
+                    if occ>64:blocked.append({"station":j,"side":w,"height":h,"position":pos.tolist(),"occupancy":occ})
+        met=metrics(points);row.update(met)
+        row.update({"spanStuds":round(length,3),"sagStuds":sag,"spanStations":n-1,
+                    "clearanceProbes":(n-1)*12,"blockedProbes":len(blocked),"blockedExamples":blocked[:24],
+                    "deckCenterline":points,"clearanceSampled":True})
+        if not ax["edgeGapObserved"] or not zx["edgeGapObserved"]:row["reason"]="landing_edge_not_established"
+        elif blocked:row["reason"]="terrain_intersection"
+        elif met["maxSampledGrade"]>p["bridgePolicy"]["maxGrade"]:row["reason"]="deck_grade"
+        else:row["accepted"]=True;row["reason"]="sampled_geometry_pass"
+        rows.append(row)
+    return rows
+
+def render(field,out):
+    # Coarse *analytical field* cuts; not engine captures, and not voxel coverage.
+    img=Image.new("RGB",(1280,680),(20,32,42));draw=ImageDraw.Draw(img)
+    for i,z_axis in enumerate((False,True)):
+        q=np.linspace(-4096,4096,512);y=np.linspace(128,-3328,512)
+        # Bounded batches to avoid evaluating every route segment over a plane.
+        result=np.empty((512,512),dtype=bool)
+        for j in range(0,512,8):
+            for k in range(0,512,16):
+                u=q[k:k+16][None,:];v=y[j:j+8][:,None]
+                x,z=(np.zeros_like(u),u) if z_axis else (u,np.zeros_like(u))
+                result[j:j+8,k:k+16]=field.sample(x,v,z)<0
+        rgb=np.empty((512,512,3),np.uint8);rgb[:]=[32,56,72];rgb[result]=[139,144,151]
+        panel=Image.fromarray(rgb).resize((600,540),Image.Resampling.NEAREST)
+        img.paste(panel,(25+i*625,80));draw.text((25+i*625,55),"E-W section" if not z_axis else "N-S section",fill="white")
+    draw.text((25,18),"LIGHT IN THE ABYSS | R15 analytical dry sculpt sections | not engine render",fill="white")
+    draw.text((25,640),"Gray: solid field. Blue: air. No hydrology, vegetation or lighting applied.",fill="white")
+    img.save(out/"sculpt-sections.png")
+
+def run(out):
+    p=json.loads(PLAN.read_text());nodes,routes,bridges,design=audit(p);field=Field(p,nodes,routes)
+    out.mkdir(parents=True,exist_ok=False);start=time.perf_counter()
+    s=Survey(field,out/"survey-packets.jsonl.gz")
+    try:
+        rr=routes_report(s,routes)
+        br=bridge_report(s,p,nodes,bridges)
+    finally:s.close()
+    # Read back the exact stored packets, not just the in-memory cache.
+    with gzip.open(out/"survey-packets.jsonl.gz","rb") as f:
+        observed=[]
+        for line in f:
+            packet=json.loads(line);decode(packet);observed.append(packet["packetDigest"])
+    need(observed==[r["packetDigest"] for r in s.rows],"Survey packet archive mismatch")
+    render(field,out)
+    write(out/"route-survey.json",rr);write(out/"bridge-survey.json",br);write(out/"packet-index.json",s.rows)
+    total=sum(r["probes"] for r in rr);passed=sum(r["passed"] for r in rr)
+    accepted=sum(r["accepted"] for r in br)
+    report={"schemaVersion":1,"fieldDigest":field.dep,"designDigest":design["designDigest"],
+      "plannedRouteProbes":total,"passedRouteProbes":passed,"failedRouteProbes":total-passed,
+      "unknownRouteProbes":0,"routesSampled":len(rr),"routesWithFailures":sum(bool(r["failures"]) for r in rr),
+      "bridgeIntents":len(br),"bridgeAcceptedBySampledSurvey":accepted,"bridgeRejected":len(br)-accepted,
+      "bridgeRejectionReasons":dict(Counter(r["reason"] for r in br if not r["accepted"])),
+      "compiledSurveyBlocks":len(s.rows),"knownCells":len(s.rows)*(BLOCK//4)**3,
+      "packetArchiveVerified":True,"designGatePassed":passed==total and accepted==len(br),
+      "fullWorldCoverage":False,"physicalTraversalVerified":False,"engineVerified":False,
+      "clientVerified":False,"publicationAuthorized":False,"elapsedSeconds":round(time.perf_counter()-start,3)}
+    write(out/"receipt.json",report);print("L1_ROUTE_SURVEY",json.dumps(report,sort_keys=True),flush=True)
+if __name__=="__main__":
+    a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);run(a.parse_args().out)
