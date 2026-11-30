@@ -1,0 +1,47 @@
+name: Abyss L1 R15 approved disposable benchmark dispatch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: abyss-l1-r15-approved-benchmark-dispatch
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify explicit approved scope and unchanged benchmark implementation
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Do not replay a dispatch; reconcile the previous attempt"; exit 2; }
+          git diff --exit-code 052f0f2303f14ddc151fa201de12023a1e4baec0 HEAD -- tools/terrain_native_benchmark.py tools/terrain_native_benchmark.luau .github/workflows/abyss-l1-native-benchmark.yml games/maps/light-in-the-abyss/game/tests/l1_materialization_plan.py games/maps/light-in-the-abyss/deploy.targets.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          target=json.loads(Path("games/maps/light-in-the-abyss/deploy.targets.json").read_text())["environments"]
+          assert target["staging"]["universeId"]=="10769712427"
+          assert target["staging"]["placeIds"]["main"]=="85688010648427"
+          assert target["production"]["universeId"] is None and target["production"]["placeIds"]["main"] is None
+          approval=json.loads(Path("games/maps/light-in-the-abyss/docs/l1/r15-native-benchmark-approval.json").read_text())
+          assert approval["approved"] is True and approval["version"]==3 and approval["modes"]==["split","grouped","mixed"]
+          assert approval["saveAuthorized"] is False and approval["publicationAuthorized"] is False
+          PY
+      - name: One authorized dispatch, no replay or native credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/abyss-l1-native-benchmark.yml"
+          prior=$(gh api "$endpoint/runs?event=workflow_dispatch&per_page=1" --jq '.total_count')
+          test "$prior" = "0" || { echo "A benchmark dispatch already exists; reconcile it instead of submitting another"; exit 2; }
+          gh api --method POST "$endpoint/dispatches" --input - <<'JSON'
+          {"ref":"main","inputs":{"confirm_unsaved_lab":true}}
+          JSON
+          echo "ABYSS_R15_APPROVED_BENCHMARK_DISPATCHED; verify separate workflow result and journals"

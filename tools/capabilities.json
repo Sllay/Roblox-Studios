@@ -5915,7 +5915,8 @@
           "tools/terrain_native_benchmark.luau"
         ],
         "workflows": [
-          ".github/workflows/abyss-l1-native-benchmark.yml"
+          ".github/workflows/abyss-l1-native-benchmark.yml",
+          ".github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml"
         ],
         "reuseReview": {
           "reason": "Reusa cloud_tasks e compile_task; versão pinada, leitura e roundtrip específicos. Não habilita volume_sculpt planejado.",
