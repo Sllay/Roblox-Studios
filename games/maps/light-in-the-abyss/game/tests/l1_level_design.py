@@ -37,7 +37,7 @@ def sample_route(p,m0,m1,a,b,ring=False):
     points=[]
     for k in range(p["trail"]["routeSamples"]+1):
         t=k/p["trail"]["routeSamples"];az=a+(b-a)*t
-        d=level_depth(p,m0,az) if ring else d0+(d1-d0)*t
+        d=level_depth(p,m0 if ring else m0+(m1-m0)*t,az)
         points.append(trail_point(p,d,az))
     return points,metrics(points)
 def audit(p):
@@ -61,12 +61,15 @@ def audit(p):
             need(met["maxSampledGrade"]<=p["trail"]["maxGrade"],"Ring grade")
             routes.append({"a":key(k,j),"b":key(k,j+1),"kind":"terrace_ring","points":points,**met})
             if k==len(mids)-1:continue
-            for off in (1,2,3):
-                target=j+off*(1 if k%2==0 else -1)
-                points,met=sample_route(p,mid,mids[k+1],a,angle(target))
-                if met["maxSampledGrade"]<=p["trail"]["maxGrade"]:
-                    routes.append({"a":key(k,j),"b":key(k+1,target),"kind":"attached_descent","points":points,**met});break
-            else:raise ValueError("No feasible sampled descent")
+            # A uniform permutation of six sectors within a warped-depth band
+            # prevents converging/crossing descents. Each band is disjoint in
+            # normalized depth except at its ring junctions.
+            sweep=p["trail"]["bandSweepDegrees"][k]
+            need(sweep%60==0 and sweep!=0,"Invalid band sweep")
+            target=j+sweep//60
+            points,met=sample_route(p,mid,mids[k+1],a,angle(target))
+            need(met["maxSampledGrade"]<=p["trail"]["maxGrade"],"Band descent grade")
+            routes.append({"a":key(k,j),"b":key(k+1,target),"kind":"attached_descent","points":points,**met})
     # A node is reachable by proposed centerlines; terrain carving remains pending.
     adj={k:set() for k in nodes}
     for r in routes:adj[r["a"]].add(r["b"]);adj[r["b"]].add(r["a"])
