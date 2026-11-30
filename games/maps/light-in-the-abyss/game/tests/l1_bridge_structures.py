@@ -26,6 +26,10 @@ MAX_ERROR=.08
 OVERLAP=.12
 POST_STEP=32
 MAX_PARTS=4800
+LANDING_BLEND=32
+MAX_LANDING_LIFT=8
+MAX_BEARING_DEPTH=8
+MAX_GRADE=.5
 REGION=128
 UP=np.array([0.,1.,0.])
 
@@ -123,7 +127,7 @@ def inspect_parts(s,parts,segments,row):
     certify the occupied walking/rail envelope above the deck surface.
     Record below-deck and deep span intersection separately.
     """
-    start=np.array(row["start"]);end=np.array(row["end"]);walk=0;blocked=[];buried=[];checks=0
+    start=np.array(row["start"]);end=np.array(row["end"]);walk=0;blocked=[];buried=[];checks=0;by_end={"a":0,"b":0,"interior":0}
     for seg in segments:
         a=np.array(seg["topA"]);b=np.array(seg["topB"]);r=np.array(seg["basis"]);right,up,back=r.T
         length=seg["length"]
@@ -135,17 +139,89 @@ def inspect_parts(s,parts,segments,row):
             for w in (-5.5,0,5.5):
                 for h in (2,6,10,14):
                     pos=q+right*w+UP*h;occ=s.cell(pos);checks+=1
-                    if occ>64:blocked.append({"position":pos.tolist(),"occupancy":occ})
+                    if occ>64:
+                        blocked.append({"position":pos.tolist(),"occupancy":occ})
+                        da,db=np.linalg.norm((q-start)[[0,2]]),np.linalg.norm((q-end)[[0,2]])
+                        by_end["a" if da<=LANDING_BLEND else "b" if db<=LANDING_BLEND else "interior"]+=1
                 occ=s.cell(q+right*w-up*.4)
                 if occ>64 and not shore:buried.append({"position":(q+right*w-up*.4).tolist(),"occupancy":occ})
         walk+=length
     # Serialized decks have continuous centerline, bounded grade, and no gap.
     need(all(a["topB"]==b["topA"] for a,b in zip(segments,segments[1:])),"Deck discontinuity")
     need(segments[0]["topA"]==row["start"] and segments[-1]["topB"]==row["end"],"Deck endpoints mismatch")
-    return {"checks":checks,"blockedWalkingSamples":len(blocked),"blockedExamples":blocked[:24],
+    return {"checks":checks,"blockedWalkingSamples":len(blocked),"blockedExamples":blocked[:24],"blockedByEnd":by_end,
             "deepDeckBodyOverlapSamples":len(buried),"deepOverlapExamples":buried[:24],
             "sections":len(segments),"walkLengthStuds":round(walk,3),
             "physicalContactVerified":False}
+
+def adjusted_centerline(row,points,lifts):
+    v=points[-1]-points[0];v[1]=0;v=unit(v)
+    d=(points-points[0])@v;length=float(d[-1])
+    need(length>2*LANDING_BLEND,"Landing transitions overlap")
+    q=points.copy()
+    q[:,1]+=lifts[0]*np.maximum(0,1-d/LANDING_BLEND)+lifts[1]*np.maximum(0,1-(length-d)/LANDING_BLEND)
+    # Guarantee that the original span and XZ anchor positions stay fixed.
+    need(np.array_equal(q[:,[0,2]],points[:,[0,2]]) and np.array_equal(q[(d>=LANDING_BLEND)&(length-d>=LANDING_BLEND)],points[(d>=LANDING_BLEND)&(length-d>=LANDING_BLEND)]),"Interior span changed")
+    return {**row,"start":q[0].tolist(),"end":q[-1].tolist(),"deckCenterline":q.tolist()}
+
+def bearing_depths(s,row,end):
+    p=np.asarray(row["deckCenterline"]);right=frame(p[0],p[-1])[:,0]
+    q=p[0] if end==0 else p[-1]
+    result=[]
+    for w in (-5.5,0,5.5):
+        base=q+right*w
+        depths=[s.cell(base-UP*d) for d in range(1,MAX_BEARING_DEPTH+1)]
+        depth=next((d for d,occ in enumerate(depths,1) if occ>=128),None)
+        result.append({"side":w,"depth":depth,"occupancies":depths})
+    return result
+
+def landing_bearings(parts,row,end,checks):
+    # Structural timber seats underneath the raised lip, not extra Terrain.
+    # Model feet extend into the first measured solid cell. This establishes
+    # sampled geometric contact only, not a dynamic load-bearing proof.
+    p=np.asarray(row["deckCenterline"]);right=frame(p[0],p[-1])[:,0]
+    q=p[0] if end==0 else p[-1]
+    for i,c in enumerate(checks):
+        depth=c["depth"]
+        need(depth is not None and depth<=MAX_BEARING_DEPTH,"Missing footing")
+        bottom=depth+1.;top=.4
+        center=q+right*c["side"]-UP*((top+bottom)/2)
+        parts.append(native_part(f"LandingBearing{end}_{i}",center,[.8,bottom-top,.8],np.eye(3),"post"))
+
+def build_supported_bridge(s,row):
+    original,error=canonical_centerline(row)
+    base=adjusted_centerline(row,original,[0,0])
+    parts,segs,_=compile_bridge(base)
+    initial=inspect_parts(s,parts,segs,base)
+    lifts=[0,0];attempts=[]
+    # Do not compensate for an interior collision by lifting a shore.
+    need(initial["blockedByEnd"]["interior"]==0 and initial["deepDeckBodyOverlapSamples"]==0,"Interior bridge collision requires design review")
+    for end,label in enumerate(("a","b")):
+        if not initial["blockedByEnd"][label]:continue
+        found=False
+        for lift in range(1,MAX_LANDING_LIFT+1):
+            trial=lifts.copy();trial[end]=lift
+            cand=adjusted_centerline(row,original,trial)
+            cp,cs,_=compile_bridge(cand);result=inspect_parts(s,cp,cs,cand)
+            grade=max(abs(seg["topB"][1]-seg["topA"][1])/np.linalg.norm((np.array(seg["topB"])-seg["topA"])[[0,2]]) for seg in cs)
+            contacts=bearing_depths(s,cand,end)
+            good=not result["blockedByEnd"][label] and not result["blockedByEnd"]["interior"] and not result["deepDeckBodyOverlapSamples"] and grade<=MAX_GRADE and all(c["depth"] is not None for c in contacts)
+            attempts.append({"end":label,"lift":lift,"blocked":result["blockedByEnd"][label],"grade":float(grade),"bearingDepths":[c["depth"] for c in contacts],"accepted":bool(good)})
+            if good:lifts=trial;found=True;break
+        need(found,"No bounded supported landing transition: "+row["id"]+" "+label)
+    final=adjusted_centerline(row,original,lifts)
+    parts,segs,_=compile_bridge(final)
+    proof=inspect_parts(s,parts,segs,final)
+    contacts=[bearing_depths(s,final,i) for i in (0,1)]
+    for i in (0,1):
+        need(all(c["depth"] is not None for c in contacts[i]),"No measured bearing under endpoint "+row["id"])
+        if lifts[i]:landing_bearings(parts,final,i,contacts[i])
+    grade=max(abs(seg["topB"][1]-seg["topA"][1])/np.linalg.norm((np.array(seg["topB"])-seg["topA"])[[0,2]]) for seg in segs)
+    need(grade<=MAX_GRADE,"Bridge model grade")
+    return parts,final,{"endpointRoundoffStuds":error,"initialBlockedWalkingSamples":initial["blockedWalkingSamples"],
+        "landingLiftsStuds":lifts,"landingBlendStuds":LANDING_BLEND,"bearingDepths":contacts,
+        "landingAttempts":attempts,"maxModelGrade":float(grade),"originalAnchors":[row["start"],row["end"]],
+        "builtAnchors":[final["start"],final["end"]],**proof}
 
 def region_of(part):
     p=part["Properties"]["CFrame"][:3]
@@ -255,24 +331,29 @@ def run(source,out):
     need(field.dep==FIELD and receipt["designDigest"]==design["designDigest"],"Terrain changed since survey")
     need({r["id"] for r in rows}=={b["id"] for b in bridges} and len(rows)==8,"Bridge scope")
     out.mkdir(parents=True,exist_ok=False);s=Survey(field,out/"model-probe-packets.jsonl.gz")
-    models=[];proof=[]
+    models=[];proof=[];built_rows=[]
     try:
         for row in rows:
-            parts,segs,error=compile_bridge(row);models.append((row["id"],parts))
-            report=inspect_parts(s,parts,segs,row)
-            proof.append({"id":row["id"],"parts":len(parts),"endpointRoundoffStuds":error,**report})
+            parts,built,report=build_supported_bridge(s,row)
+            models.append((row["id"],parts));built_rows.append(built)
+            proof.append({"id":row["id"],"parts":len(parts),**report})
     finally:s.close()
     tree=model_tree(models);count=sum(len(parts) for _,parts in models)
     # Real parts are split into bounded owner groups; no whole-bridge atomic streaming.
     need(count<=MAX_PARTS,"Native bridge part budget exceeded")
     write(out/"L1Bridges.model.json",tree)
     compiled=compile_and_readback(tree,out)
-    coverage=cover_bridge_regions(field,tree,rows,out,s.cache)
-    preview(rows,out)
+    coverage=cover_bridge_regions(field,tree,built_rows,out,s.cache)
+    preview(built_rows,out)
+    write(out/"built-bridge-survey.json",built_rows)
     report={"schemaVersion":1,"fieldDigest":FIELD,"sourceSurveyDigest":digest(receipt),"bridgeCount":8,
         "nativeParts":count,"endpointRoundoffMaxStuds":max(r["endpointRoundoffStuds"] for r in proof),"endpointRegressionPassed":True,"regions":len(tree["Children"]),"maxRegionParts":max(len(g["Children"]) for g in tree["Children"]),
         "maxSectionStuds":MAX_SECTION,"maxCenterlineDeviation":MAX_ERROR,"nativeModel":compiled,
         "blockedWalkingSamples":sum(r["blockedWalkingSamples"] for r in proof),
+        "initialBlockedWalkingSamples":sum(r["initialBlockedWalkingSamples"] for r in proof),
+        "adjustedLandings":sum(bool(v) for r in proof for v in r["landingLiftsStuds"]),
+        "verifiedBearingColumns":sum(c["depth"] is not None for r in proof for end in r["bearingDepths"] for c in end),
+        "maxLandingLiftStuds":max(v for r in proof for v in r["landingLiftsStuds"]),
         "deepDeckBodyOverlapSamples":sum(r["deepDeckBodyOverlapSamples"] for r in proof),
         "compiledProbeBlocks":len(s.rows),"regionalCoverage":coverage,"bridges":proof,"sourceNative":True,"externalAssetIds":[],
         "runtimePhysicsVerified":False,"clientVerified":False,"fullWorldCoverage":False,"publicationAuthorized":False}
