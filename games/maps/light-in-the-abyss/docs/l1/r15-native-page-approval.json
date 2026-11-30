@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "approved": true,
+  "authorization": "User replied Prossiga directly to explicit request for new 4.19 million voxel native test including controlled failure and integral restoration in a disposable session.",
+  "approvedImplementation": "4415bb6d10f6fdd82d4beee4a73cbbb45286f600",
+  "universeId": "10769712427",
+  "placeId": "85688010648427",
+  "version": 3,
+  "pageKeys": [
+    [
+      -6,
+      -2,
+      0
+    ],
+    [
+      -6,
+      -1,
+      0
+    ]
+  ],
+  "owners": 128,
+  "cells": 4194304,
+  "controlledFailureAuthorized": true,
+  "sourceArtifactId": 15345162297,
+  "manifestDigest": "464110271ab09ffe3a88ba2eb72012fbdb3307cc3cbd4844ccdbc79a27b03ea1",
+  "preflightArtifactId": 15345424548,
+  "saveAuthorized": false,
+  "publicationAuthorized": false,
+  "replayAuthorized": false
+}
