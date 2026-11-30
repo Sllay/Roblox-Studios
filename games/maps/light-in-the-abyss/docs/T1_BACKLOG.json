@@ -408,13 +408,14 @@
         "../game/tests/l1_progressive_materializer.luau",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46347336817",
         "../game/tests/l1_native_page_probe.py",
-        "../game/tests/l1_connection_review.py"
+        "../game/tests/l1_connection_review.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46350278623"
       ],
       "maturity": "M2",
       "blockers": [
-        "native_page_preflight_ci_pending",
-        "specific_page_lab_confirmation",
-        "additional_connections_survey_ci_pending",
+        "authorized_two_page_native_execution_pending",
+        "additional_connection_landing_redesign_required",
+        "north_south_pillar_bore_redesign_required",
         "full_world_native_capacity_unverified",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",
