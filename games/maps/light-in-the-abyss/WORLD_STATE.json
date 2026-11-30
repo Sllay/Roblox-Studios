@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-native-page-preflight-and-connections",
+  "checkpoint": "T1-R15-native-page-proof-and-connection-sculpt",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-native-page-preflight-and-connections",
+    "lastCheckpoint": "T1-R15-native-page-proof-and-connection-sculpt",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar dispatcher e integrar em main; verificar execução nativa de duas páginas e journal, sem replay. Revisar projeto de acessos/perfurações conforme survey, certificar capacidade do mundo e travessia; sem publicar.",
+    "nextAction": "Confirmar resultado de escultura incremental e overlay reversível, completar candidatos rejeitados sem degradar rotas existentes, atualizar pacote/coverage e avaliar armazenamento nativo e capacidade integral. Prova nativa de duas páginas aprovada; sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1389,7 +1389,7 @@
         "vmPassed": true
       },
       "nativePageProof": {
-        "status": "authorized_dispatch_pending",
+        "status": "verified_engine_bounded_lab",
         "sourceArtifactId": 15345162297,
         "pageKeys": [
           [
@@ -1409,7 +1409,7 @@
         "expectedTouchedOwners": 73,
         "expectedWriteCalls": 150,
         "explicitNewLabConfirmationRequired": true,
-        "engineExecuted": false,
+        "engineExecuted": true,
         "saved": false,
         "published": false,
         "preflightRun": 46350278623,
@@ -1417,7 +1417,27 @@
         "scriptSha256": "0aed52a884fd8c19fd8ace829d9fb6550ef1677d903890393ef4c48c41e9a947",
         "approvedImplementation": "4415bb6d10f6fdd82d4beee4a73cbbb45286f600",
         "explicitUnsavedLabConfirmed": true,
-        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-page-dispatch.yml"
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-page-dispatch.yml",
+        "run": 46356272360,
+        "dispatchRun": 46356246348,
+        "artifactId": 15348348024,
+        "sessionId": "8cf7184c-0004-4706-b1a5-7feebafa6f2e",
+        "restored": true,
+        "firstPreserved": true,
+        "secondRollback": true,
+        "replayRejected": true,
+        "haloUnchanged": true,
+        "haloSamples": 167960,
+        "touchedOwners": 73,
+        "writeCalls": 150,
+        "terrainMemoryReliable": false,
+        "timingsSeconds": {
+          "preflight": 1.126789,
+          "firstPage": 1.432919,
+          "failedPage": 1.082374,
+          "secondPage": 1.133156,
+          "cleanup": 1.284667
+        }
       },
       "connectionReview": {
         "status": "verified_offline_redesign_required",
@@ -1438,6 +1458,23 @@
         },
         "voxelProbes": 133281,
         "exactArchiveRegions": 547
+      },
+      "connectionSculpt": {
+        "status": "ci_pending",
+        "sourceArtifactId": 15345162297,
+        "priorBridgeArtifactId": 15340292858,
+        "trialIslandLinks": 2,
+        "trialGalleryLinks": 2,
+        "maxGalleryLinks": 1,
+        "pillarDepthOptions": 7,
+        "pillarAxisOptions": 4,
+        "maxChangedOwners": 256,
+        "priorRouteProbesRequired": 1386,
+        "priorBearingColumnsRequired": 48,
+        "subtractiveOnly": true,
+        "reversiblePatch": true,
+        "fullRecompiledCoverage": false,
+        "publicationAuthorized": false
       }
     }
   },
