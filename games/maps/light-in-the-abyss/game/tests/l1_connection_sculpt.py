@@ -64,7 +64,7 @@ def approach(field,nodes,intent,end):
         "end":(origin+v*length).tolist(),"halfWidth":16,"height":26,
         "approach":{"key":intent["id"]+":"+end,"value":{"origin":origin.tolist(),"direction":v.tolist(),"limit":float(length),"sourceNode":name}}}
 
-def protection(s,p,nodes,routes,old_intents,anchors,built):
+def protection(s,p,nodes,routes,old_intents,anchors,built,bearings):
     rr=routes_report(s,routes)
     need(all(r["passed"]==r["probes"] for r in rr),"Existing trail support lost")
     survey=bridge_report(s,p,nodes,old_intents)
@@ -73,7 +73,8 @@ def protection(s,p,nodes,routes,old_intents,anchors,built):
         need(np.allclose([r["start"],r["end"]],anchors[r["id"]],rtol=0,atol=1e-6),"Existing bridge landing shifted: "+r["id"])
     for row in built:
         for end in (0,1):
-            need(all(c["depth"] is not None for c in bearing_depths(s,row,end)),"Existing bearing lost: "+row["id"])
+            current=bearing_depths(s,row,end)
+            need([c["depth"] for c in current]==[c["depth"] for c in bearings[row["id"]][end]],"Existing bearing depth changed: "+row["id"])
         # Subtractive changes cannot add obstacles; still check the built
         # deck's actual envelope using the existing native model compiler.
         parts,segs,_=compile_bridge(row);proof=inspect_parts(s,parts,segs,row)
@@ -134,8 +135,9 @@ def run(source,bridge_source,out):
     need(hashlib.sha256(model.read_bytes()).hexdigest()==base.m["bridgeModel"]["sha256"]==receipt["nativeModel"]["fileSha256"],"Prior model identity")
     built=json.loads((bridge_source/"built-bridge-survey.json").read_text())
     anchors={r["id"]:r["originalAnchors"] for r in receipt["bridges"]}
+    bearings={r["id"]:r["bearingDepths"] for r in receipt["bridges"]}
     protected=list(old_intents);need(len(built)==len(anchors)==8,"Prior bridge count")
-    initial=protection(base,p,nodes,routes,protected,anchors,built)
+    initial=protection(base,p,nodes,routes,protected,anchors,built,bearings)
     field=base_field;accepted=[];rejected=[];new_models=[];new_proofs=[]
     # Prefer shorter, originally unobstructed island spans. Select at most two
     # island links and one gallery link; do not link the two glider-only islands.
@@ -151,11 +153,11 @@ def run(source,bridge_source,out):
             need(row["accepted"],row["reason"]+"; blocked="+str(row.get("blockedProbes")))
             parts,final,proof=build_supported_bridge(s,row)
             need(proof["blockedWalkingSamples"]==proof["deepDeckBodyOverlapSamples"]==0,"New deck envelope")
-            check=protection(s,p,nodes,routes,protected,anchors,built)
+            check=protection(s,p,nodes,routes,protected,anchors,built,bearings)
         except ValueError as e:
             rejected.append({"id":intent["id"],"reason":str(e)});continue
         field=trial_field;accepted.extend(edits);protected.append(intent)
-        anchors[intent["id"]]=[row["start"],row["end"]];built.append(final)
+        anchors[intent["id"]]=[row["start"],row["end"]];built.append(final);bearings[intent["id"]]=proof["bearingDepths"]
         new_models.append((intent["id"],parts));new_proofs.append({"id":intent["id"],"proof":proof,"priorProtection":check})
         gallery=gallery or a.endswith("-gallery")
         print("L1_CONNECTION_SCULPT_BRIDGE",intent["id"],flush=True)
@@ -166,14 +168,14 @@ def run(source,bridge_source,out):
         for e in opts[:8]:
             trial_field=fork(field,[e]);s=Trial(base,trial_field)
             try:
-                checks=bore_check(s,e);preserved=protection(s,p,nodes,routes,protected,anchors,built)
+                checks=bore_check(s,e);preserved=protection(s,p,nodes,routes,protected,anchors,built,bearings)
             except ValueError as err:
                 rejected.append({"id":e["id"],"depthFraction":e["depthFraction"],"axisDegrees":e["axisDegrees"],"reason":str(err)});continue
             field=trial_field;accepted.append(e);bores.append({"id":e["id"],"checks":checks,"protection":preserved,"status":"sampled_through_opening"});done=True
             print("L1_CONNECTION_SCULPT_BORE",e["id"],flush=True);break
         if not done:rejected.append({"id":"bore-"+i["id"],"reason":"no protected through-opening in bounded options","options":len(opts)})
     final=Trial(base,field)
-    proof=protection(final,p,nodes,routes,protected,anchors,built)
+    proof=protection(final,p,nodes,routes,protected,anchors,built,bearings)
     out.mkdir(parents=True,exist_ok=False);folder=out/"overlay";folder.mkdir()
     changes=[];changed_cells=0
     for k in sorted(final.changed):
@@ -189,7 +191,7 @@ def run(source,bridge_source,out):
         write(path,{"key":list(k),"before":before,"after":after,"patch":delta})
         changes.append({"key":list(k),"beforeSha256":before["payloadSha256"],"afterSha256":after["payloadSha256"],"file":str(path.relative_to(out)),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"changedCells":len(delta["changes"])})
         changed_cells+=len(delta["changes"])
-    # Confirm every edited-region shared halo using two independent compiles.
+    # Sample up to 12 edited-region shared halos using two independent compiles.
     seams=[]
     for k in sorted(final.changed):
         for axis in range(3):
