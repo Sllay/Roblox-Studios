@@ -405,11 +405,16 @@
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46342177898",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46346227972",
         "../game/tests/l1_regional_package.py",
-        "../game/tests/l1_progressive_materializer.luau"
+        "../game/tests/l1_progressive_materializer.luau",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46347336817",
+        "../game/tests/l1_native_page_probe.py",
+        "../game/tests/l1_connection_review.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "regional_package_and_writer_vm_ci_pending",
+        "native_page_preflight_ci_pending",
+        "specific_page_lab_confirmation",
+        "additional_connections_survey_ci_pending",
         "full_world_native_capacity_unverified",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",

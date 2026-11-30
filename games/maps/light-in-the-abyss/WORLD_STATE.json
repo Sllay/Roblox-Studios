@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-regional-package-candidate",
+  "checkpoint": "T1-R15-native-page-preflight-and-connections",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-regional-package-candidate",
+    "lastCheckpoint": "T1-R15-native-page-preflight-and-connections",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar pacote completo e VM de materialização progressiva. Avaliar estratégia de geração persistida offline/engine e limite de capacidade; não materializar bilhões de células no boot sem prova. Resolver design adicional e validar travessia física, depois R16. Sem publicar.",
+    "nextAction": "Confirmar preflight de duas páginas e survey read-only de conexões/perfurações. Após autorização específica, executar lab v3 isolado com falha injetada e restauração. Revisar candidatos de design, invalidar e recompilar regiões afetadas; avaliar armazenamento nativo/capacidade integral e travessia. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1364,7 +1364,7 @@
         }
       },
       "regionalPackage": {
-        "status": "ci_pending",
+        "status": "verified_offline",
         "sourceRun": 46342177798,
         "sourceArtifactId": 15342064148,
         "plannedPages": 2048,
@@ -1375,7 +1375,50 @@
         "standaloneStudioAdapter": true,
         "activeBootIntegrated": false,
         "nativeTerrainMaterialized": false,
-        "publicationAuthorized": false
+        "publicationAuthorized": false,
+        "ciRun": 46347336817,
+        "artifactId": 15345162297,
+        "merge": "8acd7e5de156637c2ed3b9bb623ad0fa0aa46ae8",
+        "manifestDigest": "464110271ab09ffe3a88ba2eb72012fbdb3307cc3cbd4844ccdbc79a27b03ea1",
+        "pages": 2048,
+        "owners": 114688,
+        "knownCells": 3758096384,
+        "compressedArtifactBytes": 5472986,
+        "maxPageBytes": 364581,
+        "peakRssKiB": 152796,
+        "vmPassed": true
+      },
+      "nativePageProof": {
+        "status": "offline_preflight_pending",
+        "sourceArtifactId": 15345162297,
+        "pageKeys": [
+          [
+            -6,
+            -2,
+            0
+          ],
+          [
+            -6,
+            -1,
+            0
+          ]
+        ],
+        "owners": 128,
+        "cells": 4194304,
+        "readVersion": 3,
+        "expectedTouchedOwners": 73,
+        "expectedWriteCalls": 150,
+        "explicitNewLabConfirmationRequired": true,
+        "engineExecuted": false,
+        "saved": false,
+        "published": false
+      },
+      "connectionReview": {
+        "status": "ci_pending",
+        "intents": 14,
+        "pillarOptionsPerPillar": 6,
+        "fieldModified": false,
+        "sourceArtifactId": 15345162297
       }
     }
   },

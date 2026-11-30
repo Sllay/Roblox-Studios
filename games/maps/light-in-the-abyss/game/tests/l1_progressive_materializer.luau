@@ -92,6 +92,18 @@ local function validatePage(page,bounds)
     end
     assert(next(expected)==nil,"Missing owner")
 end
+-- Independent page readback, used by the disposable multi-page certificate.
+function M.verifyPage(adapter,page,bounds,air,rock,empty)
+    validatePage(page,bounds)
+    local count=0
+    for _,row in ipairs(page.rows) do
+        local expected=if empty then {kind="air"} else row
+        assert(match(adapter.read(row.key),expected,decode(expected),air,rock),"Independent page readback mismatch")
+        count+=1
+        adapter.yieldBudget()
+    end
+    return count
+end
 function M.new(adapter,bounds,air,rock)
     assert(type(bounds)=="table" and #bounds==6 and air~=rock,"Materializer config")
     for i=1,3 do
