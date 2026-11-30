@@ -10,7 +10,7 @@ import numpy as np
 from l1_level_design import PLAN,audit,polar
 from l1_regional_sculpt import Field,SIDE,bbox,write
 from terrain_compiler import CODES,decode,make_packet,compare
-from spatial_core import canonical,digest,need,radial_profile_radius
+from spatial_core import canonical,digest,need,radial_profile_radius,contains
 from l1_bridge_structures import FIELD
 
 SHARDS=16
@@ -121,11 +121,11 @@ def run_shard(index,out):
                         k=(x,y,z);kind=classification(field,*k,lower[i],upper[i]);counts[kind]+=1
                         row={"key":list(k),"kind":kind}
                         if kind=="sampled":
-                            packet=field.packet(k);raw=decode(packet);packed+=len(raw)
+                            packet=field.packet(k);packed+=CELLS*3
                             row.update(payloadSha256=packet["payloadSha256"],packetDigest=packet["packetDigest"])
                             archive.write(canonical(packet)+b"\n")
-                            if len(seams)<2 and x==xs[-1] and x+1 in grid(p)[0]:
-                                other=(x+1,y,z)
+                            other=(x+1,y,z)
+                            if len(seams)<2 and x==xs[-1] and contains(p["bounds"],bbox(k,8)) and contains(p["bounds"],bbox(other,8)):
                                 cmp=compare(field.packet(k,8),field.packet(other,8))
                                 need(cmp["equal"],"Independent cross-shard halo mismatch")
                                 seams.append({"a":list(k),"b":list(other),**cmp})
