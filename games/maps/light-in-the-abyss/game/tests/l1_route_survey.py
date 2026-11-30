@@ -17,13 +17,16 @@ BLOCK=32
 class Survey:
     def __init__(self,field,out):
         self.field=field;self.cache={};self.rows=[];self.out=out
-        self.archive=gzip.GzipFile(filename="",fileobj=out.open("wb"),mode="wb",mtime=0)
+        self.handle=out.open("wb")
+        self.archive=gzip.GzipFile(filename="",fileobj=self.handle,mode="wb",mtime=0)
     def close(self):
         self.archive.close()
+        self.handle.close()
     def cell(self,p):
         p=tuple(float(v) for v in p)
         k=tuple(math.floor(v/BLOCK) for v in p)
         if k not in self.cache:
+            need(len(self.cache)<16000,"Survey block budget exceeded; subdivide the survey")
             b=tuple(v*BLOCK for v in k)+tuple((v+1)*BLOCK for v in k)
             need(contains(self.field.p["bounds"],b),"Survey outside world envelope")
             packet=compile_sampled_region(self.field.p["worldId"],b,
@@ -146,7 +149,35 @@ def render(field,out):
     draw.text((25,640),"Gray: solid field. Blue: air. No hydrology, vegetation or lighting applied.",fill="white")
     img.save(out/"sculpt-sections.png")
 
-def run(out):
+def crosscheck(s,baseline):
+    # Compare every compiled compact block that overlaps a previous 128-stud
+    # preview region. Both grids have the same absolute 4-stud cell ownership.
+    refs={}
+    for path in sorted((baseline/"packets").glob("region-*.json")):
+        packet=json.loads(path.read_text())
+        k=tuple(v//128 for v in packet["bounds"][:3])
+        refs[k]=(packet,decode(packet))
+    need(len(refs)==48,"Expected R15 preview packet set")
+    receipt=json.loads((baseline/"receipt.json").read_text())
+    need(receipt["fieldDigest"]==s.field.dep,"Survey field differs from previous regional pass")
+    blocks=shared=0
+    for k,(packet,raw) in s.cache.items():
+        ref=refs.get(tuple(v//4 for v in k))
+        if ref is None:continue
+        old,old_raw=ref
+        origin=[v//4 for v in packet["bounds"][:3]]
+        for i in range(8):
+            for j in range(8):
+                for l in range(8):
+                    cell=(origin[0]+i,origin[1]+j,origin[2]+l)
+                    a=coord_index(packet,cell);b=coord_index(old,cell)
+                    need(raw[a:a+3]==old_raw[b:b+3],"Compact/full region channel mismatch")
+                    shared+=1
+        blocks+=1
+    need(blocks>0 and shared>0,"No previous region overlap")
+    return {"blocks":blocks,"cells":shared,"equal":True}
+
+def run(out,baseline):
     p=json.loads(PLAN.read_text());nodes,routes,bridges,design=audit(p);field=Field(p,nodes,routes)
     out.mkdir(parents=True,exist_ok=False);start=time.perf_counter()
     s=Survey(field,out/"survey-packets.jsonl.gz")
@@ -160,6 +191,7 @@ def run(out):
         for line in f:
             packet=json.loads(line);decode(packet);observed.append(packet["packetDigest"])
     need(observed==[r["packetDigest"] for r in s.rows],"Survey packet archive mismatch")
+    parity=crosscheck(s,baseline)
     render(field,out)
     write(out/"route-survey.json",rr);write(out/"bridge-survey.json",br);write(out/"packet-index.json",s.rows)
     total=sum(r["probes"] for r in rr);passed=sum(r["passed"] for r in rr)
@@ -170,9 +202,9 @@ def run(out):
       "bridgeIntents":len(br),"bridgeAcceptedBySampledSurvey":accepted,"bridgeRejected":len(br)-accepted,
       "bridgeRejectionReasons":dict(Counter(r["reason"] for r in br if not r["accepted"])),
       "compiledSurveyBlocks":len(s.rows),"knownCells":len(s.rows)*(BLOCK//4)**3,
-      "packetArchiveVerified":True,"designGatePassed":passed==total and accepted==len(br),
+      "packetArchiveVerified":True,"previewRegionParity":parity,"designGatePassed":passed==total and accepted==len(br),
       "fullWorldCoverage":False,"physicalTraversalVerified":False,"engineVerified":False,
       "clientVerified":False,"publicationAuthorized":False,"elapsedSeconds":round(time.perf_counter()-start,3)}
     write(out/"receipt.json",report);print("L1_ROUTE_SURVEY",json.dumps(report,sort_keys=True),flush=True)
 if __name__=="__main__":
-    a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);run(a.parse_args().out)
+    a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);a.add_argument("--baseline",type=Path,required=True);args=a.parse_args();run(args.out,args.baseline)
