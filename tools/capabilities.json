@@ -5860,7 +5860,8 @@
         ],
         "scope": "any",
         "limitations": [
-          "Roundtrip altera apenas sessão isolada sem SavePlaceAsync; exige confirmação, core e halo vazios, versão pinada e journal. Não executado ao vivo. Sem writer persistente."
+          "Roundtrip altera apenas sessão isolada sem SavePlaceAsync; exige confirmação, core e halo vazios, versão pinada e journal. Não executado ao vivo. Sem writer persistente.",
+          "Benchmark de lab descartável: v3 pinada, região+halo vazios, operações de até 262144 células, restauração integral e medições por fase; aprovação explícita workflow_dispatch; não extrapola memória/FPS do mapa integral."
         ],
         "effects": [
           "session.terrain"
@@ -5909,9 +5910,13 @@
           "additionalProperties": false
         },
         "components": [
-          "tools/terrain_native_probe.luau"
+          "tools/terrain_native_probe.luau",
+          "tools/terrain_native_benchmark.py",
+          "tools/terrain_native_benchmark.luau"
         ],
-        "workflows": [],
+        "workflows": [
+          ".github/workflows/abyss-l1-native-benchmark.yml"
+        ],
         "reuseReview": {
           "reason": "Reusa cloud_tasks e compile_task; versão pinada, leitura e roundtrip específicos. Não habilita volume_sculpt planejado.",
           "compared": [

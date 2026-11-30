@@ -399,11 +399,14 @@
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46337502194",
         "../game/tests/l1_world_coverage.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46338868760",
-        "../game/tests/l1_materialization_plan.py"
+        "../game/tests/l1_materialization_plan.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46340595558",
+        "../../../../tools/terrain_native_benchmark.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "registry_fix_and_partition_ci_pending",
+        "native_benchmark_preflight_pending",
+        "explicit_unsaved_lab_confirmation",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",
         "additional_bridge_and_pillar_design_review",

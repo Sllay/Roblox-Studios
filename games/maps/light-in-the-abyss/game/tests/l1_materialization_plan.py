@@ -12,10 +12,18 @@ from terrain_compiler import MAX_VOXELS,STEP,CODES
 
 SIDE=128
 FIELD="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc"
-INDEX="33c57ed0d353c7183a925f3501acddf01f101caddf694d075dfb3db215200cea"
+GEOMETRY="8eb7bfc37617d62b1f6772dc1e417b761b4710df468931711408d887481b1844"
 DIMENSIONS=((2,2,2),(2,2,1),(2,1,2),(1,2,2),(2,1,1),(1,2,1),(1,1,2),(1,1,1))
 CELLS=(SIDE//STEP)**3
 UNIFORM_SHA={k:hashlib.sha256(bytes(v)*CELLS).hexdigest() for k,v in {"air":(0,0,0),"solid":(CODES["Rock"],255,0)}.items()}
+def geometry_digest(rows):
+    # Geometry identity excludes floating proof margins, timestamps and packet
+    # wrapper metadata. Exact channel bytes and signed owner keys are retained.
+    keys=[tuple(r["key"]) for r in rows]
+    need(len(set(keys))==len(keys),"Duplicate geometry owner")
+    return digest([{k:r[k] for k in ("key","kind","payloadSha256")}
+                   for r in sorted(rows,key=lambda r:r["key"])])
+
 def owners(k,dims):
     return itertools.product(*(range(k[i],k[i]+dims[i]) for i in range(3)))
 def solid_boxes(keys):
@@ -78,23 +86,29 @@ def self_test():
         try:materialization_plan(bad,[-256,-256,-256,0,0,0])
         except ValueError:pass
         else:raise ValueError("Incomplete or duplicate owner accepted")
+    changed=[dict(r,intervalMargin=123.456) for r in fixture]
+    need(geometry_digest(fixture)==geometry_digest(list(reversed(changed))),"Geometry depends on proof metadata/order")
+    changed[0]["payloadSha256"]="c"*64
+    need(geometry_digest(fixture)!=geometry_digest(changed),"Changed native channel escaped identity")
     print("L1_MATERIALIZATION_PARTITION_REGRESSION_PASS",flush=True)
 
 def run(source,out):
     receipt=json.loads((source/"receipt.json").read_text())
     need(receipt["receiptDigest"]==digest({k:v for k,v in receipt.items() if k!="receiptDigest"}),"Coverage receipt integrity")
     need(receipt["fullDryVoxelCoverage"] and receipt["unknownCells"]==0 and receipt["fieldDigest"]==FIELD and
-         receipt["regionIndexDigest"]==INDEX,"Unreviewed coverage baseline")
+         receipt["regions"]==114688,"Unreviewed coverage baseline")
     data=(source/"world-index.json.gz").read_bytes()
     need(hashlib.sha256(data).hexdigest()==receipt["regionIndexSha256"],"Coverage index file integrity")
-    rows=json.loads(gzip.decompress(data));need(digest(rows)==INDEX,"Coverage index content integrity")
+    rows=json.loads(gzip.decompress(data));need(digest(rows)==receipt["regionIndexDigest"],"Coverage index content integrity")
+    geo=geometry_digest(rows)
+    need(geo==GEOMETRY and receipt.get("geometryDigest",geo)==geo,"Unreviewed native geometry")
     model=source/receipt["bridgeModel"]["path"]
     need(hashlib.sha256(model.read_bytes()).hexdigest()==receipt["bridgeModel"]["sha256"],"Bridge model integrity")
     plan=materialization_plan(rows,receipt["bounds"])
     need(len(rows)==114688 and plan["solidOwners"]==85808 and plan["sampledOwnerCount"]==8069 and plan["airOwners"]==20811,"Coverage population changed")
     need(plan["uniformSolidOperations"]==11449 and plan["scheduledOperations"]==19518,"Reviewed partition changed")
     plan["sourceCoverageReceiptDigest"]=receipt["receiptDigest"];plan["bridgeModel"]=receipt["bridgeModel"]
-    plan["sourceIndexDigest"]=INDEX
+    plan["sourceIndexDigest"]=receipt["regionIndexDigest"];plan["geometryDigest"]=geo
     out.mkdir(parents=True,exist_ok=False)
     (out/"materialization-plan.json").write_text(json.dumps({**plan,"planDigest":digest(plan)},sort_keys=True,separators=(",",":"))+"\n")
     print("L1_MATERIALIZATION_PLAN",json.dumps({k:v for k,v in plan.items() if k not in ("solidBoxes","sampledOwners")},sort_keys=True),flush=True)
