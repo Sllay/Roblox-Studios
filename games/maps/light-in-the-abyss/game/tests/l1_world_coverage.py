@@ -12,6 +12,7 @@ from l1_regional_sculpt import Field,SIDE,bbox,write
 from terrain_compiler import CODES,decode,make_packet,compare
 from spatial_core import canonical,digest,need,radial_profile_radius,contains
 from l1_bridge_structures import FIELD
+from l1_materialization_plan import geometry_digest
 
 SHARDS=16
 STEP=4
@@ -212,7 +213,7 @@ def aggregate(source,baseline,bridges,out):
     manifest={"schemaVersion":1,"worldId":p["worldId"],"fieldDigest":FIELD,"designDigest":design["designDigest"],
         "bounds":p["bounds"],"regionStuds":SIDE,"voxelStuds":STEP,"regions":len(rows),"knownCells":len(rows)*CELLS,
         "unknownCells":0,"coverage":1,"counts":dict(counts),"uniformChannels":{"air":[0,0,0],"solid":[CODES["Rock"],255,0]},
-        "regionIndexSha256":sha_file(out/"world-index.json.gz"),"regionIndexDigest":digest(rows),
+        "regionIndexSha256":sha_file(out/"world-index.json.gz"),"regionIndexDigest":digest(rows),"geometryDigest":geometry_digest(rows),
         "shards":[{"artifact":f"coverage-{r['shard']:02d}","archiveSha256":r["archiveSha256"],
                    "indexDigest":r["indexDigest"],"regions":r["regions"]} for r in reports],
         "bridgeModel":{"path":model.name,"sha256":br["nativeModel"]["fileSha256"],"parts":br["nativeParts"],
