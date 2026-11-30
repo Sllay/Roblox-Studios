@@ -275,7 +275,31 @@ def crosscheck(s,baseline):
     need(blocks>0 and shared>0,"No previous region overlap")
     return {"blocks":blocks,"cells":shared,"equal":True}
 
+def landing_regression():
+    # Synthetic counterexamples deliberately separate a gentle shelf from a
+    # headroom obstruction and a finite search that never reaches a cliff.
+    class Fixture:
+        def __init__(self,mode):self.mode=mode
+        def support(self,q,lat):
+            x,y=float(q[0]),float(q[1])
+            if self.mode=="obstruction" and x>=24:values=[255,255,255,255,255]
+            elif self.mode=="cliff" and x>=48:values=[0,0,0,0,0]
+            elif self.mode=="isolated_air" and int(round(x/4))%2==0:values=[0,0,0,0,0]
+            elif abs(y+x*.25)<=.01:values=[255,255,0,0,0]
+            else:values=[255,0,255,255,255]
+            return [{"side":w,"occupancies":values,"pass":min(values[:2])>=128 and max(values[2:])<=64} for w in (-8,0,8)]
+    spec={"origin":[0,0,0],"direction":[1,0,0],"limit":80}
+    x,r=follow_wall_landing(Fixture("cliff"),spec)
+    need(r["edgeGapObserved"] and r["supportStations"]==6 and np.allclose(x,[40,-10,0]),"Sloped shelf regression")
+    x,r=follow_wall_landing(Fixture("obstruction"),spec)
+    need(not r["edgeGapObserved"] and r["firstUnsupportedStuds"]==24,"Obstruction mislabeled as cliff")
+    x,r=follow_wall_landing(Fixture("no_edge"),spec)
+    need(not r["edgeGapObserved"] and r["firstUnsupportedStuds"] is None,"Search exhaustion mislabeled as cliff")
+    need(not confirm_open_drop(Fixture("isolated_air"),np.array([0,0,0]),np.array([1,0,0]))["verified"],"Discontinuous air mislabeled as open drop")
+    return {"slopedShelf":True,"obstructionRejected":True,"searchExhaustionRejected":True,"discontinuousAirRejected":True}
+
 def run(out,baseline):
+    regression=landing_regression()
     p=json.loads(PLAN.read_text());nodes,routes,bridges,design=audit(p);field=Field(p,nodes,routes)
     out.mkdir(parents=True,exist_ok=False);start=time.perf_counter()
     s=Survey(field,out/"survey-packets.jsonl.gz")
@@ -297,6 +321,7 @@ def run(out,baseline):
     report={"schemaVersion":1,"fieldDigest":field.dep,"designDigest":design["designDigest"],
       "plannedRouteProbes":total,"passedRouteProbes":passed,"failedRouteProbes":total-passed,
       "unknownRouteProbes":0,"routesSampled":len(rr),"routesWithFailures":sum(bool(r["failures"]) for r in rr),
+      "landingRegression":regression,"verifiedOpenEndpoints":sum(bool(r[end].get("dropProof",{}).get("verified")) for r in br for end in ("landingA","landingB") if r[end].get("dropProof")),
       "bridgeIntents":len(br),"bridgeAcceptedBySampledSurvey":accepted,"bridgeRejected":len(br)-accepted,
       "bridgeRejectionReasons":dict(Counter(r["reason"] for r in br if not r["accepted"])),
       "compiledSurveyBlocks":len(s.rows),"knownCells":len(s.rows)*(BLOCK//4)**3,
