@@ -361,18 +361,44 @@
         "T1-R13"
       ],
       "dependencyPolicy": "R13 offline e publicação v3 confirmadas; certificação e arte não concluídas; redesign autorizado por feedback",
-      "status": "in_progress",
+      "status": "verified_offline",
       "acceptance": "Campo de macroforma em 360 graus, entrada alta, funil irregular, terraços amplos, pilares enraizados, ilhas e conexões planejadas; vistas e OBJ reproduzíveis, inclinação amostral e conectividade lógica; revisão visual antes de Terrain.",
       "evidence": [
         "checkpoints/T1-R14.md",
         "l1/level-design-v2.json",
-        "../game/tests/l1_level_design.py"
+        "../game/tests/l1_level_design.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46323632195",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46323632195/artifacts/15334473427"
+      ],
+      "maturity": "M3",
+      "blockers": [
+        "visual_art_review_pending",
+        "physical_support_and_bridge_landing_unverified"
+      ],
+      "runtimeNotApplicable": false,
+      "verifiedCommit": "fdab3b3b2ff63543061831759c9d02c25e85b920",
+      "mergeCommit": "c1e50183eee068500fa437f38b71a090c7d0876a"
+    },
+    {
+      "id": "T1-R15",
+      "zone": "B11",
+      "title": "Redesign L1 — campo volumétrico regional, escultura e conexões",
+      "dependsOn": [
+        "T1-R14"
+      ],
+      "status": "in_progress",
+      "acceptance": "Reusar Spatial Core e compilador nativo para campo determinístico regional, relevo orgânico, terraços/trilhas com apoio, pilares/ilhas, cavernas e surveys de pontes. Provar halo e edição inversível, verificar geometria por região sem alocação densa; não confundir cobertura de amostra com camada completa.",
+      "evidence": [
+        "checkpoints/T1-R15.md",
+        "../game/tests/l1_regional_sculpt.py"
       ],
       "maturity": "M2",
       "blockers": [
         "ci_pending",
-        "concept_and_blockout_visual_review",
-        "physical_support_and_bridge_landing_unverified"
+        "regional_coverage_partial",
+        "support_clearance_diagnostics_pending",
+        "bridge_survey_pending",
+        "art_review_pending"
       ],
       "runtimeNotApplicable": false
     }

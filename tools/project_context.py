@@ -15,7 +15,7 @@ from world_repository import Store
 
 ROOT=gateway.ROOT
 VERSION=1
-DEFAULT_BUDGET=128*1024
+DEFAULT_BUDGET=256*1024
 MAX_BUDGET=512*1024
 MAX_DOC=2*1024*1024
 MAX_IDS=16
@@ -179,6 +179,10 @@ def build(project,intent=None,budget=DEFAULT_BUDGET,*,db=None,jobs=(),store=None
             load(path_for(project,"docs/WORLD_MANIFEST.json"))
             for key in ("macroSpec","macroPlan","macroMaterials","detailRecipes","detailPlan","waterSearch","materialFields","ecologyProfile","ecologyComposition","certificationPolicy"):
                 if s["world"].get(key):load(path_for(project,s["world"][key]))
+        if s["world"].get("redesign"):
+            design=s["world"]["redesign"]
+            need(design.get("plan")=="docs/l1/level-design-v2.json","Unknown redesign plan")
+            load(path_for(project,design["plan"]))
         engineering=validate_state(s,b,project)
         current=engineering["currentRun"]
         load(path_for(project,"docs/checkpoints/"+current+".md"),inline=True)
@@ -215,7 +219,8 @@ def build(project,intent=None,budget=DEFAULT_BUDGET,*,db=None,jobs=(),store=None
     if dirty:packet["limitations"].append("Scoped checkout has local changes; review diff before reuse.")
     # No silent truncation of mandatory rules, identity, blockers, or evidence.
     packet["contextDigest"]=gateway.digest(packet)
-    need(len(gateway.canonical(packet))<=budget,"Context exceeds budget; increase explicit byte budget")
+    size=len(gateway.canonical(packet))
+    need(size<=budget,f"Context exceeds budget: {size} bytes required, {budget} allowed; increase explicit byte budget")
     return packet
 
 def verify(packet,*,db=None,store=None):

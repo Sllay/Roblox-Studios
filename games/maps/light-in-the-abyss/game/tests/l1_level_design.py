@@ -8,7 +8,7 @@ from collections import Counter, deque
 from xml.sax.saxutils import escape
 ROOT=Path(__file__).resolve().parents[5]
 sys.path.insert(0,str(ROOT/"tools"))
-from spatial_core import canonical,digest,need,bounds,contains
+from spatial_core import canonical,digest,need,bounds,contains,radial_profile_radius
 PLAN=Path(__file__).resolve().parents[2]/"docs/l1/level-design-v2.json"
 TAU=2*math.pi
 
@@ -19,20 +19,7 @@ def fade(p,d):
 def warped(p,d,a):
     return clamp(d+p["wallVariation"]["depthWarpStuds"]*fade(p,d)*math.sin(2*a+.6),0,p["depth"])
 def radius(p,d,a):
-    q=warped(p,d,a);v=p["wallVariation"];w=v["terraceWidthVariation"]
-    widths=[p["profile"][i-1]["r"]-p["profile"][i]["r"] for i in range(2,11,2)]
-    varied=[width*(1+w["primary"]*math.sin(2*a+i*w["phaseStep"])+w["secondary"]*math.sin(3*a+i*w["secondaryPhaseStep"]+w["secondaryPhase"])) for i,width in enumerate(widths)]
-    scale=sum(widths)/sum(varied)
-    rs=[p["profile"][0]["r"]];k=0
-    for i in range(1,len(p["profile"])):
-        diff=p["profile"][i-1]["r"]-p["profile"][i]["r"]
-        if i%2==0 and i<=10:diff=varied[k]*scale;k+=1
-        rs.append(rs[-1]-diff)
-    r=rs[-1]
-    for i,(lo,hi) in enumerate(zip(p["profile"],p["profile"][1:])):
-        if q<=hi["d"]:
-            r=rs[i]+(rs[i+1]-rs[i])*(q-lo["d"])/(hi["d"]-lo["d"]);break
-    return r+v["amplitude"]*(.55*math.sin(3*a+d*v["phasePerDepth"])+.3*math.sin(5*a-1)+.15*math.sin(7*a+2))*(1-v["amplitudeDepthFade"]*d/p["depth"])
+    return radial_profile_radius(p["profile"],p["wallVariation"],p["depth"],d,a)
 def level_depth(p,mid,a):
     d=mid
     for _ in range(32):
