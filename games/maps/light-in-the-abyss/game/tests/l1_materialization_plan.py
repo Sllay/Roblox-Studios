@@ -15,6 +15,7 @@ FIELD="f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc"
 INDEX="33c57ed0d353c7183a925f3501acddf01f101caddf694d075dfb3db215200cea"
 DIMENSIONS=((2,2,2),(2,2,1),(2,1,2),(1,2,2),(2,1,1),(1,2,1),(1,1,2),(1,1,1))
 CELLS=(SIDE//STEP)**3
+UNIFORM_SHA={k:hashlib.sha256(bytes(v)*CELLS).hexdigest() for k,v in {"air":(0,0,0),"solid":(CODES["Rock"],255,0)}.items()}
 def owners(k,dims):
     return itertools.product(*(range(k[i],k[i]+dims[i]) for i in range(3)))
 def solid_boxes(keys):
@@ -48,8 +49,7 @@ def materialization_plan(rows,bounds):
             need(len(row["packetDigest"])==64 and len(row["payloadSha256"])==64,"Missing sampled digest")
             sampled.append({k:row[k] for k in ("key","packetDigest","payloadSha256")})
         else:
-            cell=bytes((0,0,0) if kind=="air" else (CODES["Rock"],255,0))
-            need(row["payloadSha256"]==hashlib.sha256(cell*CELLS).hexdigest(),"Uniform channel mismatch")
+            need(row["payloadSha256"]==UNIFORM_SHA[kind],"Uniform channel mismatch")
     need(not expected,"Incomplete coverage")
     boxes=solid_boxes(bykind["solid"])
     result={"schemaVersion":1,"bounds":bounds,"ownerStuds":SIDE,"voxelStuds":STEP,
@@ -70,6 +70,14 @@ def self_test():
     b=solid_boxes(cube)
     need(len(b)>1 and all(hole not in set(owners(r["originOwner"],r["ownerDimensions"])) for r in b),"Hole filled")
     need(not solid_boxes(set()),"Empty solid set")
+    fixture=[{"key":list(k),"kind":"solid","payloadSha256":UNIFORM_SHA["solid"]} for k in sorted(cube)]
+    fixture.append({"key":list(hole),"kind":"sampled","packetDigest":"a"*64,"payloadSha256":"b"*64})
+    plan=materialization_plan(fixture,[-256,-256,-256,0,0,0])
+    need(plan["sampledOwnerCount"]==1 and plan["solidOwners"]==7 and plan["emptyTargetMustBeVerified"],"Mixed owner preservation")
+    for bad in (fixture[:-1],fixture+[fixture[0]]):
+        try:materialization_plan(bad,[-256,-256,-256,0,0,0])
+        except ValueError:pass
+        else:raise ValueError("Incomplete or duplicate owner accepted")
     print("L1_MATERIALIZATION_PARTITION_REGRESSION_PASS",flush=True)
 
 def run(source,out):
