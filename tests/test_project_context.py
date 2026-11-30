@@ -53,6 +53,15 @@ class ContextTests(unittest.TestCase):
         for project,budget in (("../mapa-principal",128*1024),(PROJECT,100),(PROJECT,2**30)):
             with self.assertRaises(ValueError):c.build(project,budget=budget)
 
+    def test_explicit_small_budget_fails_without_truncation(self):
+        p=c.build(PROJECT)
+        self.assertEqual(p["request"]["budget"],256*1024)
+        self.assertLessEqual(len(g.canonical(p)),p["request"]["budget"])
+        with self.assertRaisesRegex(ValueError,"Context exceeds budget: .* bytes required"):
+            c.build(PROJECT,budget=32*1024)
+        if p["worldState"]["world"].get("redesign"):
+            self.assertIn(str((BASE/"docs/l1/level-design-v2.json").relative_to(ROOT)),[r["path"] for r in p["sources"]])
+
     def test_backlog_inconsistent(self):
         s=json.loads((BASE/"WORLD_STATE.json").read_text())
         b=json.loads((BASE/"docs/T0_BACKLOG.json").read_text())
