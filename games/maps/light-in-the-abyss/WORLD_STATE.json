@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar preflight CI e digest reproduzível; executar benchmark somente com confirmação explícita de sessão descartável, v3 pinada, journal e restauração. Avaliar custo real antes de materialização. Sem publicar.",
+    "nextAction": "Validar e integrar dispatcher de execução única autorizado; conferir run nativa separada e journals por modo, sem retry de POST ou save. Analisar resultados e custo antes de materialização.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1300,7 +1300,7 @@
         "mergeCommit": "902673a44ba83a2ca497d15a2603caef62745458"
       },
       "materializationPlan": {
-        "status": "full_artifact_preflight_pending",
+        "status": "verified_offline",
         "uniformSolidOperations": 11449,
         "sampledOperations": 8069,
         "totalOperations": 19518,
@@ -1312,7 +1312,7 @@
         "publicationAuthorized": false
       },
       "nativeBenchmark": {
-        "status": "offline_preflight_pending_explicit_lab_confirmation",
+        "status": "authorized_dispatch_pending",
         "workflow": ".github/workflows/abyss-l1-native-benchmark.yml",
         "readVersion": 3,
         "modes": [
@@ -1325,7 +1325,12 @@
         "sourcePayloadSha256": "009f0d10c5a12a42200e6ed60663683091e2c9c8c596163b3673fd0ba6089e5f",
         "saved": false,
         "published": false,
-        "engineExecuted": false
+        "engineExecuted": false,
+        "preflightRun": 46342177898,
+        "materializationPlanArtifact": 15342408886,
+        "approvedImplementation": "052f0f2303f14ddc151fa201de12023a1e4baec0",
+        "explicitUnsavedLabConfirmed": true,
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml"
       }
     }
   },
