@@ -1,0 +1,57 @@
+name: Abyss L1 bounded connection sculpture and reversible overlays
+on:
+  pull_request:
+    paths:
+      - 'games/maps/light-in-the-abyss/game/tests/l1_connection_sculpt.py'
+      - '.github/workflows/abyss-l1-connection-sculpt.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-connection-sculpt-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sculpt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - uses: CompeyDev/setup-rokit@v0.2.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-regional-package
+          path: dist/l1-regional-package
+          run-id: 46347336817
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-native-bridges
+          path: dist/prior-bridges
+          run-id: 46337502194
+          github-token: ${{ github.token }}
+      - name: Try protected subtractive cuts and certify reversible regional patches
+        run: python games/maps/light-in-the-abyss/game/tests/l1_connection_sculpt.py --source dist/l1-regional-package --bridge-source dist/prior-bridges --out dist/l1-connection-sculpt
+      - name: Verify prior geometry protection and report unresolved design candidacies
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path("dist/l1-connection-sculpt/receipt.json").read_text())
+          assert p["protected"]["routeProbes"]==1386
+          assert p["protected"]["protectedBridges"]==8+len(p["newBridges"])
+          assert p["protected"]["bearingColumns"]==6*p["protected"]["protectedBridges"]
+          assert len(p["changedOwners"])<=256
+          assert not p["fullRecompiledCoverage"] and not p["nativeTerrainMaterialized"] and not p["publicationAuthorized"]
+          print("L1_PROTECTED_OVERLAY_REPORT_COMPLETE", len(p["newBridges"]),len(p["pillarBores"]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-connection-sculpt
+          path: dist/l1-connection-sculpt/
+          if-no-files-found: error
+          retention-days: 30
