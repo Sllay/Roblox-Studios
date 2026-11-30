@@ -1,6 +1,6 @@
 -- Composed with the reviewed progressive materializer. Disposable v3 session only.
 local Materializer=(function()
-__RS_MATERIALIZER__
+-- __RS_MATERIALIZER__
 end)()
 local H=game:GetService("HttpService")
 local S=game:GetService("Stats")
