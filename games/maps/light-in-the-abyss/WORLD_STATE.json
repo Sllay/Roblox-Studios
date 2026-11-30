@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-dry-coverage-verified-materialization-plan",
+  "checkpoint": "T1-R15-native-benchmark-preflight",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-dry-coverage-verified-materialization-plan",
+    "lastCheckpoint": "T1-R15-native-benchmark-preflight",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar CI geral do PR71 após correção de registro e regressão de partição. Reusar cobertura aprovada; depois benchmark nativo limitado em sessão isolada e estratégia de materialização/restore. Revisar conexões/perfurações pendentes com novo digest se alterar campo. Sem publicar.",
+    "nextAction": "Confirmar preflight CI e digest reproduzível; executar benchmark somente com confirmação explícita de sessão descartável, v3 pinada, journal e restauração. Avaliar custo real antes de materialização. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1288,10 +1288,19 @@
         "uniformAudits": 140,
         "maxShardRssKiB": 85144,
         "compressedSampledBytes": 18263018,
-        "registryFix": "bfcd67bffd92f1fe072c3a07e33ebacbde5c1da8"
+        "registryFix": "bfcd67bffd92f1fe072c3a07e33ebacbde5c1da8",
+        "repeatCiRun": 46340595558,
+        "repeatArtifactId": 15342017593,
+        "geometryDigest": "8eb7bfc37617d62b1f6772dc1e417b761b4710df468931711408d887481b1844",
+        "geometryIdentityComparison": {
+          "owners": 114688,
+          "changedPayloads": 0,
+          "metadataDifferences": 857
+        },
+        "mergeCommit": "902673a44ba83a2ca497d15a2603caef62745458"
       },
       "materializationPlan": {
-        "status": "candidate_ci_pending",
+        "status": "full_artifact_preflight_pending",
         "uniformSolidOperations": 11449,
         "sampledOperations": 8069,
         "totalOperations": 19518,
@@ -1301,6 +1310,22 @@
         "nativeMemoryMeasured": false,
         "nativeTerrainMaterialized": false,
         "publicationAuthorized": false
+      },
+      "nativeBenchmark": {
+        "status": "offline_preflight_pending_explicit_lab_confirmation",
+        "workflow": ".github/workflows/abyss-l1-native-benchmark.yml",
+        "readVersion": 3,
+        "modes": [
+          "split",
+          "grouped",
+          "mixed"
+        ],
+        "maxCellsPerWrite": 262144,
+        "sourceArtifactId": 15340292858,
+        "sourcePayloadSha256": "009f0d10c5a12a42200e6ed60663683091e2c9c8c596163b3673fd0ba6089e5f",
+        "saved": false,
+        "published": false,
+        "engineExecuted": false
       }
     }
   },
