@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar gate estrito 1386/1386 probes e 8/8 pontes; revisar falhas detalhadas e cortes orgânicos; sem publicação até cobertura e arte.",
+    "nextAction": "Confirmar CI do levantamento de borda com campo f8cbc346 preservado, 1386 probes, 8 pontes e 16 extremidades abertas. Reavaliar visual e cobertura regional antes de publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1161,14 +1161,23 @@
         "regions": 48
       },
       "routeSurvey": {
-        "status": "correction_ci_pending",
-        "previousRun": 46328703235,
-        "previousArtifactId": 15336184804,
-        "previousPassed": 1357,
-        "previousFailed": 29,
-        "previousBridgeAccepted": 2,
+        "status": "landing_only_revalidation_pending",
+        "previousRun": 46333443448,
+        "previousArtifactId": 15339211686,
+        "previousPassed": 1386,
+        "previousFailed": 0,
+        "previousBridgeAccepted": 4,
+        "fieldDigest": "f8cbc3465cec6e00c5e3c71cf64d68ab05561230c7e08eaa52786dd2244a73bc",
+        "independentReplay": {
+          "cells": 53760,
+          "occupancyDifferences": 0,
+          "wallBridgesResurveyed": 4,
+          "wallBridgeBlockedSamples": 0,
+          "originalIslandPillarEndpointsOpen": 12
+        },
         "plannedRouteProbes": 1386,
         "bridgeIntents": 8,
+        "requiredOpenEndpoints": 16,
         "strictDesignGate": true,
         "fullWorldCoverage": false
       }
