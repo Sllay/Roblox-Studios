@@ -14,6 +14,11 @@ from terrain_compiler import compile_sampled_region,decode,coord_index
 from spatial_core import canonical,digest,need,contains
 
 BLOCK=32
+WALL_FOLLOW_STEP=8
+WALL_FOLLOW_MAX_RISE=4
+DROP_SCAN_STEP=4
+DROP_SCAN_MAX=64
+DROP_MIN_STREAK=3
 class Survey:
     def __init__(self,field,out):
         self.field=field;self.cache={};self.rows=[];self.out=out
@@ -116,6 +121,52 @@ def fixed_landing(s,approach):
     return last,{"supportStations":run,"edgeGapObserved":False,"searchLimit":approach["limit"],
                  "firstUnsupportedStuds":first_gap,"openDropStations":gap_streak,"method":"fixed_cut_approach","failureExamples":failures[:4]}
 
+def confirm_open_drop(s,last,v):
+    """Prove an open lip: both support and headroom must be air.
+    A failed floor test or an obstruction is NOT evidence of a cliff.
+    Bounded 4-stud stations; require three consecutive open cross sections.
+    """
+    lat=lateral(v);streak=0;trace=[]
+    for off in range(DROP_SCAN_STEP,DROP_SCAN_MAX+1,DROP_SCAN_STEP):
+        q=np.asarray(last)+v*off
+        checks=s.support(q,lat)
+        is_open=all(max(r["occupancies"])<=64 for r in checks)
+        trace.append({"offset":off,"open":is_open,"occupancies":[r["occupancies"] for r in checks]})
+        streak=streak+1 if is_open else 0
+        if streak>=DROP_MIN_STREAK:
+            return {"verified":True,"firstOpenOffset":off-(DROP_MIN_STREAK-1)*DROP_SCAN_STEP,"stations":trace}
+    return {"verified":False,"stations":trace}
+
+def follow_wall_landing(s,approach):
+    """Follow the existing gently descending shelf from the connected trail.
+    Each next station must be reachable from the preceding supported station.
+    Search at most 4 studs vertically per 8-stud horizontal advance. Never
+    skip over a gap and never alter Terrain to make a test pass.
+    """
+    origin=np.asarray(approach["origin"],float);v=np.asarray(approach["direction"],float);lat=lateral(v)
+    last=origin.copy();trace=[];drop=None;failure=None
+    for d in range(0,int(approach["limit"])+1,WALL_FOLLOW_STEP):
+        q=origin+v*d;candidate=None
+        for off in ((0,) if not trace else (0,-2,2,-4,4)):
+            need(abs(off)<=WALL_FOLLOW_MAX_RISE,"Landing vertical search budget")
+            q[1]=last[1]+off
+            checks=s.support(q,lat)
+            if all(r["pass"] for r in checks):
+                candidate=q.copy()
+                trace.append({"distance":d,"position":candidate.tolist(),"occupancies":[r["occupancies"] for r in checks]})
+                break
+        if candidate is None:
+            failure=d
+            if trace:drop=confirm_open_drop(s,last,v)
+            break
+        last=candidate
+    # A bounded search that runs out of stations does not prove an edge.
+    verified=bool(drop and drop["verified"] and len(trace)>=3)
+    return (last if trace else None),{"method":"connected_surface_follow","supportStations":len(trace),
+        "edgeGapObserved":verified,"searchLimit":approach["limit"],"firstUnsupportedStuds":failure,
+        "supportTrace":trace,"dropProof":drop,
+        "maxSampledStepGrade":max((abs(b["position"][1]-a["position"][1])/WALL_FOLLOW_STEP for a,b in zip(trace,trace[1:])),default=0)}
+
 def bridge_report(s,p,nodes,bridges):
     landmarks={i["id"]:i for i in p["pillars"]+p["islands"]}
     def limit(id):
@@ -126,8 +177,20 @@ def bridge_report(s,p,nodes,bridges):
     for b in bridges:
         a,c=b["a"],b["b"];o,t=nodes[a],nodes[c]
         ap=s.field.approaches.get(b["id"]+":a");bp=s.field.approaches.get(b["id"]+":b")
-        x,ax=fixed_landing(s,ap) if ap else landing(s,o,t,limit(a))
-        z,zx=fixed_landing(s,bp) if bp else landing(s,t,o,limit(c))
+        def resolve_landing(name,approach,origin,target):
+            if approach and name.startswith("t"):
+                return follow_wall_landing(s,approach)
+            pos,receipt=fixed_landing(s,approach) if approach else landing(s,origin,target,limit(name))
+            if pos is not None:
+                # Independently verify the legacy cap-edge detector; preserve
+                # its landing but do not accept an obstructed end as open air.
+                direction=unit_xz(np.asarray(origin,float),target)
+                drop=confirm_open_drop(s,pos,direction)
+                receipt["dropProof"]=drop
+                receipt["edgeGapObserved"]=bool(receipt["edgeGapObserved"] and drop["verified"])
+            return pos,receipt
+        x,ax=resolve_landing(a,ap,o,t)
+        z,zx=resolve_landing(c,bp,t,o)
         row={"id":b["id"],"a":a,"b":c,"landingA":ax,"landingB":zx,"accepted":False}
         if x is None or z is None:
             row["reason"]="missing_supported_landing";rows.append(row);continue
@@ -242,6 +305,14 @@ def run(out,baseline):
       "clientVerified":False,"publicationAuthorized":False,"elapsedSeconds":round(time.perf_counter()-start,3)}
     write(out/"receipt.json",report);print("L1_ROUTE_SURVEY",json.dumps(report,sort_keys=True),flush=True)
     print("L1_ROUTE_FAILURES",json.dumps([r for r in rr if r["failures"]],sort_keys=True),flush=True)
-    print("L1_BRIDGE_RESULTS",json.dumps([{k:v for k,v in r.items() if k not in ("deckCenterline","blockedExamples")} for r in br],sort_keys=True),flush=True)
+    def summarize_bridge(r):
+        row={k:v for k,v in r.items() if k not in ("deckCenterline","blockedExamples")}
+        for end in ("landingA","landingB"):
+            row[end]={k:v for k,v in row[end].items() if k not in ("supportTrace","dropProof")}
+            drop=r[end].get("dropProof")
+            row[end]["dropProofVerified"]=bool(drop and drop["verified"])
+            if drop:row[end]["firstOpenOffset"]=drop.get("firstOpenOffset")
+        return row
+    print("L1_BRIDGE_RESULTS",json.dumps([summarize_bridge(r) for r in br],sort_keys=True),flush=True)
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("--out",type=Path,required=True);a.add_argument("--baseline",type=Path,required=True);args=a.parse_args();run(args.out,args.baseline)
