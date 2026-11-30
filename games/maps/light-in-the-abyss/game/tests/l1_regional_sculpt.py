@@ -128,7 +128,13 @@ def run(out):
         for label in ("t1","t3"):
             route=next(r for r in routes if r["a"]==label+"-"+sector["id"] and r["kind"]=="attached_descent")
             targets.append(route["points"][128])
-    for i in p["islands"]+p["pillars"]:targets.append(nodes[i["id"]])
+    landmark_targets=[]
+    for i in p["islands"]+p["pillars"]:
+        pos=nodes[i["id"]]
+        # Include the actual solid cap below its nominal top, including
+        # landmarks whose top falls exactly on a tile boundary.
+        landmark_targets.append((pos[0],pos[1]-12,pos[2]))
+    targets.extend(landmark_targets)
     for c in field.caves:targets.append(c["points"][2])
     keys=set()
     for v in targets:
@@ -159,7 +165,36 @@ def run(out):
         for d in (0,512,584,1024,1600,2650,3072):
             need(abs(radius(p,d,float(a))-float(radial_profile_radius(p["profile"],p["wallVariation"],p["depth"],np.asarray(d),np.asarray(a),array=np)))<1e-8,"Radial operator parity")
     probes=route_probes(field,packets,routes)
-    need(probes["coveredProbes"]>0,"No route coverage")
+    need(probes["coveredProbes"]>0 and probes["passed"]>0,"No supported route probes in compiled regions")
+    # Independently compile a compact native packet at each landmark feature
+    # probe. Keep exact packet proof even outside the preview region collection.
+    landmarks=[];probe_folder=out/"landmark-packets";probe_folder.mkdir()
+    def point_packet(name,point,expected):
+        origin=tuple(math.floor(v/4)*4 for v in point)
+        box=tuple(v-4 for v in origin)+tuple(v+8 for v in origin)
+        packet=compile_sampled_region(p["worldId"],box,lambda x,y,z:field.sample(x,y,z,box),{"field":field.dep,"landmark":name})
+        v=native_cell(packet,point)[1]
+        ok=v>=128 if expected=="solid" else v<=64
+        write(probe_folder/(name+".json"),packet)
+        landmarks.append({"id":name,"point":list(point),"expected":expected,"occupancy":v,"verified":ok,"packetDigest":packet["packetDigest"]})
+    for i in p["islands"]:
+        x,y,z=nodes[i["id"]]
+        point_packet(i["id"]+"-cap",(x,y-16,z),"solid")
+        point_packet(i["id"]+"-above",(x,y+20,z),"air")
+        point_packet(i["id"]+"-underside",(x,y-2*i["radii"][1]-24,z),"air")
+    for i in p["pillars"]:
+        x,y,z=nodes[i["id"]];a=math.radians(i["angle"])
+        point_packet(i["id"]+"-cap",(x,y-20,z),"solid")
+        point_packet(i["id"]+"-above",(x,y+20,z),"air")
+        # Sample a point strictly within both the tapered root and the
+        # uncarved wall, not merely the radius of the nominal blockout.
+        d=i["baseDepth"]-12;rr=i["radius"]+i["baseRadius"]*.65
+        point_packet(i["id"]+"-root",polar(rr,d,a),"solid")
+    for c in field.caves:
+        pos=np.asarray(c["points"][2]);name=c["id"]
+        point_packet(name+"-floor",pos+[0,-8,0],"solid")
+        point_packet(name+"-interior",pos+[0,12,0],"air")
+    write(out/"landmark-probes.json",landmarks)
     # Actual packet sections, not concept or engine renders.
     img=Image.new("RGB",(6*160,4*188),(20,30,40));draw=ImageDraw.Draw(img)
     for j,(k,packet) in enumerate(sorted(packets.items())[:24]):
@@ -172,6 +207,8 @@ def run(out):
       "regionsCompiled":len(rows),"knownCells":sum(r["voxels"] for r in rows),"worldCells":design["denseGridCellsAvoided"],
       "fullCoverage":False,"seams":seams,"reversibleSubtractionVerified":True,"removedOrReducedVoxels":len(delta["changes"]),
       "routeProbes":{k:v for k,v in probes.items() if k!="failures"},"caveIntents":field.caves,
+      "landmarkProbes":{"total":len(landmarks),"passed":sum(r["verified"] for r in landmarks),"failed":[r["id"] for r in landmarks if not r["verified"]]},
+      "physicalTraversalVerified":False, "allSampledRoutesPassed":probes["failed"]==0,
       "elapsedOfflineSeconds":round(time.perf_counter()-start,3),"regions":rows,
       "bridgeSurveyVerified":False,"engineVerified":False,"clientVerified":False,"publicationAuthorized":False}
     write(out/"route-probes.json",probes);write(out/"receipt.json",report)
