@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Revalidar correção numérica e modelo completo, incluindo dez possíveis colisões junto aos apoios de três pontes e amostras sem cobertura prévia; só redesenhar transições com diagnóstico completo. Não alterar campo aprovado ou publicar.",
+    "nextAction": "Validar modelos com transições locais, 48 colunas de apoio, zero colisões, grade e readback. Campo e XZ preservados. Não publicar antes de cobertura e revisão visual.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1197,7 +1197,7 @@
         }
       },
       "nativeBridges": {
-        "status": "endpoint_fix_ci_pending",
+        "status": "shore_transition_ci_pending",
         "modelCount": 8,
         "ownerRegionStuds": 128,
         "maxSectionStuds": 24,
@@ -1206,7 +1206,7 @@
         "fullWorldCoverage": false,
         "physicalTraversalVerified": false,
         "publicationAuthorized": false,
-        "previousRun": 46335494502,
+        "previousRun": 46336397266,
         "diagnosis": {
           "surveyArtifactId": 15340115582,
           "endpointMismatchCount": 4,
@@ -1216,6 +1216,28 @@
           "walkingUnknown": 9,
           "deepBodyUnknown": 349,
           "fieldPreserved": true
+        },
+        "previousModel": {
+          "artifactId": 15340440800,
+          "parts": 3327,
+          "regions": 201,
+          "knownCells": 6586368,
+          "readback": true,
+          "blockedWalkingSamples": 10,
+          "deepOverlap": 0
+        },
+        "transitionDiagnosis": {
+          "surveyArtifactId": 15340186540,
+          "expectedLifts": {
+            "b-pillar-south:b": 3,
+            "b-pillar-crossing:a": 2,
+            "b-pillar-east:b": 6
+          },
+          "blendStuds": 32,
+          "maxLiftStuds": 8,
+          "requiredBearingColumns": 48,
+          "fieldPreserved": true,
+          "independentArchivedProbeTest": "zero_known_blocked_walking_zero_unknown_walking"
         }
       }
     }
