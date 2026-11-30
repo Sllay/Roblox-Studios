@@ -749,6 +749,9 @@ jobs:
           assert r['bridgeCount']==8 and r['nativeModel']['geometryReadback']
           assert r['nativeParts']==r['nativeModel']['parts']<=4800
           assert r['endpointRegressionPassed'] and r['endpointRoundoffMaxStuds']<=1e-9
+          assert r['initialBlockedWalkingSamples']==10 and r['adjustedLandings']==3
+          assert r['verifiedBearingColumns']==48 and r['maxLandingLiftStuds']<=8
+          assert all(b['maxModelGrade']<=0.5 for b in r['bridges'])
           assert r['regionalCoverage']['archiveVerified'] and r['regionalCoverage']['allModelOwnerRegionsCovered']
           assert not r['blockedWalkingSamples'] and not r['deepDeckBodyOverlapSamples'], r['bridges']
           assert not r['runtimePhysicsVerified'] and not r['publicationAuthorized']
