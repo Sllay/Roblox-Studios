@@ -5824,7 +5824,8 @@
         },
         "components": [],
         "workflows": [
-          ".github/workflows/abyss-l1-world-coverage.yml"
+          ".github/workflows/abyss-l1-world-coverage.yml",
+          ".github/workflows/abyss-l1-regional-package.yml"
         ],
         "reuseReview": {
           "reason": "Consome R07 World e R04 CAS; preserva terrain_builder legado. Patches offline não substituem Scene Sync ou autorização de publicação. Orquestração específica do mapa permanece em game/tests; o workflow abyss-l1-world-coverage.yml é registrado aqui. O registro de componentes aceita somente tools/.",
