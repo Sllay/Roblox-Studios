@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar modelo nativo das oito pontes por Rojo e canais amostrados, regiões proprietárias/apoios, corrigir eventuais falhas sem perder campo aprovado. Depois cobertura regional da L1, hidrologia e direção artística; staging permanece v3.",
+    "nextAction": "Revalidar correção numérica e modelo completo, incluindo dez possíveis colisões junto aos apoios de três pontes e amostras sem cobertura prévia; só redesenhar transições com diagnóstico completo. Não alterar campo aprovado ou publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1197,7 +1197,7 @@
         }
       },
       "nativeBridges": {
-        "status": "ci_pending",
+        "status": "endpoint_fix_ci_pending",
         "modelCount": 8,
         "ownerRegionStuds": 128,
         "maxSectionStuds": 24,
@@ -1205,7 +1205,18 @@
         "maxPartBudget": 4800,
         "fullWorldCoverage": false,
         "physicalTraversalVerified": false,
-        "publicationAuthorized": false
+        "publicationAuthorized": false,
+        "previousRun": 46335494502,
+        "diagnosis": {
+          "surveyArtifactId": 15340115582,
+          "endpointMismatchCount": 4,
+          "maxEndpointErrorStuds": 1.1368683772161603e-13,
+          "absoluteToleranceStuds": 1e-9,
+          "partialArchiveWalkingBlocked": 10,
+          "walkingUnknown": 9,
+          "deepBodyUnknown": 349,
+          "fieldPreserved": true
+        }
       }
     }
   },
