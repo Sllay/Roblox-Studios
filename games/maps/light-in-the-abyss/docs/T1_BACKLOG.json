@@ -390,14 +390,15 @@
       "acceptance": "Reusar Spatial Core e compilador nativo para campo determinístico regional, relevo orgânico, terraços/trilhas com apoio, pilares/ilhas, cavernas e surveys de pontes. Provar halo e edição inversível, verificar geometria por região sem alocação densa; não confundir cobertura de amostra com camada completa.",
       "evidence": [
         "checkpoints/T1-R15.md",
-        "../game/tests/l1_regional_sculpt.py"
+        "../game/tests/l1_regional_sculpt.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46327406587",
+        "../game/tests/l1_route_survey.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "ci_pending",
+        "route_survey_ci_pending",
         "regional_coverage_partial",
-        "support_clearance_diagnostics_pending",
-        "bridge_survey_pending",
+        "bridge_and_route_acceptance_pending",
         "art_review_pending"
       ],
       "runtimeNotApplicable": false
