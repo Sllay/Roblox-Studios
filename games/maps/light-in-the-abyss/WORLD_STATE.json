@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-native-page-proof-and-connection-sculpt",
+  "checkpoint": "T1-R15-south-bore-and-dry-package-consolidation",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-native-page-proof-and-connection-sculpt",
+    "lastCheckpoint": "T1-R15-south-bore-and-dry-package-consolidation",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Confirmar resultado de escultura incremental e overlay reversível, completar candidatos rejeitados sem degradar rotas existentes, atualizar pacote/coverage e avaliar armazenamento nativo e capacidade integral. Prova nativa de duas páginas aprovada; sem publicar.",
+    "nextAction": "Validar perfuração sul e pacote seco consolidado com paridade dos patches anteriores; após PASS, preparar estratégia de materialização persistida offline/engine e capacidade integral. R16 ambiente e validação física/visual ainda pendentes. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1460,7 +1460,7 @@
         "exactArchiveRegions": 547
       },
       "connectionSculpt": {
-        "status": "ci_pending",
+        "status": "verified_offline_partial_design",
         "sourceArtifactId": 15345162297,
         "priorBridgeArtifactId": 15340292858,
         "trialIslandLinks": 2,
@@ -1474,6 +1474,48 @@
         "subtractiveOnly": true,
         "reversiblePatch": true,
         "fullRecompiledCoverage": false,
+        "publicationAuthorized": false,
+        "ciRun": 46357835202,
+        "artifactId": 15349216083,
+        "merge": "fe2b09d20c609533f52b575f86e28e80f0eb3d2c",
+        "receiptDigest": "6a2eb9f5c40b8ee7532c2a022b109f83e4d40ccece1901211a622e3c3444e286",
+        "acceptedAdditionalBridges": 3,
+        "acceptedBores": [
+          "p-north",
+          "p-east",
+          "p-west"
+        ],
+        "pendingBores": [
+          "p-south"
+        ],
+        "changedOwners": 25,
+        "changedCells": 7332,
+        "haloProofs": 12,
+        "protectedBridges": 11,
+        "protectedBearingColumns": 66,
+        "additionalNativeParts": 1442
+      },
+      "dryPackageConsolidation": {
+        "status": "ci_pending",
+        "previousOverlayArtifactId": 15349216083,
+        "basePackageArtifactId": 15345162297,
+        "priorNativeBridgeArtifactId": 15340292858,
+        "southBoreCandidates": {
+          "depthFraction": 0.08,
+          "axisDegrees": 75,
+          "lateralOffsetsStuds": [
+            48,
+            64
+          ],
+          "floorY": -1510.4,
+          "sideOccupancyProbes": 255
+        },
+        "requiredPillarBores": 4,
+        "requiredBridges": 11,
+        "requiredNativeParts": 4798,
+        "expectedOwners": 114688,
+        "expectedPages": 2048,
+        "nativeTerrainMaterialized": false,
         "publicationAuthorized": false
       }
     }
