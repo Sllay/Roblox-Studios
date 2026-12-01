@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse,hashlib,itertools,json,math
 from pathlib import Path
 from collections import Counter
-from l1_materialization_plan import materialization_plan,geometry_digest,UNIFORM_SHA,CELLS
+from l1_materialization_plan import solid_boxes,geometry_digest,UNIFORM_SHA,CELLS
 from l1_regional_package import sha_file,validate_row
 from spatial_core import canonical,digest,need
 from terrain_native_benchmark import UNIVERSE,PLACE
@@ -44,9 +44,10 @@ def partition(items):
         rows.append(op);owners+=n;size+=b
     if rows:batches.append(rows)
     return batches
-def compose(cfg):
+def compose(cfg,mode):
     src=(HERE/"l1_native_persistence_probe.luau").read_text()
-    payload=canonical(cfg).decode()
+    need(mode in ("export","import"),"Lab mode")
+    payload=canonical({**cfg,"mode":mode}).decode()
     need(src.count("__RS_PERSISTENCE_CONFIG__")==1 and "]=]" not in payload,"Composition marker")
     script=src.replace("__RS_PERSISTENCE_CONFIG__","[=["+payload+"]=]")
     need(len(script.encode())<=150000,"Lab script budget")
@@ -67,17 +68,15 @@ def plan(source,out):
             else:need(row["payloadSha256"]==UNIFORM_SHA[row["kind"]],"Uniform channel digest")
             if k in FIXTURE_KEYS:fixtures[k]=row
     need(geometry_digest(rows)==GEOMETRY,"Geometry identity")
-    # Existing exact partitioner: coalesces only uniform solid owners; sampled
-    # owners retain their precise original channel payloads.
-    # Planner expects packetDigest for sampled metadata; use source page hash
-    # ONLY as package-reference identity, never as a native packet digest.
-    index=[{**r,**({"packetDigest":descriptors[tuple(r["key"])]["pageSha256"]} if r["kind"]=="sampled" else {})} for r in rows]
-    p=materialization_plan(index,m["bounds"])
+    # Reuse the exact partitioner directly. Do not substitute a page hash
+    # for a packet digest; sampled rows refer to their authenticated page.
+    solid={tuple(r["key"]) for r in rows if r["kind"]=="solid"}
+    boxes=solid_boxes(solid)
     ops=[]
-    for b in p["solidBoxes"]:
+    for b in boxes:
         ops.append({"kind":"uniformRockBox",**b,"ownerCount":math.prod(b["ownerDimensions"])})
-    for r in p["sampledOwners"]:
-        k=tuple(r["key"]);ops.append({"kind":"sampledOwner","key":r["key"],"ownerCount":1,**descriptors[k]})
+    for k in sorted(descriptors):
+        ops.append({"kind":"sampledOwner","key":list(k),"ownerCount":1,**descriptors[k]})
     def first_key(r):return r["originOwner"] if r["kind"]=="uniformRockBox" else r["key"]
     ops.sort(key=lambda r:(first_key(r),r["kind"]))
     # Independent proof that boxes and sampled rows exactly cover non-air;
@@ -98,13 +97,16 @@ def plan(source,out):
     need(sum(b["owners"] for b in batches)==len(expected)==93877,"Batch coverage")
     need(tuple(fixtures[k]["payloadSha256"] for k in FIXTURE_KEYS)==FIXTURE_HASHES,"Sculpted fixture identity")
     cfg={"universeId":UNIVERSE,"placeId":PLACE,"manifestDigest":MANIFEST,"rows":[fixtures[k] for k in FIXTURE_KEYS]}
-    script=compose(cfg);(out/"native-persistence-probe.generated.luau").write_text(script)
+    scripts={}
+    for mode in ("export","import"):
+        file=out/f"native-persistence-{mode}.generated.luau"
+        file.write_text(compose(cfg,mode));scripts[mode]={"file":file.name,"sha256":sha_file(file)}
     result={"schemaVersion":1,"sourceManifestDigest":MANIFEST,"geometryDigest":GEOMETRY,"bridgeSha256":MODEL,
-        "bounds":m["bounds"],"allOwners":len(rows),"knownCells":len(rows)*CELLS,"airOwners":p["airOwners"],
-        "nonAirOwners":len(expected),"solidBoxes":p["uniformSolidOperations"],"sampledOwners":p["sampledOwnerCount"],
+        "bounds":m["bounds"],"allOwners":len(rows),"knownCells":len(rows)*CELLS,"airOwners":len(rows)-len(expected),
+        "nonAirOwners":len(expected),"solidBoxes":len(boxes),"sampledOwners":len(descriptors),
         "plannedOperations":len(ops),"batches":batches,"maxBatchOwners":MAX_BATCH_OWNERS,"maxBatchInputBytes":MAX_BATCH_INPUT_BYTES,
-        "maxBoxCells":p["maxCellsPerWrite"],"requiresVerifiedEmptyBaseline":True,
-        "fixture":{"owners":2,"cells":65536,"sourceKeys":[list(k) for k in FIXTURE_KEYS],"sourceHashes":list(FIXTURE_HASHES),"scriptSha256":sha_file(out/"native-persistence-probe.generated.luau")},
+        "maxBoxCells":max(math.prod(b["ownerDimensions"])*CELLS for b in boxes),"requiresVerifiedEmptyBaseline":True,
+        "fixture":{"owners":2,"cells":65536,"sourceKeys":[list(k) for k in FIXTURE_KEYS],"sourceHashes":list(FIXTURE_HASHES),"scripts":scripts},
         "nativeSerializationVerified":False,"nativePasteVerified":False,"nativeTerrainMaterialized":False,"saved":False,"publicationAuthorized":False,
         "batchLimitsArePolicyNotMeasured":True}
     write(out/"persistence-plan.json",{**result,"planDigest":digest(result)})
