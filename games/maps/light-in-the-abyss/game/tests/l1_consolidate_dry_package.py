@@ -64,7 +64,7 @@ def run(source,bridge_source,prior_source,sculpt,out):
     m=json.loads((source/"manifest.json").read_text());need(m["manifestDigest"]==SOURCE_MANIFEST==digest({k:v for k,v in m.items() if k!="manifestDigest"}),"Source manifest")
     need(m["geometryDigest"]==GEOMETRY and m["fieldDigest"]==FIELD and m["owners"]==114688,"Source scope")
     prior=read_receipt(prior_source);r=read_receipt(sculpt)
-    need(prior["receiptDigest"]==PRIOR and r["acceptedEdits"][:len(prior["acceptedEdits"])]==prior["acceptedEdits"],"Previously accepted edit changed")
+    need(prior["receiptDigest"]==PRIOR and [e for e in r["acceptedEdits"] if e["id"]!="bore-p-south"]==prior["acceptedEdits"] and sum(e["id"]=="bore-p-south" for e in r["acceptedEdits"])==1,"Previously accepted edit changed")
     need({b["id"] for b in r["pillarBores"]}=={"bore-p-north","bore-p-east","bore-p-south","bore-p-west"},"All four pillar openings required")
     need(r["protected"]=={"routeProbes":1386,"protectedBridges":11,"bearingColumns":66} and r["newBridges"]==prior["newBridges"],"Protected geometry changed")
     old=read_overlay(prior_source,prior);delta=read_overlay(sculpt,r)
