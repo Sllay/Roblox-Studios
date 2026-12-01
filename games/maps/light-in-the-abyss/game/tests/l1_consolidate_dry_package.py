@@ -1,6 +1,6 @@
 """Consolidate certified subtractive overlays without regenerating untouched pages."""
 from __future__ import annotations
-import argparse,hashlib,json,shutil,itertools
+import argparse,hashlib,json,shutil,itertools,math,copy
 from pathlib import Path
 from collections import Counter,defaultdict
 from l1_regional_package import sha_file,validate_row,rle,unrle,page_key,write
@@ -39,12 +39,49 @@ def read_overlay(folder,r):
         result[k]=(raw,new,d)
     need(sum(x[2]["changedCells"] for x in result.values())==r["changedCells"],"Changed cell accounting")
     return result
+def assert_model_roundoff(old,new):
+    # Exact ordering, identities and non-geometric properties. Float64
+    # roundoff is permitted solely in CFrame/Size, with absolute 1e-9 bound.
+    # The caller separately requires byte-identical certified native XML.
+    need(set(old)==set(new) and old["ClassName"]==new["ClassName"] and len(old["Children"])==len(new["Children"]),"Model root mismatch")
+    need({k:v for k,v in old.items() if k!="Children"}=={k:v for k,v in new.items() if k!="Children"},"Model root properties")
+    changed=0;maximum=0.
+    for a,b in zip(old["Children"],new["Children"]):
+        need({k:v for k,v in a.items() if k!="Children"}=={k:v for k,v in b.items() if k!="Children"} and len(a["Children"])==len(b["Children"]),"Model owner mismatch")
+        for p,q in zip(a["Children"],b["Children"]):
+            need({k:v for k,v in p.items() if k!="Properties"}=={k:v for k,v in q.items() if k!="Properties"},"Part identity changed")
+            x,y=p["Properties"],q["Properties"]
+            need(set(x)==set(y),"Part properties changed")
+            for k in x:
+                if k not in ("CFrame","Size"):
+                    need(x[k]==y[k],"Non-geometric property changed: "+k)
+                else:
+                    need(len(x[k])==len(y[k])==(12 if k=="CFrame" else 3),"Geometry dimensions")
+                    need(all(type(v) in (int,float) and math.isfinite(v) for v in x[k]+y[k]),"Nonfinite model geometry")
+                    error=max(abs(u-v) for u,v in zip(x[k],y[k]))
+                    need(error<=1e-9,"Real model geometry changed")
+                    maximum=max(maximum,error)
+            changed+=p!=q
+    return {"partsWithNumericRoundoff":changed,"maxAbsoluteError":maximum}
+def regression():
+    old={"ClassName":"Folder","Children":[{"Name":"Region","ClassName":"Model","Children":[{"Name":"P","ClassName":"Part","Properties":{"CFrame":[1.]*12,"Size":[1.,2.,3.],"CanCollide":True}}]}]}
+    new=copy.deepcopy(old);new["Children"][0]["Children"][0]["Properties"]["CFrame"][0]+=1e-13
+    need(assert_model_roundoff(old,new)["partsWithNumericRoundoff"]==1,"Roundoff regression")
+    for prop,value in (("Size",[1.,2.,3.00001]),("CanCollide",False)):
+        bad=copy.deepcopy(new);bad["Children"][0]["Children"][0]["Properties"][prop]=value
+        try:assert_model_roundoff(old,bad)
+        except ValueError:pass
+        else:raise ValueError("Model difference escaped regression")
 def merge_models(base,previous,current,out,m,prior,r):
     bp=base/"L1Bridges.rbxmx";ap=current/"L1Bridges.rbxmx"
     need(sha_file(bp)==m["bridgeModel"]["sha256"] and sha_file(ap)==r["additionalNativeModel"]["fileSha256"],"Model source hash")
     btree=json.loads((base/"L1Bridges.model.json").read_text());atree=json.loads((current/"L1Bridges.model.json").read_text())
     oldtree=json.loads((previous/"L1Bridges.model.json").read_text())
-    need(atree==oldtree and sha_file(previous/"L1Bridges.rbxmx")==prior["additionalNativeModel"]["fileSha256"],"Previously accepted additions changed")
+    need(sha_file(previous/"L1Bridges.rbxmx")==prior["additionalNativeModel"]["fileSha256"]==r["additionalNativeModel"]["fileSha256"] and (previous/"L1Bridges.rbxmx").read_bytes()==ap.read_bytes(),"Previously accepted native model changed")
+    roundoff=assert_model_roundoff(oldtree,atree)
+    # Merge the original approved model tree, not a newly rounded variant.
+    atree=oldtree
+    print("L1_BRIDGE_MODEL_EXACT_NATIVE_PARITY",json.dumps(roundoff),flush=True)
     groups={};names=set()
     for tree in (btree,atree):
         need(tree["ClassName"]=="Folder","Model root")
@@ -59,8 +96,9 @@ def merge_models(base,previous,current,out,m,prior,r):
     write(out/"L1Bridges.model.json",tree);proof=compile_and_readback(tree,out)
     need(proof["parts"]==4798 and proof["geometryReadback"],"Combined native model readback")
     return {"path":"L1Bridges.rbxmx","sha256":proof["fileSha256"],"parts":proof["parts"],"bridgeCount":11,
-        "sourceModelSha256":[m["bridgeModel"]["sha256"],r["additionalNativeModel"]["fileSha256"]],"geometryReadback":True}
+        "sourceModelSha256":[m["bridgeModel"]["sha256"],r["additionalNativeModel"]["fileSha256"]],"geometryReadback":True,"priorNativeByteIdentical":True,"sourceJsonRoundoff":roundoff}
 def run(source,bridge_source,prior_source,sculpt,out):
+    regression()
     m=json.loads((source/"manifest.json").read_text());need(m["manifestDigest"]==SOURCE_MANIFEST==digest({k:v for k,v in m.items() if k!="manifestDigest"}),"Source manifest")
     need(m["geometryDigest"]==GEOMETRY and m["fieldDigest"]==FIELD and m["owners"]==114688,"Source scope")
     prior=read_receipt(prior_source);r=read_receipt(sculpt)
