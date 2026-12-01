@@ -106,6 +106,33 @@ def bore_options(s,p,i):
             out.append({"id":"bore-"+i["id"],"kind":"pillar-through-bore","start":(center-v*extent).tolist(),
                 "end":(center+v*extent).tolist(),"halfWidth":8,"height":20,"center":center.tolist(),
                 "axisDegrees":angle,"depthFraction":fraction,"coreRadius":r*.55})
+    if i["id"]=="p-south" and not out:
+        # Archive inspection: the centered chord meets adjacent continental
+        # mass. Two bounded off-axis chords at 8% depth retain the roof/floor
+        # reserve, have air at both ends, and avoid the neighboring mass.
+        # Re-evaluate exact current voxels, never accept coordinates alone.
+        fraction=.08
+        r=i["topRadius"]+(i["baseRadius"]-i["topRadius"])*fraction
+        d=i["topDepth"]+(i["baseDepth"]-i["topDepth"])*fraction
+        angle=75
+        a=math.radians(i["angle"]+angle)
+        v=np.array([math.sin(a),0,-math.cos(a)]);lat=lateral(v)
+        for shift in (48,64):
+            center=np.array([x,-d,z])+lat*shift
+            extent=math.ceil((math.sqrt((r*1.13+8)**2-shift**2)+20)/4)*4
+            ts=list(range(-extent,extent+1,4))
+            cells=[[s.cell(center+v*t+lat*w+[0,h,0]) for w in (-8,0,8) for h in (0,8,16)] for t in ts]
+            solid=[min(c)>=128 for c in cells];air=[max(c)<=64 for c in cells]
+            core=[j for j,t in enumerate(ts) if abs(t)<=r*.45]
+            reserve=[s.cell(center+lat*w+[0,h,0]) for w in (-8,0,8) for h in (-32,48)]
+            if not (all(solid[j] for j in core) and all(air[:3]+air[-3:]) and min(reserve)>=128):continue
+            occupied=[j for j,c in enumerate(cells) if max(c)>64]
+            if any(air[j] for j in range(min(occupied),max(occupied)+1)):continue
+            # Check side rock reserve at the center, beyond the bore width.
+            if min(s.cell(center+lat*w+[0,h,0]) for w in (-32,32) for h in (4,12))<128:continue
+            out.append({"id":"bore-p-south","kind":"pillar-through-bore","start":(center-v*extent).tolist(),
+                "end":(center+v*extent).tolist(),"halfWidth":8,"height":20,"center":center.tolist(),
+                "axisDegrees":angle,"depthFraction":fraction,"lateralOffsetStuds":shift,"coreRadius":r*.45})
     return out
 
 def bore_check(s,e):
