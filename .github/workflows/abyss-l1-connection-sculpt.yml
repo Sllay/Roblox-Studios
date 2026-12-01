@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'games/maps/light-in-the-abyss/game/tests/l1_connection_sculpt.py'
+      - 'games/maps/light-in-the-abyss/game/tests/l1_consolidate_dry_package.py'
       - '.github/workflows/abyss-l1-connection-sculpt.yml'
   workflow_dispatch:
 permissions:
@@ -34,6 +35,12 @@ jobs:
           path: dist/prior-bridges
           run-id: 46337502194
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-connection-sculpt
+          path: dist/approved-overlay
+          run-id: 46357835202
+          github-token: ${{ github.token }}
       - name: Try protected subtractive cuts and certify reversible regional patches
         run: python games/maps/light-in-the-abyss/game/tests/l1_connection_sculpt.py --source dist/l1-regional-package --bridge-source dist/prior-bridges --out dist/l1-connection-sculpt
       - name: Verify prior geometry protection and report unresolved design candidacies
@@ -53,5 +60,14 @@ jobs:
         with:
           name: l1-connection-sculpt
           path: dist/l1-connection-sculpt/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Consolidate full revised dry package with exact prior-owner and combined model verification
+        run: python games/maps/light-in-the-abyss/game/tests/l1_consolidate_dry_package.py --source dist/l1-regional-package --bridge-source dist/prior-bridges --prior-source dist/approved-overlay --sculpt dist/l1-connection-sculpt --out dist/l1-final-dry-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-final-dry-package
+          path: dist/l1-final-dry-package/
           if-no-files-found: error
           retention-days: 30
