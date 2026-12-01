@@ -411,13 +411,13 @@
         "../game/tests/l1_connection_review.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46350278623",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46356272360",
-        "../game/tests/l1_connection_sculpt.py"
+        "../game/tests/l1_connection_sculpt.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46357835202",
+        "../game/tests/l1_consolidate_dry_package.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "connection_sculpt_overlay_ci_pending",
-        "additional_connection_landing_redesign_required",
-        "north_south_pillar_bore_redesign_required",
+        "south_pillar_offset_bore_and_dry_package_ci_pending",
         "full_world_native_capacity_unverified",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",
