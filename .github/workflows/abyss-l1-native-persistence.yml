@@ -1,0 +1,84 @@
+name: Abyss L1 native persistence plan and binary roundtrip
+on:
+  pull_request:
+    paths:
+      - 'games/maps/light-in-the-abyss/game/tests/l1_native_persistence*'
+      - 'tools/cloud_tasks.py'
+      - '.github/workflows/abyss-l1-native-persistence.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_unsaved_binary_lab:
+        description: "Authorize two disposable v3 sessions exporting and independently importing 65536 dry voxels; no save or publication"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-native-persistence-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PYTHONPATH: tools
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0
+      - run: bash tools/install-luau.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-final-dry-package
+          run-id: 46565573926
+          github-token: ${{ github.token }}
+          path: dist/l1-final-dry-package
+      - name: Check signed binary transport policy
+        run: python games/maps/light-in-the-abyss/game/tests/l1_native_persistence_lab.py --self-test
+      - name: Plan exact solid boxes and bounded sampled construction batches; compile both native lab scripts
+        run: python games/maps/light-in-the-abyss/game/tests/l1_native_persistence_plan.py --source dist/l1-final-dry-package --out dist/l1-persistence-plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-persistence-plan
+          path: dist/l1-persistence-plan/
+          retention-days: 30
+          if-no-files-found: error
+  native:
+    needs: plan
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_unsaved_binary_lab && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0
+      - run: bash tools/install-luau.sh
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-final-dry-package
+          run-id: 46565573926
+          github-token: ${{ github.token }}
+          path: dist/l1-final-dry-package
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-persistence-plan
+          path: dist/l1-persistence-plan
+      - name: Authorized independent native TerrainRegion binary export and import
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Reconcile prior task journals; do not replay"; exit 2; }
+          python games/maps/light-in-the-abyss/game/tests/l1_native_persistence_lab.py --source dist/l1-final-dry-package --plan dist/l1-persistence-plan --out dist/l1-native-persistence --confirm-unsaved-binary-lab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: l1-native-persistence-proof
+          path: dist/l1-native-persistence/
+          retention-days: 30
+          if-no-files-found: warn
