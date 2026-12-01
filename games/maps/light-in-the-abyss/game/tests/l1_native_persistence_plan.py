@@ -38,8 +38,8 @@ def partition(items):
     batches=[];rows=[];owners=0;size=0
     for op in items:
         n=op["ownerCount"];b=len(canonical(op))+1
-        need(0<n<=MAX_BATCH_OWNERS and b<=MAX_BATCH_INPUT_BYTES,"Operation exceeds batch budget")
-        if rows and (owners+n>MAX_BATCH_OWNERS or size+b>MAX_BATCH_INPUT_BYTES):
+        need(0<n<=MAX_BATCH_OWNERS and b<=MAX_BATCH_INPUT_BYTES-4096,"Operation exceeds batch budget")
+        if rows and (owners+n>MAX_BATCH_OWNERS or size+b>MAX_BATCH_INPUT_BYTES-4096):
             batches.append(rows);rows=[];owners=0;size=0
         rows.append(op);owners+=n;size+=b
     if rows:batches.append(rows)
@@ -64,7 +64,7 @@ def plan(source,out):
                 # The original package has already revalidated channel hashes.
                 # Recheck all sampled rows once here before export scheduling.
                 validate_row(row)
-                descriptors[k]={"pageFile":d["file"],"pageSha256":d["sha256"],"payloadSha256":row["payloadSha256"]}
+                descriptors[k]={"pageFile":d["file"],"pageSha256":d["sha256"],"payloadSha256":row["payloadSha256"],"runs":row["runs"]}
             else:need(row["payloadSha256"]==UNIFORM_SHA[row["kind"]],"Uniform channel digest")
             if k in FIXTURE_KEYS:fixtures[k]=row
     need(geometry_digest(rows)==GEOMETRY,"Geometry identity")
@@ -93,6 +93,7 @@ def plan(source,out):
         owner_count=sum(x["ownerCount"] for x in group)
         b={"schemaVersion":1,"index":i,"sourceManifestDigest":MANIFEST,"operations":group,"owners":owner_count}
         file=out/"batches"/f"{i:04d}.json";write(file,b)
+        need(file.stat().st_size<=MAX_BATCH_INPUT_BYTES,"Actual batch byte budget")
         batches.append({"index":i,"file":str(file.relative_to(out)),"sha256":sha_file(file),"owners":owner_count,"operations":len(group),"bytes":file.stat().st_size})
     need(sum(b["owners"] for b in batches)==len(expected)==93877,"Batch coverage")
     need(tuple(fixtures[k]["payloadSha256"] for k in FIXTURE_KEYS)==FIXTURE_HASHES,"Sculpted fixture identity")
