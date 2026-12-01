@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar perfuração sul e pacote seco consolidado com paridade dos patches anteriores; após PASS, preparar estratégia de materialização persistida offline/engine e capacidade integral. R16 ambiente e validação física/visual ainda pendentes. Sem publicar.",
+    "nextAction": "Validar consolidação corrigida; quatro pilares aprovados geometricamente, modelo nativo adicional byte-idêntico, sem alterações nos apoios. Após PASS, atualizar baseline e preparar materialização persistente. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1496,7 +1496,7 @@
         "additionalNativeParts": 1442
       },
       "dryPackageConsolidation": {
-        "status": "ci_pending",
+        "status": "ci_pending_roundoff_fix",
         "previousOverlayArtifactId": 15349216083,
         "basePackageArtifactId": 15345162297,
         "priorNativeBridgeArtifactId": 15340292858,
@@ -1516,7 +1516,23 @@
         "expectedOwners": 114688,
         "expectedPages": 2048,
         "nativeTerrainMaterialized": false,
-        "publicationAuthorized": false
+        "publicationAuthorized": false,
+        "sculptRun": 46564743286,
+        "sculptArtifactId": 15447283052,
+        "sculptReceiptDigest": "1bc1083c91073fe4a10299f7ef88f0573a7ba9426613159665fee441d34dd0c8",
+        "verifiedBores": 4,
+        "verifiedBridges": 11,
+        "changedOwners": 28,
+        "changedCells": 8853,
+        "diagnosis": {
+          "nativeXmlByteIdentical": true,
+          "partsWithCFrameRoundoff": 303,
+          "partsWithSizeRoundoff": 110,
+          "maxCFrameAbsoluteError": 1.1368683772161603e-13,
+          "maxSizeAbsoluteError": 3.552713678800501e-15,
+          "absoluteTolerance": 1e-9,
+          "fixCommit": "81ce85436cdfedb466190e7a3c0ff5c8411c730a"
+        }
       }
     }
   },
