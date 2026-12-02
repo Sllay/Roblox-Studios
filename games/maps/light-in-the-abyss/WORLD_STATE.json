@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Certificar plano de lotes e scripts de export/import, executar duas sessões descartáveis somente após autorização específica; medir e validar compatibilidade TerrainRegion e estratégia de montagem persistida. R16 ainda pendente. Sem publicar.",
+    "nextAction": "Validar dispatcher, integrar na main, reconciliar duas sessões nativas de export/import e seus journals. Sem replay, save ou publicação. Capacidade integral ainda não comprovada.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1550,7 +1550,7 @@
         "compressedArtifactBytes": 5779565
       },
       "nativePersistence": {
-        "status": "offline_preflight_pending",
+        "status": "authorized_dispatch_pending",
         "sourceArtifactId": 15447827496,
         "sourceManifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
         "maxBatchOwners": 128,
@@ -1576,7 +1576,18 @@
         "independentImportVerified": false,
         "fullWorldMaterialized": false,
         "saved": false,
-        "publicationAuthorized": false
+        "publicationAuthorized": false,
+        "preflightRun": 46567234341,
+        "preflightArtifactId": 15448327472,
+        "approvedImplementation": "84e4b0bd223cb50e6b03f252cfcd36440849c2d4",
+        "batchCount": 741,
+        "plannedOperations": 19518,
+        "solidBoxes": 11449,
+        "sampledOwners": 8069,
+        "nonAirOwners": 93877,
+        "airOwners": 20811,
+        "explicitUnsavedBinaryLabConfirmed": true,
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-persistence-dispatch.yml"
       }
     }
   },
