@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-south-bore-and-dry-package-consolidation",
+  "checkpoint": "T1-R15-native-persistence-plan",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-south-bore-and-dry-package-consolidation",
+    "lastCheckpoint": "T1-R15-native-persistence-plan",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar consolidação corrigida; quatro pilares aprovados geometricamente, modelo nativo adicional byte-idêntico, sem alterações nos apoios. Após PASS, atualizar baseline e preparar materialização persistente. Sem publicar.",
+    "nextAction": "Certificar plano de lotes e scripts de export/import, executar duas sessões descartáveis somente após autorização específica; medir e validar compatibilidade TerrainRegion e estratégia de montagem persistida. R16 ainda pendente. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1496,7 +1496,7 @@
         "additionalNativeParts": 1442
       },
       "dryPackageConsolidation": {
-        "status": "ci_pending_roundoff_fix",
+        "status": "verified_offline",
         "previousOverlayArtifactId": 15349216083,
         "basePackageArtifactId": 15345162297,
         "priorNativeBridgeArtifactId": 15340292858,
@@ -1518,7 +1518,7 @@
         "nativeTerrainMaterialized": false,
         "publicationAuthorized": false,
         "sculptRun": 46564743286,
-        "sculptArtifactId": 15447283052,
+        "sculptArtifactId": 15448785013,
         "sculptReceiptDigest": "1bc1083c91073fe4a10299f7ef88f0573a7ba9426613159665fee441d34dd0c8",
         "verifiedBores": 4,
         "verifiedBridges": 11,
@@ -1532,7 +1532,51 @@
           "maxSizeAbsoluteError": 3.552713678800501e-15,
           "absoluteTolerance": 1e-9,
           "fixCommit": "81ce85436cdfedb466190e7a3c0ff5c8411c730a"
-        }
+        },
+        "ciRun": 46565573926,
+        "artifactId": 15447827496,
+        "merge": "b74beae6ca3d9691ff0d7b33a649b7db412bf58e",
+        "manifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
+        "fieldDigest": "da54c35b2890916c6712645f85b6bbaa4d6ff75e268c4d64c1a80c6c4d53554f",
+        "geometryDigest": "bdf8905b6b23f0fa7815e88bc7834264158fe560e831917abc42250686e5f45c",
+        "bridgeModelSha256": "bb3c99017f4097c2fbbf3cf96e950e31e6386ab5f1eeb42cb161101b09ef9787",
+        "changedPages": 12,
+        "unchangedPages": 2036,
+        "owners": 114688,
+        "knownCells": 3758096384,
+        "pillarBores": 4,
+        "bridgeCount": 11,
+        "nativeParts": 4798,
+        "compressedArtifactBytes": 5779565
+      },
+      "nativePersistence": {
+        "status": "offline_preflight_pending",
+        "sourceArtifactId": 15447827496,
+        "sourceManifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
+        "maxBatchOwners": 128,
+        "maxBatchBytes": 2097152,
+        "fixtureOwners": 2,
+        "fixtureCells": 65536,
+        "fixtureHaloCells": 10760,
+        "fixtureKeys": [
+          [
+            -2,
+            -7,
+            11
+          ],
+          [
+            -1,
+            -7,
+            11
+          ]
+        ],
+        "requiredNativeSessions": 2,
+        "explicitUnsavedBinaryLabConfirmationRequired": true,
+        "serializedRegionVerified": false,
+        "independentImportVerified": false,
+        "fullWorldMaterialized": false,
+        "saved": false,
+        "publicationAuthorized": false
       }
     }
   },

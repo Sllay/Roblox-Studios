@@ -413,11 +413,16 @@
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46356272360",
         "../game/tests/l1_connection_sculpt.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46357835202",
-        "../game/tests/l1_consolidate_dry_package.py"
+        "../game/tests/l1_consolidate_dry_package.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46565573926",
+        "../game/tests/l1_native_persistence_plan.py",
+        "../game/tests/l1_native_persistence_lab.py"
       ],
       "maturity": "M2",
       "blockers": [
-        "south_pillar_offset_bore_and_dry_package_ci_pending",
+        "native_persistence_plan_ci_pending",
+        "native_terrainregion_binary_roundtrip_unverified",
+        "persistent_place_assembly_capacity_unverified",
         "full_world_native_capacity_unverified",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",
