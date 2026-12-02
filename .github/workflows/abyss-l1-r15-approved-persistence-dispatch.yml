@@ -1,0 +1,51 @@
+name: Abyss L1 R15 approved independent native persistence dispatch
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/abyss-l1-r15-approved-persistence-dispatch.yml'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: abyss-l1-r15-approved-persistence-dispatch
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify explicit approval, implementation and pinned staging identity
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Do not replay; reconcile previous dispatch"; exit 2; }
+          git diff --exit-code 84e4b0bd223cb50e6b03f252cfcd36440849c2d4 HEAD -- .github/workflows/abyss-l1-native-persistence.yml games/maps/light-in-the-abyss/game/tests/l1_native_persistence_plan.py games/maps/light-in-the-abyss/game/tests/l1_native_persistence_lab.py games/maps/light-in-the-abyss/game/tests/l1_native_persistence_probe.luau games/maps/light-in-the-abyss/game/tests/l1_regional_package.py games/maps/light-in-the-abyss/game/tests/l1_materialization_plan.py games/maps/light-in-the-abyss/deploy.targets.json tools/cloud_tasks.py tools/terrain_native_benchmark.py tools/scene_sync.py tools/deploy.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base=Path("games/maps/light-in-the-abyss")
+          t=json.loads((base/"deploy.targets.json").read_text())["environments"]
+          assert t["staging"]["universeId"]=="10769712427"
+          assert t["staging"]["placeIds"]["main"]=="85688010648427"
+          assert t["production"]["universeId"] is None and t["production"]["placeIds"]["main"] is None
+          a=json.loads((base/"docs/l1/r15-native-persistence-approval.json").read_text())
+          assert a["approved"] is True and a["approvedImplementation"]=="84e4b0bd223cb50e6b03f252cfcd36440849c2d4"
+          assert a["version"]==3 and a["sessions"]==2 and a["cells"]==65536
+          assert a["sourceKeys"]==[[-2,-7,11],[-1,-7,11]]
+          assert a["manifestDigest"]=="dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238"
+          assert a["saveAuthorized"] is False and a["publicationAuthorized"] is False and a["replayAuthorized"] is False
+          PY
+      - name: Dispatch once, without Roblox credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/abyss-l1-native-persistence.yml"
+          prior=$(gh api "$endpoint/runs?event=workflow_dispatch&per_page=1" --jq '.total_count')
+          test "$prior" = "0" || { echo "Prior dispatch found; reconcile before new attempt"; exit 2; }
+          gh api --method POST "$endpoint/dispatches" --input - <<'JSON'
+          {"ref":"main","inputs":{"confirm_unsaved_binary_lab":true}}
+          JSON
+          echo "ABYSS_R15_APPROVED_PERSISTENCE_LAB_DISPATCHED"
