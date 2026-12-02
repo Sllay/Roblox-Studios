@@ -5921,7 +5921,8 @@
           ".github/workflows/abyss-l1-r15-approved-benchmark-dispatch.yml",
           ".github/workflows/abyss-l1-page-certification.yml",
           ".github/workflows/abyss-l1-r15-approved-page-dispatch.yml",
-          ".github/workflows/abyss-l1-native-persistence.yml"
+          ".github/workflows/abyss-l1-native-persistence.yml",
+          ".github/workflows/abyss-l1-r15-approved-persistence-dispatch.yml"
         ],
         "reuseReview": {
           "reason": "Reusa cloud_tasks e compile_task; versão pinada, leitura e roundtrip específicos. Não habilita volume_sculpt planejado.",
