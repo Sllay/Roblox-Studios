@@ -3,7 +3,7 @@
   "project": "light-in-the-abyss",
   "name": "Light in the Abyss",
   "updatedAt": "2026-11-29",
-  "checkpoint": "T1-R15-native-persistence-plan",
+  "checkpoint": "T1-R15-native-region-persistence-verified",
   "checkpointType": "implementation_candidate",
   "status": "engineering_candidate",
   "sourceBaselineCommit": "3805325deec64feffdc9d0016118e2895a03c4f9",
@@ -11,7 +11,7 @@
     "season": "T1",
     "zone": "B11",
     "currentRun": "T1-R15",
-    "lastCheckpoint": "T1-R15-native-persistence-plan",
+    "lastCheckpoint": "T1-R15-native-region-persistence-verified",
     "completedDocumental": [
       "T0-R00"
     ],
@@ -49,7 +49,7 @@
       "T1-R11",
       "T1-R12"
     ],
-    "nextAction": "Validar dispatcher, integrar na main, reconciliar duas sessões nativas de export/import e seus journals. Sem replay, save ou publicação. Capacidade integral ainda não comprovada.",
+    "nextAction": "Certificar índice R16 de superfícies sobrepostas, preparar ambiente regional final antes da serialização em escala. R15 capacidade integral e montagem persistida ainda pendentes; não repetir lab binário aprovado. Sem publicar.",
     "runtimeCertification": "blocked_no_graphical_host",
     "backlog": "docs/T1_BACKLOG.json"
   },
@@ -1550,7 +1550,7 @@
         "compressedArtifactBytes": 5779565
       },
       "nativePersistence": {
-        "status": "authorized_dispatch_pending",
+        "status": "verified_engine_bounded_binary_roundtrip",
         "sourceArtifactId": 15447827496,
         "sourceManifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
         "maxBatchOwners": 128,
@@ -1572,8 +1572,8 @@
         ],
         "requiredNativeSessions": 2,
         "explicitUnsavedBinaryLabConfirmationRequired": true,
-        "serializedRegionVerified": false,
-        "independentImportVerified": false,
+        "serializedRegionVerified": true,
+        "independentImportVerified": true,
         "fullWorldMaterialized": false,
         "saved": false,
         "publicationAuthorized": false,
@@ -1587,8 +1587,39 @@
         "nonAirOwners": 93877,
         "airOwners": 20811,
         "explicitUnsavedBinaryLabConfirmed": true,
-        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-persistence-dispatch.yml"
+        "dispatchWorkflow": ".github/workflows/abyss-l1-r15-approved-persistence-dispatch.yml",
+        "dispatchRun": 47241769112,
+        "ciRun": 47241823747,
+        "artifactId": 15791744797,
+        "repeatPreflightArtifactId": 15791817709,
+        "independentSessionsVerified": true,
+        "authorizationConsumed": true,
+        "restored": true,
+        "binaryBytes": 4514,
+        "binarySha256": "c9a9acc962eb5568e195386dec535c8c5c13a88f2d6a208691d952c29a88d8f9",
+        "sessionIds": [
+          "0e653f1e-1b34-45f3-95a4-9e9f187bc2c4",
+          "f6dfa65a-4420-41d9-b1ec-fa34b78b6d75"
+        ],
+        "copyBoundaryAdjustment": 1,
+        "timingSeconds": {
+          "copySerialize": 0.0006660330109298229,
+          "independentPasteAndVerify": 0.014621508002164774
+        },
+        "evidenceScope": "engine readback of two adjacent dry sampled owners; no full-world capacity extrapolation"
       }
+    },
+    "t1r16": {
+      "status": "offline_surface_index_ci_pending",
+      "sourceArtifactId": 15447827496,
+      "sourceManifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
+      "verticalVoxelStuds": 4,
+      "horizontalStrideStuds": 16,
+      "expectedColumns": 262144,
+      "supportCells": 2,
+      "clearanceCells": 3,
+      "sourceGeometryChanged": false,
+      "physicalContactVerified": false
     }
   },
   "blockers": [

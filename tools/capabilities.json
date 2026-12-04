@@ -6093,7 +6093,9 @@
           "additionalProperties": false
         },
         "components": [],
-        "workflows": [],
+        "workflows": [
+          ".github/workflows/abyss-l1-environment-index.yml"
+        ],
         "reuseReview": {
           "reason": "Consome R08 packets e R09 Volume; pintura legada terrain.paint permanece operação staging separada.",
           "compared": [
