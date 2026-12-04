@@ -417,18 +417,41 @@
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46565573926",
         "../game/tests/l1_native_persistence_plan.py",
         "../game/tests/l1_native_persistence_lab.py",
-        "https://github.com/Sllay/Roblox-Studios/actions/runs/46567234341"
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46567234341",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/47241823747",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/47241823747/artifacts/15791744797"
       ],
       "maturity": "M2",
       "blockers": [
-        "authorized_native_binary_lab_dispatch_pending",
-        "native_terrainregion_binary_roundtrip_unverified",
         "persistent_place_assembly_capacity_unverified",
         "full_world_native_capacity_unverified",
         "native_materialization_unverified",
         "full_route_physical_traversal_unverified",
         "additional_bridge_and_pillar_design_review",
         "art_review_pending"
+      ],
+      "runtimeNotApplicable": false
+    },
+    {
+      "id": "T1-R16",
+      "zone": "B12",
+      "title": "Redesign L1 — ambiente natural regional",
+      "dependsOn": [
+        "T1-R15"
+      ],
+      "dependencyPolicy": "Pré-processamento offline permitido após pacote seco e roundtrip nativo limitado; montagem integral R15 permanece gate de entrega.",
+      "status": "in_progress",
+      "acceptance": "Índice multissuperfície, drenagem e água suportada, materiais nativos preservando ocupação, vegetação e iluminação, validação regional e visual.",
+      "evidence": [
+        "checkpoints/T1-R16.md",
+        "../game/tests/l1_environment_surface_index.py"
+      ],
+      "maturity": "M1",
+      "blockers": [
+        "surface_index_ci_pending",
+        "hydrology_and_material_fields_pending",
+        "vegetation_and_art_review_pending",
+        "full_native_assembly_pending"
       ],
       "runtimeNotApplicable": false
     }
