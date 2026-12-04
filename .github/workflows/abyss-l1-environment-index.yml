@@ -1,0 +1,39 @@
+name: Abyss L1 revised environmental surface index
+on:
+  pull_request:
+    paths:
+      - 'games/maps/light-in-the-abyss/game/tests/l1_environment_surface_index.py'
+      - '.github/workflows/abyss-l1-environment-index.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: abyss-l1-environment-index-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONPATH: tools
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install Pillow==11.3.0 numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          name: l1-final-dry-package
+          run-id: 46565573926
+          github-token: ${{ github.token }}
+          path: dist/l1-final-dry-package
+      - name: Verify exact source and index every sampled vertical column
+        run: python games/maps/light-in-the-abyss/game/tests/l1_environment_surface_index.py --source dist/l1-final-dry-package --out dist/l1-environment-index
+      - uses: actions/upload-artifact@v4
+        with:
+          name: l1-environment-index
+          path: dist/l1-environment-index/
+          if-no-files-found: error
+          retention-days: 30
