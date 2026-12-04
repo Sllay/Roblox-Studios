@@ -416,11 +416,12 @@
         "../game/tests/l1_consolidate_dry_package.py",
         "https://github.com/Sllay/Roblox-Studios/actions/runs/46565573926",
         "../game/tests/l1_native_persistence_plan.py",
-        "../game/tests/l1_native_persistence_lab.py"
+        "../game/tests/l1_native_persistence_lab.py",
+        "https://github.com/Sllay/Roblox-Studios/actions/runs/46567234341"
       ],
       "maturity": "M2",
       "blockers": [
-        "native_persistence_plan_ci_pending",
+        "authorized_native_binary_lab_dispatch_pending",
         "native_terrainregion_binary_roundtrip_unverified",
         "persistent_place_assembly_capacity_unverified",
         "full_world_native_capacity_unverified",

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "approved": true,
+  "authorization": "User replied Prossiga to the previous response identifying two disposable authorized native TerrainRegion serialization sessions as the next pending step.",
+  "approvedImplementation": "84e4b0bd223cb50e6b03f252cfcd36440849c2d4",
+  "universeId": "10769712427",
+  "placeId": "85688010648427",
+  "version": 3,
+  "sessions": 2,
+  "cells": 65536,
+  "sourceKeys": [
+    [
+      -2,
+      -7,
+      11
+    ],
+    [
+      -1,
+      -7,
+      11
+    ]
+  ],
+  "sourceArtifactId": 15447827496,
+  "preflightArtifactId": 15448327472,
+  "manifestDigest": "dac1a92305dd0302c714552577627f3d49567295ae1678ffa3b21e05894bf238",
+  "saveAuthorized": false,
+  "publicationAuthorized": false,
+  "replayAuthorized": false
+}
