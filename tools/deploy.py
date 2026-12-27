@@ -162,13 +162,22 @@ def request_json(url, key, *, method="GET", data=None, content_type=None):
         raise WorkspaceError(f"Roblox API sent invalid JSON: {exc}") from exc
 
 
-def publish(target, key):
+def publish(target, key, confirm_full_replacement=False):
     if target.get("fullPlaceBuildAuthoritative") is not True:
         raise WorkspaceError("Full Place replacement blocked: repository is not declared authoritative for this Place")
     if target.get("game") == "light-in-the-abyss":
         raise WorkspaceError("R18 release gate: Light in the Abyss requires a separately reviewed remote adapter and complete rollback evidence; use release_safety.py plan")
-    from scene_sync import require_current
-    require_current(target,key)
+    if confirm_full_replacement:
+        # Only reachable for an authoritative, non-Abyss target (checks above).
+        # The owner explicitly confirmed replacing the entire existing Place
+        # (publish.yml requires both confirmation inputs), so the inventory
+        # baseline guard -- which can fail outright on a large legacy Place
+        # being replaced -- is skipped. Without the flag it always runs.
+        print("WARNING: owner confirmed full Place replacement; skipping "
+              "scene-sync inventory baseline guard (require_current).", flush=True)
+    else:
+        from scene_sync import require_current
+        require_current(target,key)
     artifact = target["file"]
     if not artifact.is_file() or artifact.stat().st_size == 0:
         raise WorkspaceError(f"Missing/empty built Place: {artifact}. Run 'workspace.py build' first.")
@@ -229,6 +238,10 @@ def main(argv=None):
         p.add_argument("--place", required=True)
         p.add_argument("--environment", choices=ENVIRONMENTS, required=True)
     publish_cmd.add_argument("--execute", action="store_true", help="Actually call Roblox API")
+    publish_cmd.add_argument("--confirm-full-replacement", action="store_true",
+                             help="Owner confirmed replacing the entire existing Place; "
+                                  "skips the scene-sync inventory guard for authoritative "
+                                  "non-Abyss targets only")
     args = parser.parse_args(argv)
     try:
         games, targets = load_all()
@@ -248,7 +261,7 @@ def main(argv=None):
         key = os.environ.get("ROBLOX_OPEN_CLOUD_API_KEY")
         if not key:
             raise WorkspaceError("ROBLOX_OPEN_CLOUD_API_KEY secret is not set")
-        publish(target, key)
+        publish(target, key, confirm_full_replacement=args.confirm_full_replacement)
         return 0
     except WorkspaceError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)

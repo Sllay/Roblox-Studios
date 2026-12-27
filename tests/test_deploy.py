@@ -1,8 +1,11 @@
+import contextlib
 import importlib.util
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("deploy", ROOT / "tools" / "deploy.py")
@@ -63,6 +66,63 @@ class DeployTests(unittest.TestCase):
         self.assertFalse(target["fullPlaceBuildAuthoritative"])
         with self.assertRaisesRegex(deploy.WorkspaceError, "Full Place replacement blocked"):
             deploy.publish(target, "unused")
+
+    def _publish_target(self, tmp, game="slime-io", authoritative=True):
+        artifact = Path(tmp) / "main.rbxlx"
+        artifact.write_bytes(b"<roblox></roblox>")
+        return {"game": game, "place": "main", "environment": "staging",
+                "universeId": "10769712427", "placeId": "85688010648427",
+                "fullPlaceBuildAuthoritative": authoritative, "file": artifact}
+
+    def test_publish_without_confirmation_still_runs_inventory_guard(self):
+        import scene_sync
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._publish_target(tmp)
+            with patch.object(scene_sync, "require_current",
+                              side_effect=deploy.WorkspaceError("stale baseline")) as guard, \
+                 patch.object(deploy, "_publish_verified_artifact") as upload:
+                with self.assertRaisesRegex(deploy.WorkspaceError, "stale baseline"):
+                    deploy.publish(target, "unused")
+            guard.assert_called_once_with(target, "unused")
+            upload.assert_not_called()
+
+    def test_publish_confirmed_full_replacement_skips_inventory_guard(self):
+        import scene_sync
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._publish_target(tmp)
+            out = io.StringIO()
+            with patch.object(scene_sync, "require_current",
+                              side_effect=AssertionError("guard must be skipped")) as guard, \
+                 patch.object(deploy, "_publish_verified_artifact",
+                              return_value={"isPublished": True}) as upload, \
+                 contextlib.redirect_stdout(out):
+                result = deploy.publish(target, "unused", confirm_full_replacement=True)
+            self.assertEqual(result, {"isPublished": True})
+            guard.assert_not_called()
+            upload.assert_called_once_with(target, "unused", target["file"])
+            self.assertIn("owner confirmed full Place replacement", out.getvalue())
+
+    def test_publish_confirmed_replacement_still_blocked_for_abyss(self):
+        import scene_sync
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._publish_target(tmp, game="light-in-the-abyss")
+            with patch.object(scene_sync, "require_current") as guard, \
+                 patch.object(deploy, "_publish_verified_artifact") as upload:
+                with self.assertRaisesRegex(deploy.WorkspaceError, "R18 release gate"):
+                    deploy.publish(target, "unused", confirm_full_replacement=True)
+            guard.assert_not_called()
+            upload.assert_not_called()
+
+    def test_publish_confirmed_replacement_still_requires_authoritative(self):
+        import scene_sync
+        with tempfile.TemporaryDirectory() as tmp:
+            target = self._publish_target(tmp, authoritative=False)
+            with patch.object(scene_sync, "require_current") as guard, \
+                 patch.object(deploy, "_publish_verified_artifact") as upload:
+                with self.assertRaisesRegex(deploy.WorkspaceError, "Full Place replacement blocked"):
+                    deploy.publish(target, "unused", confirm_full_replacement=True)
+            guard.assert_not_called()
+            upload.assert_not_called()
 
     def test_multipart_body_contains_required_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
