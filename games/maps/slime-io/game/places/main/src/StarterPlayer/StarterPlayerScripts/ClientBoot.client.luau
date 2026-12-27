@@ -146,25 +146,30 @@ hud.BackgroundTransparency = 1
 hud.Visible = false
 hud.Parent = gui
 
-local massLabel = label(hud, "Massa: 0", UDim2.new(0, 240, 0, 40), UDim2.new(0, 16, 1, -56), 26)
+local massLabel = label(hud, "Massa: 0", UDim2.new(0, 200, 0, 32), UDim2.new(0, 12, 1, -44), 20)
 massLabel.TextXAlignment = Enum.TextXAlignment.Left
-local safeLabel = label(hud, "", UDim2.new(0, 420, 0, 36), UDim2.new(0.5, -210, 0, 64), 21, Color3.fromRGB(170, 255, 190))
-local eventLabel = label(hud, "", UDim2.new(0, 640, 0, 44), UDim2.new(0.5, -320, 0, 14), 28, Color3.fromRGB(255, 230, 140))
+local safeLabel = label(hud, "", UDim2.new(0.5, 0, 0, 28), UDim2.new(0.25, 0, 0, 46), 16, Color3.fromRGB(170, 255, 190))
+local eventLabel = label(hud, "", UDim2.new(0.6, 0, 0, 34), UDim2.new(0.2, 0, 0, 8), 22, Color3.fromRGB(255, 230, 140))
 
-local board = panel(UDim2.new(0, 230, 0, 300), UDim2.new(1, -246, 0, 14))
+local board = panel(UDim2.new(0.23, 0, 0.54, 0), UDim2.new(1, -8, 0, 8))
+board.AnchorPoint = Vector2.new(1, 0)
+local boardCap = Instance.new("UISizeConstraint")
+boardCap.MaxSize = Vector2.new(190, 230)
+boardCap.MinSize = Vector2.new(128, 150)
+boardCap.Parent = board
 board.Parent = hud
-label(board, "🏆 Maiores", UDim2.new(1, 0, 0, 34), UDim2.new(0, 0, 0, 4), 22, Color3.fromRGB(255, 225, 130))
+label(board, "🏆 Maiores", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 0, 2), 17, Color3.fromRGB(255, 225, 130))
 local boardRows = {}
 for i = 1, 10 do
-	local row = label(board, "", UDim2.new(1, -16, 0, 24), UDim2.new(0, 8, 0, 38 + (i - 1) * 25), 17)
+	local row = label(board, "", UDim2.new(1, -12, 0, 19), UDim2.new(0, 6, 0, 29 + (i - 1) * 19.5), 13.5)
 	row.TextXAlignment = Enum.TextXAlignment.Left
 	boardRows[i] = row
 end
 
-local splitButton = button(hud, "DIVIDIR", UDim2.new(0, 118, 0, 118), UDim2.new(1, -140, 1, -150), Color3.fromRGB(70, 150, 245))
-splitButton.TextSize = 20
-local ejectButton = button(hud, "EJETAR", UDim2.new(0, 86, 0, 86), UDim2.new(1, -244, 1, -118), Color3.fromRGB(245, 170, 60))
-ejectButton.TextSize = 17
+local splitButton = button(hud, "DIVIDIR", UDim2.new(0, 78, 0, 78), UDim2.new(1, -92, 1, -96), Color3.fromRGB(70, 150, 245))
+splitButton.TextSize = 15
+local ejectButton = button(hud, "EJETAR", UDim2.new(0, 60, 0, 60), UDim2.new(1, -164, 1, -78), Color3.fromRGB(245, 170, 60))
+ejectButton.TextSize = 13
 splitButton.Activated:Connect(function()
 	inputRemote:FireServer("Split")
 end)
@@ -254,13 +259,13 @@ local function ensureVisual(part: Part)
 	nameGui.Name = "NameTag"
 	nameGui.AlwaysOnTop = true
 	nameGui.LightInfluence = 0
-	nameGui.Size = UDim2.new(0, 220, 0, 52)
+	nameGui.Size = UDim2.new(11, 0, 3.4, 0) -- studs, scales with distance
 	nameGui.Parent = part
 	local nameLabel = Instance.new("TextLabel")
 	nameLabel.BackgroundTransparency = 1
 	nameLabel.Size = UDim2.new(1, 0, 1, 0)
 	nameLabel.Font = Enum.Font.FredokaOne
-	nameLabel.TextSize = 19
+	nameLabel.TextScaled = true
 	nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
 	nameLabel.TextStrokeTransparency = 0.35
 	nameLabel.Parent = nameGui
@@ -305,8 +310,8 @@ local function ensureFruitVisual(part: Part)
 	local billboard = Instance.new("BillboardGui")
 	billboard.AlwaysOnTop = false
 	billboard.LightInfluence = 0
-	local size = part.Size.X * 1.9
-	billboard.Size = UDim2.new(0, size * 14, 0, size * 14)
+	local size = part.Size.X * 1.55 -- studs, a bit wider than the pellet
+	billboard.Size = UDim2.new(size, 0, size, 0)
 	billboard.StudsOffset = Vector3.new(0, 0.4, 0)
 	billboard.Parent = part
 	local fruitId = tostring(part:GetAttribute("FruitId") or "")
@@ -405,13 +410,13 @@ RunService.RenderStepped:Connect(function(dt)
 				visual.image.ImageRectSize = cell
 				visual.image.ImageRectOffset = Vector2.new(frame * cell.X, row * cell.Y)
 				local width = radius * 2.5
-				visual.billboard.Size = UDim2.new(0, width * 16, 0, width * 16)
+				visual.billboard.Size = UDim2.new(width, 0, width, 0)
 				visual.billboard.StudsOffset = Vector3.new(0, radius * 0.55, 0)
 			else
 				visual.image.Visible = false
 				visual.face.Visible = true
 				local width = radius * 2
-				visual.billboard.Size = UDim2.new(0, width * 16, 0, width * 16)
+				visual.billboard.Size = UDim2.new(width, 0, width, 0)
 				visual.billboard.StudsOffset = Vector3.new(0, radius * 0.1, 0)
 				-- Idle breathing squash on the blob itself.
 				local breathe = 1 + math.sin(now * 2.6 + part.Position.X) * 0.035
@@ -431,15 +436,17 @@ RunService.RenderStepped:Connect(function(dt)
 					squashY = 1.14 - 0.14 * ((age - 0.26) / 0.19)
 				end
 				local size = visual.billboard.Size
-				visual.billboard.Size = UDim2.new(size.X.Scale, size.X.Offset / math.sqrt(squashY),
-					size.Y.Scale, size.Y.Offset * squashY)
+				visual.billboard.Size = UDim2.new(size.X.Scale / math.sqrt(squashY), 0,
+					size.Y.Scale * squashY, 0)
 			end
 
 			visual.nameLabel.Text = string.format("%s\n%s • %d",
 				tostring(part:GetAttribute("OwnerName") or ""),
 				tostring(part:GetAttribute("Title") or ""),
 				math.floor(mass))
-			visual.nameGui.StudsOffset = Vector3.new(0, radius + 2.6, 0)
+			local tagWidth = math.max(10, radius * 2.4)
+			visual.nameGui.Size = UDim2.new(tagWidth, 0, tagWidth * 0.31, 0)
+			visual.nameGui.StudsOffset = Vector3.new(0, radius + 2.2, 0)
 
 			local shadow = visual.shadow
 			shadow.Size = Vector3.new(0.18, radius * 1.9, radius * 1.9)
@@ -457,9 +464,9 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 
 	if playing and ownCenter then
-		local zoom = 78 + math.min(70, math.sqrt(ownMass) * 1.6)
+		local zoom = 52 + math.min(48, math.sqrt(ownMass) * 1.15)
 		local target = Vector3.new(ownCenter.X, 0, ownCenter.Z)
-		camera.CFrame = CFrame.lookAt(target + Vector3.new(0, zoom, zoom * 0.78), target)
+		camera.CFrame = CFrame.lookAt(target + Vector3.new(0, zoom, zoom * 0.62), target)
 		massLabel.Text = string.format("Massa: %d  •  %s", math.floor(ownMass), Config.titleForMass(ownMass))
 		if safeProtected then
 			safeLabel.Text = string.format("🌸 Bosque Seguro: protegido (%ds)", math.ceil(safeSecondsLeft))
@@ -566,6 +573,21 @@ stateRemote.OnClientEvent:Connect(function(kind, data)
 		eventTween:Play()
 	end
 end)
+
+-- Fit lobby/death panels on small phone screens (430px tall panel on a
+-- ~390px tall viewport was cut off in Badking's screenshot).
+local lobbyScale = Instance.new("UIScale")
+lobbyScale.Parent = lobby
+local deathScale = Instance.new("UIScale")
+deathScale.Parent = death
+local function fitPanels()
+	local viewport = camera.ViewportSize
+	local scale = math.min(1, viewport.Y / 470, viewport.X / 520)
+	lobbyScale.Scale = scale
+	deathScale.Scale = scale
+end
+camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanels)
+fitPanels()
 
 refreshLobby()
 print("Slime.io client ready")

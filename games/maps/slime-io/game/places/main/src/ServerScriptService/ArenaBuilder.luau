@@ -112,7 +112,13 @@ local function terrainHeight(x: number, z: number): number
 	return height
 end
 
-local function buildTerrain()
+-- Writes the voxel terrain in x-strips so one bad strip cannot kill the
+-- whole clearing, and yields between strips. Returns true only if every
+-- strip landed. NOTE: liquid cells keep SolidMaterial = Air (the repo
+-- terrain builder does the same); Enum.Material.Water is not a valid
+-- solid material and made WriteVoxelChannels throw, which silently ate
+-- the terrain AND every decor part after it (sky-blue screenshot).
+local function buildTerrain(): boolean
 	local terrain = workspace.Terrain
 	terrain.WaterColor = Color3.fromRGB(70, 170, 220)
 	terrain.WaterTransparency = 0.25
@@ -121,65 +127,77 @@ local function buildTerrain()
 
 	local half = 320
 	local minY, maxY = -24, 28
-	local sizeX = (half * 2) / 4
 	local sizeY = (maxY - minY) / 4
 	local sizeZ = (half * 2) / 4
-	local solid, liquid, materials = {}, {}, {}
-	for ix = 1, sizeX do
-		solid[ix], liquid[ix], materials[ix] = {}, {}, {}
-		local x = -half + (ix - 0.5) * 4
-		for iz = 1, sizeZ do
-			local z = -half + (iz - 0.5) * 4
-			local height = terrainHeight(x, z)
-			local dist = math.sqrt(x * x + z * z)
-			local pondDist = (Vector3.new(x, 0, z) - POND_CENTER).Magnitude
-			-- Material painting variation (deterministic value noise).
-			local patch = math.sin(x * 0.11 + z * 0.07) * math.cos(z * 0.09 - x * 0.05)
-			local topMaterial = Enum.Material.Grass
-			if patch > 0.45 then
-				topMaterial = Enum.Material.LeafyGrass
-			end
-			if dist < 54 then
-				topMaterial = Enum.Material.Ground -- dirt heart / safe grove
-			elseif pondDist < 40 then
-				topMaterial = Enum.Material.Sand
-			elseif height > 9 then
-				topMaterial = Enum.Material.Rock
-			elseif height > 3.5 and patch > 0.2 then
-				topMaterial = Enum.Material.Rock
-			end
-			for iy = 1, sizeY do
-				local y = minY + (iy - 0.5) * 4
-				solid[ix][iy] = solid[ix][iy] or {}
-				liquid[ix][iy] = liquid[ix][iy] or {}
-				materials[ix][iy] = materials[ix][iy] or {}
-				if y <= height then
-					solid[ix][iy][iz] = if y > height - 4 then 0.85 else 1
-					materials[ix][iy][iz] = if y > height - 4 then topMaterial else Enum.Material.Rock
-				else
-					solid[ix][iy][iz] = 0
-					materials[ix][iy][iz] = Enum.Material.Air
+	local stripColumns = 32 -- 128 studs per strip, 5 strips total
+	local allOk = true
+
+	for stripStart = 1, (half * 2) / 4, stripColumns do
+		local stripEnd = math.min(stripStart + stripColumns - 1, (half * 2) / 4)
+		local solid, liquid, materials = {}, {}, {}
+		for ix = stripStart, stripEnd do
+			local lx = ix - stripStart + 1
+			solid[lx], liquid[lx], materials[lx] = {}, {}, {}
+			local x = -half + (ix - 0.5) * 4
+			for iz = 1, sizeZ do
+				local z = -half + (iz - 0.5) * 4
+				local height = terrainHeight(x, z)
+				local dist = math.sqrt(x * x + z * z)
+				local pondDist = (Vector3.new(x, 0, z) - POND_CENTER).Magnitude
+				-- Material painting variation (deterministic value noise).
+				local patch = math.sin(x * 0.11 + z * 0.07) * math.cos(z * 0.09 - x * 0.05)
+				local topMaterial = Enum.Material.Grass
+				if patch > 0.45 then
+					topMaterial = Enum.Material.LeafyGrass
 				end
-				-- Pond water: liquid occupancy up to y = -2.
-				if pondDist < 32 and y > height and y <= -2 then
-					liquid[ix][iy][iz] = 0.8
-					if solid[ix][iy][iz] == 0 then
-						materials[ix][iy][iz] = Enum.Material.Water
+				if dist < 54 then
+					topMaterial = Enum.Material.Ground -- dirt heart / safe grove
+				elseif pondDist < 40 then
+					topMaterial = Enum.Material.Sand
+				elseif height > 9 then
+					topMaterial = Enum.Material.Rock
+				elseif height > 3.5 and patch > 0.2 then
+					topMaterial = Enum.Material.Rock
+				end
+				for iy = 1, sizeY do
+					local y = minY + (iy - 0.5) * 4
+					solid[lx][iy] = solid[lx][iy] or {}
+					liquid[lx][iy] = liquid[lx][iy] or {}
+					materials[lx][iy] = materials[lx][iy] or {}
+					if y <= height then
+						solid[lx][iy][iz] = if y > height - 4 then 0.85 else 1
+						materials[lx][iy][iz] = if y > height - 4 then topMaterial else Enum.Material.Rock
+					else
+						solid[lx][iy][iz] = 0
+						materials[lx][iy][iz] = Enum.Material.Air
 					end
-				else
-					liquid[ix][iy][iz] = 0
+					-- Pond water: liquid occupancy up to y = -2. Solid
+					-- material stays Air where there is only liquid.
+					if pondDist < 32 and y > height and y <= -2 then
+						liquid[lx][iy][iz] = 0.8
+					else
+						liquid[lx][iy][iz] = 0
+					end
 				end
 			end
 		end
+		local region = Region3int16.new(
+			Vector3int16.new(-half / 4 + stripStart - 1, minY / 4, -half / 4),
+			Vector3int16.new(-half / 4 + stripEnd, maxY / 4, half / 4))
+		local ok, err = pcall(function()
+			terrain:WriteVoxelChannels(region, 4, {
+				SolidOccupancy = solid,
+				LiquidOccupancy = liquid,
+				SolidMaterial = materials,
+			})
+		end)
+		if not ok then
+			allOk = false
+			warn(string.format("Slime.io terrain strip %d-%d failed: %s", stripStart, stripEnd, tostring(err)))
+		end
+		task.wait()
 	end
-	local region = Region3int16.new(
-		Vector3int16.new(-half / 4, minY / 4, -half / 4),
-		Vector3int16.new(half / 4, maxY / 4, half / 4))
-	terrain:WriteVoxelChannels(region, 4, {
-		SolidOccupancy = solid,
-		LiquidOccupancy = liquid,
-		SolidMaterial = materials,
-	})
+	return allOk
 end
 
 function ArenaBuilder.build()
@@ -205,9 +223,6 @@ function ArenaBuilder.build()
 	atmosphere.Color = Color3.fromRGB(220, 240, 215)
 	atmosphere.Decay = Color3.fromRGB(150, 190, 150)
 	atmosphere.Parent = Lighting
-
-	-- Native voxel Terrain meadow (grass, dirt heart, pond, rim hills).
-	buildTerrain()
 
 	-- Pond rocks + flowers on the sand shore.
 	local pondCenter = POND_CENTER
@@ -305,18 +320,35 @@ function ArenaBuilder.build()
 	local signGui = Instance.new("BillboardGui")
 	signGui.AlwaysOnTop = true
 	signGui.LightInfluence = 0
-	signGui.Size = UDim2.new(0, 340, 0, 92)
+	signGui.Size = UDim2.new(19, 0, 5.2, 0)
 	signGui.StudsOffset = Vector3.new(0, 2, 0)
 	signGui.Parent = sign
 	local signLabel = Instance.new("TextLabel")
 	signLabel.BackgroundTransparency = 1
 	signLabel.Size = UDim2.new(1, 0, 1, 0)
 	signLabel.Font = Enum.Font.FredokaOne
-	signLabel.TextSize = 30
+	signLabel.TextScaled = true
 	signLabel.TextColor3 = Color3.fromRGB(46, 110, 60)
 	signLabel.TextStrokeTransparency = 0.4
 	signLabel.Text = "🌸 Bosque Seguro\nNovatos protegidos aqui"
 	signLabel.Parent = signGui
+
+	-- Native voxel Terrain meadow (grass, dirt heart, pond, rim hills),
+	-- built LAST: decor above must survive even if a terrain strip fails.
+	local terrainOk = false
+	local ok, err = pcall(function()
+		terrainOk = buildTerrain()
+	end)
+	if not ok then
+		warn("Slime.io terrain build errored: " .. tostring(err))
+	end
+	if not terrainOk then
+		warn("Slime.io terrain incomplete; laying fallback grass disc")
+		disc(arena, "FallbackGround", radius + 90, 1, Vector3.new(0, -1.1, 0),
+			GRASS, Enum.Material.Grass)
+		disc(arena, "FallbackDirtHeart", 56, 1, Vector3.new(0, -0.9, 0),
+			DIRT, Enum.Material.Ground)
+	end
 
 	return arena
 end

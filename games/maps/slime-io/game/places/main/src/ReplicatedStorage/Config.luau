@@ -29,12 +29,12 @@ Config.SpeedMassExponent = 0.22
 
 -- Fruits (the food). weight = spawn chance weight, value = mass gained.
 Config.Fruits = {
-	{ id = "morango", name = "Morango", emoji = "🍓", value = 3, weight = 34, color = Color3.fromRGB(232, 72, 96), radius = 1.15 },
-	{ id = "laranja", name = "Laranja", emoji = "🍊", value = 4, weight = 26, color = Color3.fromRGB(245, 145, 45), radius = 1.3 },
-	{ id = "uva", name = "Uva", emoji = "🍇", value = 6, weight = 18, color = Color3.fromRGB(140, 82, 200), radius = 1.4 },
-	{ id = "maca", name = "Maçã", emoji = "🍎", value = 8, weight = 12, color = Color3.fromRGB(205, 45, 55), radius = 1.55 },
-	{ id = "melancia", name = "Melancia", emoji = "🍉", value = 14, weight = 7, color = Color3.fromRGB(70, 175, 95), radius = 1.9 },
-	{ id = "abacaxi", name = "Abacaxi", emoji = "🍍", value = 22, weight = 3, color = Color3.fromRGB(240, 200, 60), radius = 2.1 },
+	{ id = "morango", name = "Morango", emoji = "🍓", value = 3, weight = 34, color = Color3.fromRGB(232, 72, 96), radius = 0.85 },
+	{ id = "laranja", name = "Laranja", emoji = "🍊", value = 4, weight = 26, color = Color3.fromRGB(245, 145, 45), radius = 0.95 },
+	{ id = "uva", name = "Uva", emoji = "🍇", value = 6, weight = 18, color = Color3.fromRGB(140, 82, 200), radius = 1.05 },
+	{ id = "maca", name = "Maçã", emoji = "🍎", value = 8, weight = 12, color = Color3.fromRGB(205, 45, 55), radius = 1.15 },
+	{ id = "melancia", name = "Melancia", emoji = "🍉", value = 14, weight = 7, color = Color3.fromRGB(70, 175, 95), radius = 1.4 },
+	{ id = "abacaxi", name = "Abacaxi", emoji = "🍍", value = 22, weight = 3, color = Color3.fromRGB(240, 200, 60), radius = 1.55 },
 }
 Config.GoldenFruit = {
 	id = "dourada",
@@ -42,9 +42,9 @@ Config.GoldenFruit = {
 	emoji = "⭐",
 	value = 250,
 	color = Color3.fromRGB(255, 205, 55),
-	radius = 2.6,
+	radius = 1.9,
 }
-Config.FruitTargetCount = 230
+Config.FruitTargetCount = 110
 
 -- Safe grove (newbie protection, server-authoritative)
 Config.SafeZoneRadius = 70
@@ -56,7 +56,7 @@ Config.EventMinInterval = 70
 Config.EventMaxInterval = 115
 Config.SpeedEventMultiplier = 1.35
 Config.SpeedEventDuration = 20
-Config.FruitRainCount = 70
+Config.FruitRainCount = 36
 
 -- Persistent titles by best mass ever reached.
 Config.Titles = {
@@ -121,7 +121,7 @@ Config.Assets = {
 }
 
 function Config.radiusForMass(mass: number): number
-	return 2.2 + math.sqrt(math.max(mass, 1)) * 0.62
+	return 2.4 + math.sqrt(math.max(mass, 1)) * 0.68
 end
 
 function Config.speedForMass(mass: number): number
