@@ -125,7 +125,7 @@ for _, skin in Config.Skins do
 		inputRemote:FireServer("SelectSkin", skin.id)
 	end)
 end
-label(lobby, "Mouse/toque: mover • Espaço: dividir • W: ejetar", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -34), 15)
+label(lobby, "Joystick/WASD: mover • Espaço: dividir • E: ejetar", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -34), 15)
 
 refreshLobby = function()
 	lobbyTitle.Text = string.format("Título: %s  •  Recorde: %d", profile.title, profile.bestMass)
@@ -209,24 +209,24 @@ end)
 local visuals = {} -- [Part] = { billboard, image, nameLabel }
 
 local function directionRow(angle: number): number
-	-- Sheet rows: N, NE, E, SE, S, SW, W, NW. Angle from atan2(dz, dx);
-	-- screen-north is -Z.
+	-- Sheet rows: N, NE, E, SE, S, SW, W, NW. The server sends
+	-- DirAngle = atan2(dirY, dirX) with dirY = +Z (screen-down/south),
+	-- so north (-Z) is -90 degrees, east (+X) is 0, south is +90.
+	-- Sector centers: N=-90, NE=-45, E=0, SE=45, S=90, SW=135,
+	-- W=180, NW=-135. (The old table was rotated one sector off.)
 	local deg = math.deg(angle)
-	local rows = {
-		{ min = -157.5, max = -112.5, row = 0 }, -- N
-		{ min = -112.5, max = -67.5, row = 1 }, -- NE-ish (up-right on screen)
-		{ min = -67.5, max = -22.5, row = 2 }, -- E
-		{ min = -22.5, max = 22.5, row = 3 }, -- SE
-		{ min = 22.5, max = 67.5, row = 4 }, -- S
-		{ min = 67.5, max = 112.5, row = 5 }, -- SW
-		{ min = 112.5, max = 157.5, row = 6 }, -- W
-	}
-	for _, entry in rows do
-		if deg >= entry.min and deg < entry.max then
-			return entry.row
-		end
+	return math.floor(((deg + 112.5) % 360) / 45)
+end
+
+-- Skin tint for the (blue) sprite: azul keeps the art untouched, other
+-- skins blend toward white first so the cel shading/highlights survive
+-- instead of turning into a flat dark silhouette.
+local function skinTint(skinId: string): Color3
+	if skinId == "azul" then
+		return Color3.fromRGB(255, 255, 255)
 	end
-	return 7 -- NW
+	local skin = Config.skinById(skinId)
+	return skin.color:Lerp(Color3.fromRGB(255, 255, 255), 0.42)
 end
 
 local function ensureVisual(part: Part)
@@ -341,32 +341,158 @@ local function ensureFruitVisual(part: Part)
 	end)
 end
 
--- Input ---------------------------------------------------------------------
-local pointerDirection = Vector2.zero
-local function updatePointer()
+-- Input: virtual joystick (touch/mouse drag, dynamic origin in the
+-- left half) + WASD/arrow keys. No click/pointer-follow movement.
+-- The vector sent is direction * magnitude (0..1); the server clamps
+-- it and scales speed by magnitude. Screen up = north (-Z).
+local JOY_DEAD_ZONE = 12 -- px
+local JOY_RADIUS = 64 -- px of drag for full speed
+local JOY_ZONE_FRACTION = 0.45 -- left part of the screen starts the stick
+
+local joyBase = Instance.new("Frame")
+joyBase.Name = "JoystickBase"
+joyBase.AnchorPoint = Vector2.new(0.5, 0.5)
+joyBase.Size = UDim2.new(0, JOY_RADIUS * 2, 0, JOY_RADIUS * 2)
+joyBase.BackgroundColor3 = Color3.fromRGB(20, 40, 30)
+joyBase.BackgroundTransparency = 0.55
+joyBase.BorderSizePixel = 0
+joyBase.Parent = hud
+local joyBaseCorner = Instance.new("UICorner")
+joyBaseCorner.CornerRadius = UDim.new(0.5, 0)
+joyBaseCorner.Parent = joyBase
+local joyBaseStroke = Instance.new("UIStroke")
+joyBaseStroke.Thickness = 2
+joyBaseStroke.Color = Color3.fromRGB(255, 255, 255)
+joyBaseStroke.Transparency = 0.55
+joyBaseStroke.Parent = joyBase
+local joyKnob = Instance.new("Frame")
+joyKnob.Name = "JoystickKnob"
+joyKnob.AnchorPoint = Vector2.new(0.5, 0.5)
+joyKnob.Size = UDim2.new(0, 56, 0, 56)
+joyKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+joyKnob.BackgroundTransparency = 0.25
+joyKnob.BorderSizePixel = 0
+joyKnob.Parent = joyBase
+local joyKnobCorner = Instance.new("UICorner")
+joyKnobCorner.CornerRadius = UDim.new(0.5, 0)
+joyKnobCorner.Parent = joyKnob
+
+local joyOrigin = nil -- Vector2 screen px while dragging
+local joyInput = nil -- InputObject owning the drag (touch or mouse)
+local joyVector = Vector2.zero
+local keysDown = {}
+local moveVector = Vector2.zero
+local sendClock = 0
+
+local function joyRestPosition(): Vector2
 	local viewport = camera.ViewportSize
-	local mouse = UserInputService:GetMouseLocation()
-	local delta = Vector2.new(mouse.X - viewport.X / 2, mouse.Y - viewport.Y / 2)
-	if delta.Magnitude < 26 then
-		pointerDirection = Vector2.zero
+	return Vector2.new(118, viewport.Y - 118)
+end
+
+local function refreshJoystick()
+	if joyOrigin then
+		joyBase.Position = UDim2.new(0, joyOrigin.X, 0, joyOrigin.Y)
+		joyBase.BackgroundTransparency = 0.35
+		local knobOffset = joyVector * JOY_RADIUS
+		joyKnob.Position = UDim2.new(0.5, knobOffset.X, 0.5, knobOffset.Y)
 	else
-		-- Screen up = arena north (-Z), screen right = +X.
-		pointerDirection = Vector2.new(delta.X, delta.Y).Unit
+		local rest = joyRestPosition()
+		joyBase.Position = UDim2.new(0, rest.X, 0, rest.Y)
+		joyBase.BackgroundTransparency = 0.62
+		joyKnob.Position = UDim2.new(0.5, 0, 0.5, 0)
 	end
 end
 
+local function updateJoyVector(position: Vector3)
+	local delta = Vector2.new(position.X, position.Y) - joyOrigin
+	local dist = delta.Magnitude
+	if dist <= JOY_DEAD_ZONE then
+		joyVector = Vector2.zero
+	else
+		local magnitude = math.min((dist - JOY_DEAD_ZONE) / (JOY_RADIUS - JOY_DEAD_ZONE), 1)
+		joyVector = delta.Unit * magnitude
+	end
+	refreshJoystick()
+end
+
+local function keyboardVector(): Vector2
+	local x = (if keysDown[Enum.KeyCode.D] or keysDown[Enum.KeyCode.Right] then 1 else 0)
+		- (if keysDown[Enum.KeyCode.A] or keysDown[Enum.KeyCode.Left] then 1 else 0)
+	local y = (if keysDown[Enum.KeyCode.S] or keysDown[Enum.KeyCode.Down] then 1 else 0)
+		- (if keysDown[Enum.KeyCode.W] or keysDown[Enum.KeyCode.Up] then 1 else 0)
+	local v = Vector2.new(x, y)
+	return if v.Magnitude > 0 then v.Unit else Vector2.zero
+end
+
+local MOVE_KEYS = {
+	[Enum.KeyCode.W] = true, [Enum.KeyCode.A] = true,
+	[Enum.KeyCode.S] = true, [Enum.KeyCode.D] = true,
+	[Enum.KeyCode.Up] = true, [Enum.KeyCode.Down] = true,
+	[Enum.KeyCode.Left] = true, [Enum.KeyCode.Right] = true,
+}
+
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or not playing then
+	if input.UserInputType == Enum.UserInputType.Keyboard then
+		if MOVE_KEYS[input.KeyCode] then
+			keysDown[input.KeyCode] = true
+		elseif not processed and playing then
+			if input.KeyCode == Enum.KeyCode.Space then
+				inputRemote:FireServer("Split")
+			elseif input.KeyCode == Enum.KeyCode.E then
+				inputRemote:FireServer("Eject")
+			end
+		end
 		return
 	end
-	if input.KeyCode == Enum.KeyCode.Space then
-		inputRemote:FireServer("Split")
-	elseif input.KeyCode == Enum.KeyCode.W or input.KeyCode == Enum.KeyCode.E then
-		inputRemote:FireServer("Eject")
+	if processed or not playing or joyInput then
+		return
+	end
+	local isTouch = input.UserInputType == Enum.UserInputType.Touch
+	local isMouse = input.UserInputType == Enum.UserInputType.MouseButton1
+	if not (isTouch or isMouse) then
+		return
+	end
+	-- Dynamic origin: thumb lands anywhere in the left zone (the
+	-- DIVIDIR/EJETAR buttons live bottom-right, clear of this).
+	if input.Position.X > camera.ViewportSize.X * JOY_ZONE_FRACTION then
+		return
+	end
+	joyInput = input
+	joyOrigin = Vector2.new(input.Position.X, input.Position.Y)
+	updateJoyVector(input.Position)
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if not joyInput then
+		return
+	end
+	local isDrag = input == joyInput
+		or (joyInput.UserInputType == Enum.UserInputType.MouseButton1
+			and input.UserInputType == Enum.UserInputType.MouseMovement)
+	if isDrag then
+		updateJoyVector(input.Position)
 	end
 end)
 
-local sendClock = 0
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Keyboard then
+		keysDown[input.KeyCode] = nil
+		return
+	end
+	if input == joyInput then
+		joyInput = nil
+		joyOrigin = nil
+		joyVector = Vector2.zero
+		refreshJoystick()
+		-- Stop now, don't wait for the next send tick.
+		if playing then
+			inputRemote:FireServer("Direction", { x = 0, y = 0 })
+		end
+	end
+end)
+
+refreshJoystick()
+
 local lobbyAngle = 0
 
 RunService.RenderStepped:Connect(function(dt)
@@ -383,7 +509,19 @@ RunService.RenderStepped:Connect(function(dt)
 	local ownCenter = nil
 	ownMass = 0
 	local now = os.clock()
+	-- Largest body per player: only it carries the name/title tag, so a
+	-- split player doesn't stack "Nome Título • N" over every body.
+	local largestByOwner = {}
 	if slimesFolder then
+		for _, part in slimesFolder:GetChildren() do
+			if part:IsA("Part") then
+				local owner = part:GetAttribute("OwnerUserId")
+				local m = tonumber(part:GetAttribute("Mass")) or 0
+				if owner and (not largestByOwner[owner] or m > largestByOwner[owner].mass) then
+					largestByOwner[owner] = { part = part, mass = m }
+				end
+			end
+		end
 		for _, part in slimesFolder:GetChildren() do
 			if not part:IsA("Part") then
 				continue
@@ -394,25 +532,31 @@ RunService.RenderStepped:Connect(function(dt)
 			local moving = part:GetAttribute("Moving") == true
 			local row = directionRow(tonumber(part:GetAttribute("DirAngle")) or 0)
 
-			-- Sprite if uploaded, cute blob fallback otherwise.
+			-- 2D sprite if any sheet is uploaded (walk drag frames while
+			-- moving, idle breathing while still; either sheet alone is
+			-- enough), cute 3D blob fallback only while both ids are 0.
 			local walkId = Config.Assets.WalkSheetId
 			local idleId = Config.Assets.IdleSheetId
-			if walkId > 0 and idleId > 0 then
+			if walkId > 0 or idleId > 0 then
 				part.Transparency = 1
 				visual.face.Visible = false
 				visual.image.Visible = true
-				local sheetId = if moving then walkId else idleId
-				local cell = if moving then Config.Assets.WalkCell else Config.Assets.IdleCell
-				local frames = if moving then Config.Assets.WalkFrames else Config.Assets.IdleFrames
-				local frameTime = if moving then 0.08 else 0.4
+				local useWalk = moving and walkId > 0 or idleId <= 0
+				local sheetId = if useWalk then walkId else idleId
+				local cell = if useWalk then Config.Assets.WalkCell else Config.Assets.IdleCell
+				local frames = if useWalk then Config.Assets.WalkFrames else Config.Assets.IdleFrames
+				-- Walk cycle 1.28s/16 frames; idle cycle 2.4s/6 frames.
+				local frameTime = if useWalk then 0.08 else 0.4
 				local frame = math.floor(now / frameTime) % frames
 				visual.image.Image = "rbxassetid://" .. sheetId
 				visual.image.ImageRectSize = cell
 				visual.image.ImageRectOffset = Vector2.new(frame * cell.X, row * cell.Y)
+				visual.image.ImageColor3 = skinTint(tostring(part:GetAttribute("SkinId") or "azul"))
 				local width = radius * 2.5
 				visual.billboard.Size = UDim2.new(width, 0, width, 0)
 				visual.billboard.StudsOffset = Vector3.new(0, radius * 0.55, 0)
 			else
+				part.Transparency = 0.08
 				visual.image.Visible = false
 				visual.face.Visible = true
 				local width = radius * 2
@@ -440,13 +584,26 @@ RunService.RenderStepped:Connect(function(dt)
 					size.Y.Scale * squashY, 0)
 			end
 
-			visual.nameLabel.Text = string.format("%s\n%s • %d",
-				tostring(part:GetAttribute("OwnerName") or ""),
-				tostring(part:GetAttribute("Title") or ""),
-				math.floor(mass))
-			local tagWidth = math.max(10, radius * 2.4)
-			visual.nameGui.Size = UDim2.new(tagWidth, 0, tagWidth * 0.31, 0)
-			visual.nameGui.StudsOffset = Vector3.new(0, radius + 2.2, 0)
+			local owner = part:GetAttribute("OwnerUserId")
+			local isLargest = owner ~= nil and largestByOwner[owner] ~= nil
+				and largestByOwner[owner].part == part
+			if isLargest then
+				visual.nameLabel.Text = string.format("%s\n%s • %d",
+					tostring(part:GetAttribute("OwnerName") or ""),
+					tostring(part:GetAttribute("Title") or ""),
+					math.floor(mass))
+				visual.nameLabel.TextTransparency = 0
+				local tagWidth = math.max(10, radius * 2.4)
+				visual.nameGui.Size = UDim2.new(tagWidth, 0, tagWidth * 0.31, 0)
+				visual.nameGui.StudsOffset = Vector3.new(0, radius + 2.2, 0)
+			else
+				-- Split bodies: just the mass, small and faded.
+				visual.nameLabel.Text = tostring(math.floor(mass))
+				visual.nameLabel.TextTransparency = 0.3
+				local tagWidth = math.max(4.5, radius * 1.1)
+				visual.nameGui.Size = UDim2.new(tagWidth, 0, tagWidth * 0.42, 0)
+				visual.nameGui.StudsOffset = Vector3.new(0, radius + 1.4, 0)
+			end
 
 			local shadow = visual.shadow
 			shadow.Size = Vector3.new(0.18, radius * 1.9, radius * 1.9)
@@ -473,11 +630,13 @@ RunService.RenderStepped:Connect(function(dt)
 		else
 			safeLabel.Text = ""
 		end
-		updatePointer()
+		-- Keyboard wins while a move key is held; otherwise joystick.
+		local keys = keyboardVector()
+		moveVector = if keys.Magnitude > 0 then keys else joyVector
 		sendClock += dt
 		if sendClock >= 0.08 then
 			sendClock = 0
-			inputRemote:FireServer("Direction", { x = pointerDirection.X, y = pointerDirection.Y })
+			inputRemote:FireServer("Direction", { x = moveVector.X, y = moveVector.Y })
 		end
 	else
 		-- Lobby overlook: slow orbit above the clearing.
@@ -502,6 +661,11 @@ stateRemote.OnClientEvent:Connect(function(kind, data)
 		hud.Visible = true
 	elseif kind == "Died" and type(data) == "table" then
 		playing = false
+		joyInput = nil
+		joyOrigin = nil
+		joyVector = Vector2.zero
+		keysDown = {}
+		refreshJoystick()
 		hud.Visible = false
 		death.Visible = true
 		local left = tonumber(data.paidRevivesLeft) or 0
@@ -585,6 +749,7 @@ local function fitPanels()
 	local scale = math.min(1, viewport.Y / 470, viewport.X / 520)
 	lobbyScale.Scale = scale
 	deathScale.Scale = scale
+	refreshJoystick()
 end
 camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanels)
 fitPanels()

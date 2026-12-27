@@ -97,7 +97,11 @@ Config.PaidReviveMaxPerMatch = 3
 -- Row order in every sheet: N, NE, E, SE, S, SW, W, NW.
 -- Fruit sprites live in game/assets/fruits/ (morango, laranja, uva,
 -- melancia, fruta-dourada PNGs); upload each and paste its id below.
--- While an id is 0 the client falls back to emoji/blob rendering.
+-- Scenery sprites live in game/assets/cenario/ (arvore, pinheiro,
+-- arbusto, flores, pedra PNGs, transparent); upload each and paste its
+-- id in ScenerySpriteIds below. While a scenery id is 0, ArenaBuilder
+-- keeps the Part-built version of that prop as fallback, per type.
+-- While any other id is 0 the client falls back to emoji/blob rendering.
 Config.Assets = {
 	WalkSheetId = 0,
 	WalkCell = Vector2.new(384, 384),
@@ -117,6 +121,15 @@ Config.Assets = {
 		abacaxi = 0, -- no sprite yet, emoji fallback
 		dourada = 0,
 		blob = 0,
+	},
+	-- 2.5D scenery sprites (game/assets/cenario/*.png). Non-zero id =
+	-- billboard sprite prop; 0 = Part-built fallback for that type.
+	ScenerySpriteIds = {
+		arvore = 0, -- round tree (ring + inner trees)
+		pinheiro = 0, -- pine (alternates with arvore in the ring)
+		arbusto = 0, -- bush (hedge ring + scattered bushes)
+		flores = 0, -- flower bed patch
+		pedra = 0, -- rock (scattered + pond shore)
 	},
 }
 

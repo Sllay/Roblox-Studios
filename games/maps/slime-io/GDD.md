@@ -13,7 +13,7 @@ enquanto houver jogadores.
    abacaxi; fruta dourada rara vale 250) para crescer.
 4. Slimes maiores comem os menores (massa >= 1.15x a da vítima).
 5. Dividir o corpo em vários corpinhos com impulso (Espaço/botão) e
-   ejetar geleia (W/botão); os corpos se fundem após 12s.
+   ejetar geleia (E/botão); os corpos se fundem após 12s.
 6. Ranking ao vivo dos maiores da partida + HUD de massa.
 7. Morreu: renasce do zero grátis, ou revive com o mesmo tamanho pagando
    Robux — no máximo 3 revives pagos por partida (servidor conta).
@@ -40,18 +40,21 @@ Rei Slime (4000), Lenda da Clareira (8000).
 - Tudo placeholder-safe: produto com id 0 nunca cobra nem quebra.
 
 ## Controles
-- Mouse/toque: direção do movimento (relativa ao centro da tela).
-- Espaço ou botão DIVIDIR: dividir. W/E ou botão EJETAR: ejetar massa.
+- Joystick virtual (toque/mouse na metade esquerda, origem dinâmica,
+  magnitude escala a velocidade) ou WASD/setas: mover.
+- Espaço ou botão DIVIDIR: dividir. E ou botão EJETAR: ejetar massa.
 - Velocidade cai conforme a massa cresce.
 
 ## Cenário
 Clareira de floresta em **Terrain nativo voxel** (grade de 4 studs,
 WriteVoxelChannels no boot do servidor, heightfield determinístico):
-meadow de Grass/LeafyGrass plano na área jogável, coração de terra
-(Ground) no Bosque Seguro, lago com Water + margem de Sand, morros de
-Rock/Grass no anel da borda como limite natural. Árvores redondas,
-cercas vivas, flores, arbustos, pedras e cogumelos são props 3D de
-Parts sobre o terreno, concentrados nas bordas. Luz quente de tarde,
+meadow de Grass/LeafyGrass pintado em manchas (ruído determinístico),
+caminhos de terra (Ground) do Bosque Seguro ao lago e às bordas,
+coração de terra no Bosque Seguro, lago com Water + margem de Sand,
+morros de Rock/Grass no anel da borda como limite natural. Árvores,
+pinheiros, arbustos, flores e pedras são sprites 2.5D (BillboardGui,
+ids em `Config.Assets.ScenerySpriteIds`); com id 0 cada tipo cai para
+o prop 3D de Parts equivalente. Luz quente de tarde,
 névoa suave. Slimes/frutas são sprites 2.5D; fruta dourada ganha
 partículas douradas + PointLight em jogo (sprite sem glow embutido),
 com bursts de partículas ao comer/dividir/morrer.

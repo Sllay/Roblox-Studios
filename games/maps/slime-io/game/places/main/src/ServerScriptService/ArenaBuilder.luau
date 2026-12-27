@@ -87,6 +87,48 @@ local function flowerPatch(parent, center, radius, count)
 end
 
 
+-- 2.5D scenery sprites: billboard ImageLabels on anchored invisible
+-- parts (server-built, replicate to everyone). A prop type renders as
+-- sprite only when its Config decal id is non-zero; otherwise the
+-- Part-built version below stays as fallback, per type.
+local SCENERY = Config.Assets.ScenerySpriteIds or {}
+
+local function sceneryId(kind: string): number
+	return tonumber(SCENERY[kind]) or 0
+end
+
+-- width/height in studs; position is the ground point under the sprite.
+-- The PNGs have a little transparent padding at the bottom, so the
+-- sprite sinks slightly (sink) to plant its base on the ground.
+local function spriteProp(parent, kind, position, width, height, shadowRadius)
+	local anchor = part(parent, "Sprite_" .. kind, Enum.PartType.Block,
+		Vector3.new(1, 1, 1), position + Vector3.new(0, 0.5, 0),
+		Color3.fromRGB(255, 255, 255))
+	anchor.Transparency = 1
+	local gui = Instance.new("BillboardGui")
+	gui.Name = "ScenerySprite"
+	gui.AlwaysOnTop = false
+	gui.LightInfluence = 0
+	gui.Size = UDim2.new(width, 0, height, 0)
+	gui.StudsOffset = Vector3.new(0, height / 2 - height * 0.06, 0)
+	gui.Rotation = rng:NextNumber(-2.5, 2.5) -- slight variety, still upright
+	-- Small props stop rendering far away (mobile fill-rate); the tree
+	-- ring stays visible across the arena as the boundary landmark.
+	gui.MaxDistance = if height >= 16 then 800 else 380
+	gui.Parent = anchor
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.new(1, 0, 1, 0)
+	image.Image = "rbxassetid://" .. sceneryId(kind)
+	image.Parent = gui
+	if shadowRadius and shadowRadius > 0 then
+		local shadow = disc(parent, "SpriteShadow", shadowRadius, 0.16,
+			position + Vector3.new(0, 0.22, 0), Color3.fromRGB(30, 60, 35))
+		shadow.Transparency = 0.5
+	end
+	return anchor
+end
+
 -- Native voxel Terrain (4-stud grid, repo convention: WriteVoxelChannels).
 -- Deterministic heightfield: flat playable meadow, dirt heart, pond with
 -- Water + Sand shore, raised rim hills as the boundary. Generated at
@@ -110,6 +152,31 @@ local function terrainHeight(x: number, z: number): number
 		height = math.min(height, -7 * (1 - t * t))
 	end
 	return height
+end
+
+-- Dirt paths painted into the meadow (Ground material): from the safe
+-- grove to the pond and out to three edges, so the clearing reads as a
+-- painted 2.5D map instead of a flat green disc.
+local PATHS = {
+	{ from = Vector2.new(0, 0), to = Vector2.new(POND_CENTER.X, POND_CENTER.Z) },
+	{ from = Vector2.new(0, 0), to = Vector2.new(-Config.ArenaRadius, 60) },
+	{ from = Vector2.new(0, 0), to = Vector2.new(40, Config.ArenaRadius) },
+	{ from = Vector2.new(0, 0), to = Vector2.new(-70, -Config.ArenaRadius) },
+}
+
+local function distToSegment(px: number, pz: number, a: Vector2, b: Vector2): number
+	local ab = b - a
+	local t = math.clamp(((px - a.X) * ab.X + (pz - a.Y) * ab.Y) / ab:Dot(ab), 0, 1)
+	local closest = a + ab * t
+	return math.sqrt((px - closest.X) ^ 2 + (pz - closest.Y) ^ 2)
+end
+
+local function pathDistance(x: number, z: number): number
+	local best = math.huge
+	for _, path in PATHS do
+		best = math.min(best, distToSegment(x, z, path.from, path.to))
+	end
+	return best
 end
 
 -- Writes the voxel terrain in x-strips so one bad strip cannot kill the
@@ -144,13 +211,17 @@ local function buildTerrain(): boolean
 				local height = terrainHeight(x, z)
 				local dist = math.sqrt(x * x + z * z)
 				local pondDist = (Vector3.new(x, 0, z) - POND_CENTER).Magnitude
-				-- Material painting variation (deterministic value noise).
+				-- Painted-meadow material variation: two scales of
+				-- deterministic value noise mix Grass/LeafyGrass in
+				-- patches, dirt paths cross the clearing, and the dirt
+				-- heart edge is noisy instead of a perfect circle.
 				local patch = math.sin(x * 0.11 + z * 0.07) * math.cos(z * 0.09 - x * 0.05)
+				local patchFine = math.sin(x * 0.31 - z * 0.23) * math.cos(z * 0.27 + x * 0.19)
 				local topMaterial = Enum.Material.Grass
-				if patch > 0.45 then
+				if patch + patchFine * 0.45 > 0.38 then
 					topMaterial = Enum.Material.LeafyGrass
 				end
-				if dist < 54 then
+				if dist < 54 + patch * 9 then
 					topMaterial = Enum.Material.Ground -- dirt heart / safe grove
 				elseif pondDist < 40 then
 					topMaterial = Enum.Material.Sand
@@ -158,6 +229,8 @@ local function buildTerrain(): boolean
 					topMaterial = Enum.Material.Rock
 				elseif height > 3.5 and patch > 0.2 then
 					topMaterial = Enum.Material.Rock
+				elseif pathDistance(x, z) < 7.5 + patchFine * 2.5 then
+					topMaterial = Enum.Material.Ground -- dirt path, wobbly edge
 				end
 				for iy = 1, sizeY do
 					local y = minY + (iy - 0.5) * 4
@@ -228,53 +301,99 @@ function ArenaBuilder.build()
 	local pondCenter = POND_CENTER
 	for i = 1, 9 do
 		local angle = (i / 9) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
-		local pos = pondCenter + Vector3.new(math.cos(angle) * 38, 1.1, math.sin(angle) * 38)
-		local s = rng:NextNumber(2.6, 4.6)
-		part(arena, "PondRock", Enum.PartType.Ball, Vector3.new(s, s * 0.7, s * 0.85),
-			pos, Color3.fromRGB(158, 160, 158), Enum.Material.Slate)
+		local pos = pondCenter + Vector3.new(math.cos(angle) * 38, 0, math.sin(angle) * 38)
+		if sceneryId("pedra") > 0 then
+			local w = rng:NextNumber(5.5, 8.5)
+			spriteProp(arena, "pedra", pos, w, w * 0.8, w * 0.42)
+		else
+			local s = rng:NextNumber(2.6, 4.6)
+			part(arena, "PondRock", Enum.PartType.Ball, Vector3.new(s, s * 0.7, s * 0.85),
+				pos + Vector3.new(0, 1.1, 0), Color3.fromRGB(158, 160, 158), Enum.Material.Slate)
+		end
 	end
-	flowerPatch(arena, pondCenter + Vector3.new(-44, 0, 12), 12, 14)
+	if sceneryId("flores") > 0 then
+		spriteProp(arena, "flores", pondCenter + Vector3.new(-44, 0, 12), 13, 10, 0)
+	else
+		flowerPatch(arena, pondCenter + Vector3.new(-44, 0, 12), 12, 14)
+	end
 
-	-- Boundary: ring of round trees + hedges just outside the play radius.
+	-- Boundary: ring of trees (arvore/pinheiro sprites alternating when
+	-- uploaded) + hedge bushes just outside the play radius.
 	local treeCount = 42
 	for i = 1, treeCount do
 		local angle = (i / treeCount) * math.pi * 2
 		local dist = radius + rng:NextNumber(16, 34)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
 		pos = Vector3.new(pos.X, terrainHeight(pos.X, pos.Z) - 1, pos.Z)
-		tree(arena, pos, rng:NextNumber(1.15, 1.7))
+		local kind = if i % 2 == 0 then "pinheiro" else "arvore"
+		if sceneryId(kind) > 0 then
+			local h = rng:NextNumber(24, 34)
+			local w = if kind == "pinheiro" then h * 0.72 else h * 0.88
+			spriteProp(arena, kind, pos, w, h, w * 0.4)
+		elseif sceneryId("arvore") > 0 or sceneryId("pinheiro") > 0 then
+			-- Only one tree sprite uploaded: use it for the whole ring.
+			local only = if sceneryId("arvore") > 0 then "arvore" else "pinheiro"
+			local h = rng:NextNumber(24, 34)
+			spriteProp(arena, only, pos, h * 0.85, h, h * 0.36)
+		else
+			tree(arena, pos, rng:NextNumber(1.15, 1.7))
+		end
 	end
-	for i = 1, 56 do
-		local angle = (i / 56) * math.pi * 2 + 0.05
+	for i = 1, 48 do
+		local angle = (i / 48) * math.pi * 2 + 0.05
 		local dist = radius + 7
-		local pos = Vector3.new(math.cos(angle) * dist, 2.4, math.sin(angle) * dist)
-		local s = rng:NextNumber(6.5, 9)
-		part(arena, "Hedge", Enum.PartType.Ball, Vector3.new(s, s * 0.72, s),
-			pos, CANOPY[rng:NextInteger(1, #CANOPY)], Enum.Material.Grass)
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("arbusto") > 0 then
+			local w = rng:NextNumber(9, 13)
+			spriteProp(arena, "arbusto", pos, w, w * 0.78, w * 0.4)
+		else
+			local s = rng:NextNumber(6.5, 9)
+			part(arena, "Hedge", Enum.PartType.Ball, Vector3.new(s, s * 0.72, s),
+				pos + Vector3.new(0, 2.4, 0), CANOPY[rng:NextInteger(1, #CANOPY)], Enum.Material.Grass)
+		end
 	end
-	-- A few inner trees near edges for depth (never blocking the center).
-	for _ = 1, 7 do
+	-- A few inner trees near edges for depth (never blocking the center
+	-- or the safe grove).
+	for _ = 1, 8 do
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(radius * 0.78, radius * 0.92)
-		tree(arena, Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist), rng:NextNumber(0.8, 1.05))
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("arvore") > 0 then
+			local h = rng:NextNumber(17, 23)
+			spriteProp(arena, "arvore", pos, h * 0.88, h, h * 0.38)
+		else
+			tree(arena, pos, rng:NextNumber(0.8, 1.05))
+		end
 	end
 
-	-- Bushes, rocks, mushrooms, flower beds around the edges.
-	for _ = 1, 34 do
+	-- Bushes, rocks, mushrooms, flower beds around the edges (sprites
+	-- when uploaded, Parts otherwise). All scattered decor stays well
+	-- outside the safe grove so the spawn field reads clean.
+	for _ = 1, 30 do
 		local angle = rng:NextNumber(0, math.pi * 2)
-		local dist = rng:NextNumber(radius * 0.7, radius - 8)
-		local pos = Vector3.new(math.cos(angle) * dist, 1.4, math.sin(angle) * dist)
-		local s = rng:NextNumber(3.2, 5.6)
-		part(arena, "Bush", Enum.PartType.Ball, Vector3.new(s, s * 0.68, s),
-			pos, CANOPY[rng:NextInteger(1, #CANOPY)], Enum.Material.Grass)
+		local dist = rng:NextNumber(radius * 0.62, radius - 8)
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("arbusto") > 0 then
+			local w = rng:NextNumber(6.5, 10)
+			spriteProp(arena, "arbusto", pos, w, w * 0.78, w * 0.4)
+		else
+			local s = rng:NextNumber(3.2, 5.6)
+			part(arena, "Bush", Enum.PartType.Ball, Vector3.new(s, s * 0.68, s),
+				pos + Vector3.new(0, 1.4, 0), CANOPY[rng:NextInteger(1, #CANOPY)], Enum.Material.Grass)
+		end
 	end
 	for _ = 1, 18 do
 		local angle = rng:NextNumber(0, math.pi * 2)
-		local dist = rng:NextNumber(radius * 0.55, radius - 10)
-		local pos = Vector3.new(math.cos(angle) * dist, 0.9, math.sin(angle) * dist)
-		local s = rng:NextNumber(2.2, 4.2)
-		part(arena, "Rock", Enum.PartType.Ball, Vector3.new(s, s * 0.62, s * 0.85),
-			pos, Color3.fromRGB(165, 167, 163), Enum.Material.Slate)
+		local dist = rng:NextNumber(radius * 0.5, radius - 10)
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("pedra") > 0 then
+			local w = rng:NextNumber(4.5, 7.5)
+			spriteProp(arena, "pedra", pos, w, w * 0.8, w * 0.42)
+		else
+			local s = rng:NextNumber(2.2, 4.2)
+			part(arena, "Rock", Enum.PartType.Ball, Vector3.new(s, s * 0.62, s * 0.85),
+				pos + Vector3.new(0, 0.9, 0), Color3.fromRGB(165, 167, 163), Enum.Material.Slate)
+		end
 	end
 	for _ = 1, 12 do
 		local angle = rng:NextNumber(0, math.pi * 2)
@@ -287,17 +406,28 @@ function ArenaBuilder.build()
 	end
 	for _ = 1, 16 do
 		local angle = rng:NextNumber(0, math.pi * 2)
-		local dist = rng:NextNumber(radius * 0.62, radius - 16)
-		flowerPatch(arena, Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist),
-			rng:NextNumber(7, 13), 12)
+		local dist = rng:NextNumber(radius * 0.55, radius - 16)
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("flores") > 0 then
+			local w = rng:NextNumber(10, 15)
+			spriteProp(arena, "flores", pos, w, w * 0.78, 0)
+		else
+			flowerPatch(arena, pos, rng:NextNumber(7, 13), 12)
+		end
 	end
-	-- Sparse flowers across the meadow so the field is not bare.
-	for _ = 1, 60 do
+	-- Sparse flowers across the meadow so the field is not bare (small
+	-- flores sprites, or single flower balls as fallback).
+	for _ = 1, 30 do
 		local angle = rng:NextNumber(0, math.pi * 2)
-		local dist = rng:NextNumber(20, radius - 12)
-		local pos = Vector3.new(math.cos(angle) * dist, 0.5, math.sin(angle) * dist)
-		part(arena, "Flower", Enum.PartType.Ball, Vector3.new(0.8, 0.8, 0.8),
-			pos, FLOWER_COLORS[rng:NextInteger(1, #FLOWER_COLORS)])
+		local dist = rng:NextNumber(Config.SafeZoneRadius + 14, radius - 12)
+		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+		if sceneryId("flores") > 0 then
+			local w = rng:NextNumber(4.5, 6.5)
+			spriteProp(arena, "flores", pos, w, w * 0.78, 0)
+		else
+			part(arena, "Flower", Enum.PartType.Ball, Vector3.new(0.8, 0.8, 0.8),
+				pos + Vector3.new(0, 0.5, 0), FLOWER_COLORS[rng:NextInteger(1, #FLOWER_COLORS)])
+		end
 	end
 
 	-- Safe grove: glowing flower ring + sign so newbies read it instantly.

@@ -22,6 +22,8 @@ Protótipo jogável local; nada publicado. Design completo em `GDD.md`.
    - `game/assets/slime/slime-jump-8direcoes-sheet.png` -> `Config.Assets.JumpSheetId`
    - `game/assets/fruits/*.png` (morango, laranja, uva, melancia,
      fruta-dourada) -> `Config.Assets.FruitSpriteIds`
+   - `game/assets/cenario/*.png` (arvore, pinheiro, arbusto, flores,
+     pedra) -> `Config.Assets.ScenerySpriteIds`
    (sem isso o jogo roda com blob colorido + emoji de fallback.)
 2. Publicação decidida: reusar o Place staging antigo do Light in the
    Abyss (universe 10769712427, place 85688010648427), já transferido
