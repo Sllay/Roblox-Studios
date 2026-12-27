@@ -107,14 +107,14 @@ Config.PaidReviveMaxPerMatch = 3
 -- each decal into its underlying texture and proves it loads before
 -- any fallback is hidden.
 Config.Assets = {
-	WalkSheetId = 89503692221412,
-	WalkCell = Vector2.new(384, 384),
+	WalkSheetId = 79110823188306,
+	WalkCell = Vector2.new(128, 128),
 	WalkFrames = 16,
-	IdleSheetId = 133934080245479,
-	IdleCell = Vector2.new(512, 512),
+	IdleSheetId = 106620294707625,
+	IdleCell = Vector2.new(128, 128),
 	IdleFrames = 6,
-	JumpSheetId = 117363308788933,
-	JumpCell = Vector2.new(384, 480),
+	JumpSheetId = 73956769916945,
+	JumpCell = Vector2.new(128, 160),
 	JumpFrames = 16,
 	FruitSpriteIds = {
 		morango = 82914535403203,

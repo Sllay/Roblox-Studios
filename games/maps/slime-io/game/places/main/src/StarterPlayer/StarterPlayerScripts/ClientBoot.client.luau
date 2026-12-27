@@ -160,25 +160,38 @@ massLabel.TextXAlignment = Enum.TextXAlignment.Left
 local safeLabel = label(hud, "", UDim2.new(0.5, 0, 0, 28), UDim2.new(0.25, 0, 0, 46), 16, Color3.fromRGB(170, 255, 190))
 local eventLabel = label(hud, "", UDim2.new(0.6, 0, 0, 34), UDim2.new(0.2, 0, 0, 8), 22, Color3.fromRGB(255, 230, 140))
 
-local board = panel(UDim2.new(0.23, 0, 0.54, 0), UDim2.new(1, -8, 0, 8))
+local board = panel(UDim2.new(0, 176, 0, 58), UDim2.new(1, -8, 0, 8))
 board.AnchorPoint = Vector2.new(1, 0)
-local boardCap = Instance.new("UISizeConstraint")
-boardCap.MaxSize = Vector2.new(190, 230)
-boardCap.MinSize = Vector2.new(128, 150)
-boardCap.Parent = board
+board.BackgroundTransparency = 0.38
 board.Parent = hud
 label(board, "🏆 Maiores", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 0, 2), 17, Color3.fromRGB(255, 225, 130))
 local boardRows = {}
-for i = 1, 10 do
+for i = 1, 6 do
 	local row = label(board, "", UDim2.new(1, -12, 0, 19), UDim2.new(0, 6, 0, 29 + (i - 1) * 19.5), 13.5)
 	row.TextXAlignment = Enum.TextXAlignment.Left
 	boardRows[i] = row
 end
 
 local splitButton = button(hud, "DIVIDIR", UDim2.new(0, 78, 0, 78), UDim2.new(1, -92, 1, -96), Color3.fromRGB(70, 150, 245))
-splitButton.TextSize = 15
+splitButton.TextScaled = true
+local splitCap = Instance.new("UITextSizeConstraint")
+splitCap.MaxTextSize = 16
+splitCap.MinTextSize = 10
+splitCap.Parent = splitButton
+local splitPad = Instance.new("UIPadding")
+splitPad.PaddingLeft = UDim.new(0, 7)
+splitPad.PaddingRight = UDim.new(0, 7)
+splitPad.Parent = splitButton
 local ejectButton = button(hud, "EJETAR", UDim2.new(0, 60, 0, 60), UDim2.new(1, -164, 1, -78), Color3.fromRGB(245, 170, 60))
-ejectButton.TextSize = 13
+ejectButton.TextScaled = true
+local ejectCap = Instance.new("UITextSizeConstraint")
+ejectCap.MaxTextSize = 14
+ejectCap.MinTextSize = 9
+ejectCap.Parent = ejectButton
+local ejectPad = Instance.new("UIPadding")
+ejectPad.PaddingLeft = UDim.new(0, 6)
+ejectPad.PaddingRight = UDim.new(0, 6)
+ejectPad.Parent = ejectButton
 splitButton.Activated:Connect(function()
 	inputRemote:FireServer("Split")
 end)
@@ -319,7 +332,9 @@ local function ensureFruitVisual(part: Part)
 	local billboard = Instance.new("BillboardGui")
 	billboard.AlwaysOnTop = false
 	billboard.LightInfluence = 0
-	local size = part.Size.X * 1.55 -- studs, a bit wider than the pellet
+	-- Studs, ~1/3-1/2 of the starting slime diameter for common fruit
+	-- (was pellet*1.55 = tiny specks at phone zoom).
+	local size = math.clamp(part.Size.X * 2.4, 4.2, 7)
 	billboard.Size = UDim2.new(size, 0, size, 0)
 	billboard.StudsOffset = Vector3.new(0, 0.4, 0)
 	billboard.Parent = part
@@ -536,11 +551,15 @@ RunService.RenderStepped:Connect(function(dt)
 	-- Largest body per player: only it carries the name/title tag, so a
 	-- split player doesn't stack "Nome Título • N" over every body.
 	local largestByOwner = {}
+	local totalByOwner = {}
 	if slimesFolder then
 		for _, part in slimesFolder:GetChildren() do
 			if part:IsA("Part") then
 				local owner = part:GetAttribute("OwnerUserId")
 				local m = tonumber(part:GetAttribute("Mass")) or 0
+				if owner then
+					totalByOwner[owner] = (totalByOwner[owner] or 0) + m
+				end
 				if owner and (not largestByOwner[owner] or m > largestByOwner[owner].mass) then
 					largestByOwner[owner] = { part = part, mass = m }
 				end
@@ -615,10 +634,13 @@ RunService.RenderStepped:Connect(function(dt)
 			local isLargest = owner ~= nil and largestByOwner[owner] ~= nil
 				and largestByOwner[owner].part == part
 			if isLargest then
+				-- Current-mass title (matches HUD), NOT the persistent
+				-- record title in the Title attribute (lobby only).
+				local totalMass = totalByOwner[owner] or mass
 				visual.nameLabel.Text = string.format("%s\n%s • %d",
 					tostring(part:GetAttribute("OwnerName") or ""),
-					tostring(part:GetAttribute("Title") or ""),
-					math.floor(mass))
+					Config.titleForMass(totalMass),
+					math.floor(totalMass))
 				visual.nameLabel.TextTransparency = 0
 				local tagWidth = math.max(10, radius * 2.4)
 				visual.nameGui.Size = UDim2.new(tagWidth, 0, tagWidth * 0.31, 0)
@@ -707,6 +729,8 @@ stateRemote.OnClientEvent:Connect(function(kind, data)
 			reviveButton.Visible = false
 		end
 	elseif kind == "Leaderboard" and type(data) == "table" then
+		local shown = math.clamp(#data, 1, #boardRows)
+		board.Size = UDim2.new(0, 176, 0, 36 + shown * 19.5)
 		for i, rowLabel in boardRows do
 			local row = data[i]
 			rowLabel.Text = if row

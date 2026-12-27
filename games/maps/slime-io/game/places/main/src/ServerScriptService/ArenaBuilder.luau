@@ -223,6 +223,12 @@ local function buildTerrain(): boolean
 	terrain.WaterTransparency = 0.25
 	terrain.WaterWaveSize = 0.12
 	terrain.WaterWaveSpeed = 6
+	-- Distinct painted colors so patches/paths read on a phone screen
+	-- (default Grass vs LeafyGrass were near-identical greens).
+	terrain:SetMaterialColor(Enum.Material.Grass, Color3.fromRGB(96, 176, 72))
+	terrain:SetMaterialColor(Enum.Material.LeafyGrass, Color3.fromRGB(52, 128, 58))
+	terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(150, 104, 62))
+	terrain:SetMaterialColor(Enum.Material.Sand, Color3.fromRGB(232, 205, 150))
 
 	local half = 320
 	local minY, maxY = -24, 28
@@ -250,8 +256,10 @@ local function buildTerrain(): boolean
 				local patch = math.sin(x * 0.11 + z * 0.07) * math.cos(z * 0.09 - x * 0.05)
 				local patchFine = math.sin(x * 0.31 - z * 0.23) * math.cos(z * 0.27 + x * 0.19)
 				local topMaterial = Enum.Material.Grass
-				if patch + patchFine * 0.45 > 0.38 then
+				if patch + patchFine * 0.45 > 0.05 then
 					topMaterial = Enum.Material.LeafyGrass
+				elseif patchFine > 0.78 then
+					topMaterial = Enum.Material.Ground -- worn dirt speckles
 				end
 				if dist < 54 + patch * 9 then
 					topMaterial = Enum.Material.Ground -- dirt heart / safe grove
@@ -261,7 +269,7 @@ local function buildTerrain(): boolean
 					topMaterial = Enum.Material.Rock
 				elseif height > 3.5 and patch > 0.2 then
 					topMaterial = Enum.Material.Rock
-				elseif pathDistance(x, z) < 7.5 + patchFine * 2.5 then
+				elseif pathDistance(x, z) < 10 + patchFine * 3 then
 					topMaterial = Enum.Material.Ground -- dirt path, wobbly edge
 				end
 				for iy = 1, sizeY do
@@ -462,6 +470,52 @@ function ArenaBuilder.build()
 		else
 			part(arena, "Flower", Enum.PartType.Ball, Vector3.new(0.8, 0.8, 0.8),
 				pos + Vector3.new(0, 0.5, 0), FLOWER_COLORS[rng:NextInteger(1, #FLOWER_COLORS)])
+		end
+	end
+
+	-- Inner decor just outside the safe grove so the spawn view is not
+	-- bare green: bushes/rocks/flower beds at 76-165 studs, kept off
+	-- the dirt paths and out of the safe zone itself.
+	local function innerPos(): Vector3
+		for _ = 1, 12 do
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local dist = rng:NextNumber(Config.SafeZoneRadius + 8, 165)
+			local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
+			if pathDistance(pos.X, pos.Z) > 14 then
+				return pos
+			end
+		end
+		return Vector3.new(120, 0, 40)
+	end
+	for _ = 1, 14 do
+		local pos = innerPos()
+		if hasScenery("arbusto") then
+			local w = rng:NextNumber(7, 11)
+			spriteProp(arena, "arbusto", pos, w, w * 0.78, w * 0.4)
+		else
+			local sz = rng:NextNumber(3.6, 6)
+			part(arena, "InnerBush", Enum.PartType.Ball, Vector3.new(sz, sz * 0.68, sz),
+				pos + Vector3.new(0, 1.5, 0), CANOPY[rng:NextInteger(1, #CANOPY)], Enum.Material.Grass)
+		end
+	end
+	for _ = 1, 10 do
+		local pos = innerPos()
+		if hasScenery("pedra") then
+			local w = rng:NextNumber(5, 8)
+			spriteProp(arena, "pedra", pos, w, w * 0.8, w * 0.42)
+		else
+			local sz = rng:NextNumber(2.4, 4.4)
+			part(arena, "InnerRock", Enum.PartType.Ball, Vector3.new(sz, sz * 0.62, sz * 0.85),
+				pos + Vector3.new(0, 0.9, 0), Color3.fromRGB(165, 167, 163), Enum.Material.Slate)
+		end
+	end
+	for _ = 1, 12 do
+		local pos = innerPos()
+		if hasScenery("flores") then
+			local w = rng:NextNumber(9, 14)
+			spriteProp(arena, "flores", pos, w, w * 0.78, 0)
+		else
+			flowerPatch(arena, pos, rng:NextNumber(7, 12), 12)
 		end
 	end
 
