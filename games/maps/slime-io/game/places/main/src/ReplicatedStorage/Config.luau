@@ -103,33 +103,33 @@ Config.PaidReviveMaxPerMatch = 3
 -- keeps the Part-built version of that prop as fallback, per type.
 -- While any other id is 0 the client falls back to emoji/blob rendering.
 Config.Assets = {
-	WalkSheetId = 0,
+	WalkSheetId = 89503692221412,
 	WalkCell = Vector2.new(384, 384),
 	WalkFrames = 16,
-	IdleSheetId = 0,
+	IdleSheetId = 133934080245479,
 	IdleCell = Vector2.new(512, 512),
 	IdleFrames = 6,
-	JumpSheetId = 0,
+	JumpSheetId = 117363308788933,
 	JumpCell = Vector2.new(384, 480),
 	JumpFrames = 16,
 	FruitSpriteIds = {
-		morango = 0,
-		laranja = 0,
-		uva = 0,
+		morango = 82914535403203,
+		laranja = 81772216386240,
+		uva = 118310106134678,
 		maca = 0, -- no sprite yet, emoji fallback
-		melancia = 0,
+		melancia = 139810623363079,
 		abacaxi = 0, -- no sprite yet, emoji fallback
-		dourada = 0,
+		dourada = 85517820948594,
 		blob = 0,
 	},
 	-- 2.5D scenery sprites (game/assets/cenario/*.png). Non-zero id =
 	-- billboard sprite prop; 0 = Part-built fallback for that type.
 	ScenerySpriteIds = {
-		arvore = 0, -- round tree (ring + inner trees)
-		pinheiro = 0, -- pine (alternates with arvore in the ring)
-		arbusto = 0, -- bush (hedge ring + scattered bushes)
-		flores = 0, -- flower bed patch
-		pedra = 0, -- rock (scattered + pond shore)
+		arvore = 75866180268050, -- round tree (ring + inner trees)
+		pinheiro = 111230035864938, -- pine (alternates with arvore in the ring)
+		arbusto = 110048462929684, -- bush (hedge ring + scattered bushes)
+		flores = 112597190627572, -- flower bed patch
+		pedra = 117071543089894, -- rock (scattered + pond shore)
 	},
 }
 
