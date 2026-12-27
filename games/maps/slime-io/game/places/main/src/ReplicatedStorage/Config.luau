@@ -102,6 +102,10 @@ Config.PaidReviveMaxPerMatch = 3
 -- id in ScenerySpriteIds below. While a scenery id is 0, ArenaBuilder
 -- keeps the Part-built version of that prop as fallback, per type.
 -- While any other id is 0 the client falls back to emoji/blob rendering.
+-- IMPORTANT: these are DECAL ids. Never draw them directly in an
+-- ImageLabel (blank image = invisible character); AssetResolver turns
+-- each decal into its underlying texture and proves it loads before
+-- any fallback is hidden.
 Config.Assets = {
 	WalkSheetId = 89503692221412,
 	WalkCell = Vector2.new(384, 384),

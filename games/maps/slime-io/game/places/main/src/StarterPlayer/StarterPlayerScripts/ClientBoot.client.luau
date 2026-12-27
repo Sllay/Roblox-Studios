@@ -12,6 +12,15 @@ local player = Players.LocalPlayer
 local gameFolder = ReplicatedStorage:WaitForChild("Game", 30)
 assert(gameFolder, "Slime.io: ReplicatedStorage.Game missing")
 local Config = require(gameFolder:WaitForChild("Config", 30))
+local AssetResolver = require(gameFolder:WaitForChild("AssetResolver", 30))
+-- Config ids are DECAL ids; resolve them to loadable textures up front.
+-- Until a texture is resolved+preloaded, render loops below keep the
+-- visible blob/emoji fallback -- never an invisible character/fruit.
+AssetResolver.warm(Config.Assets.WalkSheetId)
+AssetResolver.warm(Config.Assets.IdleSheetId)
+for _, fruitSpriteId in Config.Assets.FruitSpriteIds do
+	AssetResolver.warm(fruitSpriteId)
+end
 local remotes = gameFolder:WaitForChild("Remotes", 30)
 assert(remotes, "Slime.io: Remotes missing (server did not start)")
 local inputRemote = remotes:WaitForChild("Input", 30)
@@ -316,24 +325,39 @@ local function ensureFruitVisual(part: Part)
 	billboard.Parent = part
 	local fruitId = tostring(part:GetAttribute("FruitId") or "")
 	local spriteId = Config.Assets.FruitSpriteIds[fruitId] or 0
-	if spriteId > 0 then
-		local image = Instance.new("ImageLabel")
-		image.BackgroundTransparency = 1
-		image.Size = UDim2.new(1, 0, 1, 0)
-		image.Image = "rbxassetid://" .. spriteId
-		image.Parent = billboard
+	-- Emoji + pellet stay VISIBLE until the sprite texture is resolved
+	-- and preloaded; a decal id drawn directly is blank (invisible
+	-- fruit). Only a proven-loaded texture hides the fallback.
+	local emoji = Instance.new("TextLabel")
+	emoji.BackgroundTransparency = 1
+	emoji.Size = UDim2.new(1, 0, 1, 0)
+	emoji.Font = Enum.Font.FredokaOne
+	emoji.TextScaled = true
+	emoji.Text = tostring(part:GetAttribute("Emoji") or "🍓")
+	emoji.Parent = billboard
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.new(1, 0, 1, 0)
+	image.Visible = false
+	image.Parent = billboard
+	part.Transparency = 0.25
+	local visual = { billboard = billboard, image = image, emoji = emoji, part = part }
+	fruitVisuals[part] = visual
+	local function showSprite(texture)
+		if not texture or not part.Parent then
+			return -- failed/timed out: emoji fallback stays, permanently
+		end
+		image.Image = texture
+		image.Visible = true
+		emoji.Visible = false
 		part.Transparency = 1
-	else
-		local emoji = Instance.new("TextLabel")
-		emoji.BackgroundTransparency = 1
-		emoji.Size = UDim2.new(1, 0, 1, 0)
-		emoji.Font = Enum.Font.FredokaOne
-		emoji.TextScaled = true
-		emoji.Text = tostring(part:GetAttribute("Emoji") or "🍓")
-		emoji.Parent = billboard
-		part.Transparency = 0.25
 	end
-	fruitVisuals[part] = billboard
+	local readyTexture = AssetResolver.texture(spriteId)
+	if readyTexture then
+		showSprite(readyTexture)
+	elseif spriteId > 0 then
+		AssetResolver.resolve(spriteId, showSprite)
+	end
 	part.AncestryChanged:Connect(function(_, parent)
 		if not parent then
 			fruitVisuals[part] = nil
@@ -532,23 +556,26 @@ RunService.RenderStepped:Connect(function(dt)
 			local moving = part:GetAttribute("Moving") == true
 			local row = directionRow(tonumber(part:GetAttribute("DirAngle")) or 0)
 
-			-- 2D sprite if any sheet is uploaded (walk drag frames while
-			-- moving, idle breathing while still; either sheet alone is
-			-- enough), cute 3D blob fallback only while both ids are 0.
-			local walkId = Config.Assets.WalkSheetId
-			local idleId = Config.Assets.IdleSheetId
-			if walkId > 0 or idleId > 0 then
+			-- 2D sprite only when a sheet texture is RESOLVED + LOADED
+			-- (Config ids are decal ids; drawn directly they are blank,
+			-- and hiding the blob for a blank image = invisible slime).
+			-- Until then -- or forever, if resolution fails/times out --
+			-- the cute 3D blob + face stay visible. Either sheet alone
+			-- is enough; prefer walk while moving, idle while still.
+			local walkTexture = AssetResolver.texture(Config.Assets.WalkSheetId)
+			local idleTexture = AssetResolver.texture(Config.Assets.IdleSheetId)
+			local sheetTexture = if moving then (walkTexture or idleTexture) else (idleTexture or walkTexture)
+			if sheetTexture then
 				part.Transparency = 1
 				visual.face.Visible = false
 				visual.image.Visible = true
-				local useWalk = moving and walkId > 0 or idleId <= 0
-				local sheetId = if useWalk then walkId else idleId
+				local useWalk = sheetTexture == walkTexture and (moving or not idleTexture)
 				local cell = if useWalk then Config.Assets.WalkCell else Config.Assets.IdleCell
 				local frames = if useWalk then Config.Assets.WalkFrames else Config.Assets.IdleFrames
 				-- Walk cycle 1.28s/16 frames; idle cycle 2.4s/6 frames.
 				local frameTime = if useWalk then 0.08 else 0.4
 				local frame = math.floor(now / frameTime) % frames
-				visual.image.Image = "rbxassetid://" .. sheetId
+				visual.image.Image = sheetTexture
 				visual.image.ImageRectSize = cell
 				visual.image.ImageRectOffset = Vector2.new(frame * cell.X, row * cell.Y)
 				visual.image.ImageColor3 = skinTint(tostring(part:GetAttribute("SkinId") or "azul"))

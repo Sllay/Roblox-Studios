@@ -6,6 +6,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Config"))
+local AssetResolver = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("AssetResolver"))
 
 local ArenaBuilder = {}
 
@@ -97,6 +98,37 @@ local function sceneryId(kind: string): number
 	return tonumber(SCENERY[kind]) or 0
 end
 
+-- Config ids are DECAL ids: drawn directly in an ImageLabel they are
+-- blank, which made every sprite prop invisible. build() resolves
+-- each kind to a loadable texture first (parallel, ~10s cap); a kind
+-- only renders as sprite when its texture resolved AND preloaded,
+-- otherwise the Part-built prop stays. Never invisible scenery.
+local resolvedScenery = {} -- [kind] = texture string
+
+local function hasScenery(kind: string): boolean
+	return resolvedScenery[kind] ~= nil
+end
+
+local function resolveScenery()
+	local pending = 0
+	for kind in SCENERY do
+		local id = sceneryId(kind)
+		if id > 0 then
+			pending += 1
+			AssetResolver.resolve(id, function(texture)
+				if texture then
+					resolvedScenery[kind] = texture
+				end
+				pending -= 1
+			end)
+		end
+	end
+	local deadline = os.clock() + 11
+	while pending > 0 and os.clock() < deadline do
+		task.wait(0.05)
+	end
+end
+
 -- width/height in studs; position is the ground point under the sprite.
 -- The PNGs have a little transparent padding at the bottom, so the
 -- sprite sinks slightly (sink) to plant its base on the ground.
@@ -119,7 +151,7 @@ local function spriteProp(parent, kind, position, width, height, shadowRadius)
 	local image = Instance.new("ImageLabel")
 	image.BackgroundTransparency = 1
 	image.Size = UDim2.new(1, 0, 1, 0)
-	image.Image = "rbxassetid://" .. sceneryId(kind)
+	image.Image = resolvedScenery[kind]
 	image.Parent = gui
 	if shadowRadius and shadowRadius > 0 then
 		local shadow = disc(parent, "SpriteShadow", shadowRadius, 0.16,
@@ -274,6 +306,9 @@ local function buildTerrain(): boolean
 end
 
 function ArenaBuilder.build()
+	-- Resolve scenery decals before placing any prop (game server is
+	-- already running; this only delays decor, capped ~11s).
+	resolveScenery()
 	local radius = Config.ArenaRadius
 
 	local arena = Instance.new("Folder")
@@ -302,7 +337,7 @@ function ArenaBuilder.build()
 	for i = 1, 9 do
 		local angle = (i / 9) * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
 		local pos = pondCenter + Vector3.new(math.cos(angle) * 38, 0, math.sin(angle) * 38)
-		if sceneryId("pedra") > 0 then
+		if hasScenery("pedra") then
 			local w = rng:NextNumber(5.5, 8.5)
 			spriteProp(arena, "pedra", pos, w, w * 0.8, w * 0.42)
 		else
@@ -311,7 +346,7 @@ function ArenaBuilder.build()
 				pos + Vector3.new(0, 1.1, 0), Color3.fromRGB(158, 160, 158), Enum.Material.Slate)
 		end
 	end
-	if sceneryId("flores") > 0 then
+	if hasScenery("flores") then
 		spriteProp(arena, "flores", pondCenter + Vector3.new(-44, 0, 12), 13, 10, 0)
 	else
 		flowerPatch(arena, pondCenter + Vector3.new(-44, 0, 12), 12, 14)
@@ -326,13 +361,13 @@ function ArenaBuilder.build()
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
 		pos = Vector3.new(pos.X, terrainHeight(pos.X, pos.Z) - 1, pos.Z)
 		local kind = if i % 2 == 0 then "pinheiro" else "arvore"
-		if sceneryId(kind) > 0 then
+		if hasScenery(kind) then
 			local h = rng:NextNumber(24, 34)
 			local w = if kind == "pinheiro" then h * 0.72 else h * 0.88
 			spriteProp(arena, kind, pos, w, h, w * 0.4)
-		elseif sceneryId("arvore") > 0 or sceneryId("pinheiro") > 0 then
+		elseif hasScenery("arvore") or hasScenery("pinheiro") then
 			-- Only one tree sprite uploaded: use it for the whole ring.
-			local only = if sceneryId("arvore") > 0 then "arvore" else "pinheiro"
+			local only = if hasScenery("arvore") then "arvore" else "pinheiro"
 			local h = rng:NextNumber(24, 34)
 			spriteProp(arena, only, pos, h * 0.85, h, h * 0.36)
 		else
@@ -343,7 +378,7 @@ function ArenaBuilder.build()
 		local angle = (i / 48) * math.pi * 2 + 0.05
 		local dist = radius + 7
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("arbusto") > 0 then
+		if hasScenery("arbusto") then
 			local w = rng:NextNumber(9, 13)
 			spriteProp(arena, "arbusto", pos, w, w * 0.78, w * 0.4)
 		else
@@ -358,7 +393,7 @@ function ArenaBuilder.build()
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(radius * 0.78, radius * 0.92)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("arvore") > 0 then
+		if hasScenery("arvore") then
 			local h = rng:NextNumber(17, 23)
 			spriteProp(arena, "arvore", pos, h * 0.88, h, h * 0.38)
 		else
@@ -373,7 +408,7 @@ function ArenaBuilder.build()
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(radius * 0.62, radius - 8)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("arbusto") > 0 then
+		if hasScenery("arbusto") then
 			local w = rng:NextNumber(6.5, 10)
 			spriteProp(arena, "arbusto", pos, w, w * 0.78, w * 0.4)
 		else
@@ -386,7 +421,7 @@ function ArenaBuilder.build()
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(radius * 0.5, radius - 10)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("pedra") > 0 then
+		if hasScenery("pedra") then
 			local w = rng:NextNumber(4.5, 7.5)
 			spriteProp(arena, "pedra", pos, w, w * 0.8, w * 0.42)
 		else
@@ -408,7 +443,7 @@ function ArenaBuilder.build()
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(radius * 0.55, radius - 16)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("flores") > 0 then
+		if hasScenery("flores") then
 			local w = rng:NextNumber(10, 15)
 			spriteProp(arena, "flores", pos, w, w * 0.78, 0)
 		else
@@ -421,7 +456,7 @@ function ArenaBuilder.build()
 		local angle = rng:NextNumber(0, math.pi * 2)
 		local dist = rng:NextNumber(Config.SafeZoneRadius + 14, radius - 12)
 		local pos = Vector3.new(math.cos(angle) * dist, 0, math.sin(angle) * dist)
-		if sceneryId("flores") > 0 then
+		if hasScenery("flores") then
 			local w = rng:NextNumber(4.5, 6.5)
 			spriteProp(arena, "flores", pos, w, w * 0.78, 0)
 		else
