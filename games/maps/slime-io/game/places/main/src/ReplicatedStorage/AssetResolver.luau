@@ -7,15 +7,26 @@
 -- character invisible (2026-12-27 phone test).
 --
 -- resolve(id, callback): async, cached per id, callback(textureOrNil)
--- fires exactly once. Resolution = GetObjects the decal, read its
--- .Texture, then PreloadAsync to prove the texture actually loads
--- (moderation-pending or broken assets fail here). The raw id is also
--- tried as a candidate in case an id already IS an image asset.
--- Anything unresolved after ~10s reports nil, and callers MUST keep
--- their visible fallback (blob / emoji / Part prop) in that case:
--- never hide the fallback for an image that has not loaded.
+-- fires exactly once. Resolution order:
+--   1. MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset)
+--      -> IconImageAssetId, the underlying image id of the decal.
+--   2. Server only: InsertService:LoadAsset(id), read Decal.Texture
+--      from the loaded descendants.
+--   3. game:GetObjects("rbxassetid://"..id), read Decal.Texture
+--      (last resort; this alone failed for EVERY decal, including
+--      approved ones with visible thumbnails, 2026-12-27 console).
+--   4. The raw id itself, in case it already IS an image asset.
+-- Each candidate must pass ContentProvider:PreloadAsync with
+-- AssetFetchStatus.Success before it is handed out (moderation-pending
+-- or broken assets fail there). Anything unresolved after ~10s reports
+-- nil, and callers MUST keep their visible fallback (blob / emoji /
+-- Part prop) in that case: never hide the fallback for an image that
+-- has not loaded. The failure warn names every stage that was tried
+-- and why it failed, so a console screenshot is diagnostic.
 
 local ContentProvider = game:GetService("ContentProvider")
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
 
 local AssetResolver = {}
 
@@ -37,77 +48,127 @@ local function finish(entry, texture)
 	end
 end
 
--- Preload one candidate content id; returns true only on Success.
--- Races the shared deadline so a hung preload cannot stall forever.
-local function preloadOk(contentId: string, deadline: number): boolean
+-- Run a yielding call in a thread, racing the shared deadline.
+-- Returns ok, resultOrError; ok=false with result="timeout" on deadline.
+local function callWithDeadline(deadline: number, fn: () -> any): (boolean, any)
 	local done = false
-	local success = false
+	local ok = false
+	local result = nil
 	task.spawn(function()
-		local ok = pcall(function()
-			ContentProvider:PreloadAsync({ contentId }, function(_, status)
-				if status == Enum.AssetFetchStatus.Success then
-					success = true
-				end
-			end)
-		end)
-		if not ok then
-			success = false
-		end
+		ok, result = pcall(fn)
 		done = true
 	end)
 	while not done and os.clock() < deadline do
 		task.wait(0.05)
 	end
-	return done and success
+	if not done then
+		return false, "timeout"
+	end
+	return ok, result
+end
+
+-- Preload one candidate content id. Returns true only on
+-- AssetFetchStatus.Success; second return describes the failure.
+local function preloadOk(contentId: string, deadline: number): (boolean, string?)
+	local status: Enum.AssetFetchStatus? = nil
+	local ok, err = callWithDeadline(deadline, function()
+		ContentProvider:PreloadAsync({ contentId }, function(_, fetchStatus)
+			status = fetchStatus
+		end)
+	end)
+	if not ok then
+		return false, "preload error: " .. tostring(err)
+	end
+	if status == Enum.AssetFetchStatus.Success then
+		return true, nil
+	end
+	return false, "preload status " .. tostring(status)
 end
 
 local function runResolve(id: number, entry)
 	local deadline = os.clock() + TIMEOUT
+	-- { texture = string, source = string } in priority order.
 	local candidates = {}
+	local seen = {}
+	local notes = {}
 
-	-- Decal -> underlying texture id.
-	local objects = nil
-	local gotObjects = false
-	task.spawn(function()
-		local ok, result = pcall(function()
-			return game:GetObjects("rbxassetid://" .. id)
-		end)
-		if ok then
-			objects = result
+	local function addCandidate(texture: string?, source: string)
+		if type(texture) == "string" and texture ~= "" and not seen[texture] then
+			seen[texture] = true
+			table.insert(candidates, { texture = texture, source = source })
 		end
-		gotObjects = true
-	end)
-	while not gotObjects and os.clock() < deadline do
-		task.wait(0.05)
 	end
-	if objects then
-		for _, object in objects do
-			local texture = nil
-			if object:IsA("Decal") or object:IsA("Texture") then
-				texture = object.Texture
+
+	-- 1. MarketplaceService product info: IconImageAssetId is the
+	-- underlying image asset of a decal.
+	local infoOk, info = callWithDeadline(deadline, function()
+		return MarketplaceService:GetProductInfo(id, Enum.InfoType.Asset)
+	end)
+	if infoOk and type(info) == "table" then
+		local iconId = tonumber(info.IconImageAssetId) or 0
+		if iconId > 0 then
+			addCandidate("rbxassetid://" .. iconId, "productinfo icon " .. iconId)
+		else
+			table.insert(notes, "productinfo: no IconImageAssetId")
+		end
+	else
+		table.insert(notes, "productinfo error: " .. tostring(info))
+	end
+
+	-- 2. Server only: InsertService:LoadAsset, find Decal.Texture.
+	if RunService:IsServer() then
+		local loadOk, model = callWithDeadline(deadline, function()
+			return game:GetService("InsertService"):LoadAsset(id)
+		end)
+		if loadOk and model then
+			for _, descendant in model:GetDescendants() do
+				if descendant:IsA("Decal") or descendant:IsA("Texture") then
+					addCandidate(descendant.Texture, "insertservice decal")
+				end
 			end
-			if type(texture) == "string" and texture ~= "" then
-				table.insert(candidates, texture)
+			model:Destroy()
+			if #candidates == 0 then
+				table.insert(notes, "insertservice: no Decal.Texture found")
+			end
+		else
+			table.insert(notes, "insertservice error: " .. tostring(model))
+		end
+	end
+
+	-- 3. GetObjects, last resort (failed for every decal on
+	-- 2026-12-27, kept only in case it works for some asset kinds).
+	local objectsOk, objects = callWithDeadline(deadline, function()
+		return game:GetObjects("rbxassetid://" .. id)
+	end)
+	if objectsOk and type(objects) == "table" then
+		for _, object in objects do
+			if object:IsA("Decal") or object:IsA("Texture") then
+				addCandidate(object.Texture, "getobjects decal")
 			end
 			object:Destroy()
 		end
+	else
+		table.insert(notes, "getobjects error: " .. tostring(objects))
 	end
 
-	-- Fallback candidate: the id itself, in case it is already an
-	-- image asset id rather than a decal wrapper.
-	table.insert(candidates, "rbxassetid://" .. id)
+	-- 4. The raw id itself, in case it is already an image asset.
+	addCandidate("rbxassetid://" .. id, "raw id")
 
 	for _, candidate in candidates do
 		if os.clock() >= deadline then
+			table.insert(notes, candidate.source .. ": skipped, deadline")
 			break
 		end
-		if preloadOk(candidate, deadline) then
-			finish(entry, candidate)
+		local loaded, why = preloadOk(candidate.texture, deadline)
+		if loaded then
+			finish(entry, candidate.texture)
 			return
 		end
+		table.insert(notes, candidate.source .. " (" .. candidate.texture .. "): " .. tostring(why))
 	end
 	warn(string.format(
-		"Slime.io asset %d did not resolve/load (decal pending moderation?); keeping visible fallback", id))
+		"Slime.io asset %d did not resolve/load; keeping visible fallback. Stages: %s",
+		id, table.concat(notes, " | ")))
 	finish(entry, nil)
 end
 

@@ -294,9 +294,15 @@ local function buildTerrain(): boolean
 				end
 			end
 		end
-		local region = Region3int16.new(
-			Vector3int16.new(-half / 4 + stripStart - 1, minY / 4, -half / 4),
-			Vector3int16.new(-half / 4 + stripEnd, maxY / 4, half / 4))
+		-- WriteVoxelChannels takes a Region3 in STUDS (not
+		-- Region3int16 cells; passing int16 made every strip throw
+		-- "Argument 1 must be a Region3", 2026-12-27 console).
+		-- Bounds match the arrays exactly: x columns stripStart..
+		-- stripEnd (centers -half + (ix - 0.5) * 4), y minY..maxY,
+		-- z -half..half, resolution 4.
+		local region = Region3.new(
+			Vector3.new(-half + (stripStart - 1) * 4, minY, -half),
+			Vector3.new(-half + stripEnd * 4, maxY, half))
 		local ok, err = pcall(function()
 			terrain:WriteVoxelChannels(region, 4, {
 				SolidOccupancy = solid,
