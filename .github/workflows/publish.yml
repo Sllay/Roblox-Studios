@@ -81,4 +81,6 @@ jobs:
           TARGET_GAME: ${{ inputs.game }}
           TARGET_PLACE: ${{ inputs.place }}
           TARGET_ENV: ${{ inputs.environment }}
-        run: python tools/deploy.py publish --game "$TARGET_GAME" --place "$TARGET_PLACE" --environment "$TARGET_ENV" --execute
+        # Job only runs when confirm_publish and confirm_full_place_replacement
+        # are both true, so pass the explicit full-replacement confirmation.
+        run: python tools/deploy.py publish --game "$TARGET_GAME" --place "$TARGET_PLACE" --environment "$TARGET_ENV" --execute --confirm-full-replacement
