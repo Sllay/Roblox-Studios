@@ -23,7 +23,7 @@
         ],
         "Material": "Grass",
         "Transparency": 0.35,
-        "CanCollide": false
+        "CanCollide": true
       }
     },
     {
@@ -43,7 +43,7 @@
         ],
         "Neutral": true,
         "Transparency": 1,
-        "CanCollide": false
+        "CanCollide": true
       }
     }
   ]

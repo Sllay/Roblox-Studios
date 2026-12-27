@@ -9,10 +9,14 @@ local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
-local Config = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Config"))
-local remotes = ReplicatedStorage:WaitForChild("Game"):WaitForChild("Remotes")
-local inputRemote = remotes:WaitForChild("Input")
-local stateRemote = remotes:WaitForChild("State")
+local gameFolder = ReplicatedStorage:WaitForChild("Game", 30)
+assert(gameFolder, "Slime.io: ReplicatedStorage.Game missing")
+local Config = require(gameFolder:WaitForChild("Config", 30))
+local remotes = gameFolder:WaitForChild("Remotes", 30)
+assert(remotes, "Slime.io: Remotes missing (server did not start)")
+local inputRemote = remotes:WaitForChild("Input", 30)
+local stateRemote = remotes:WaitForChild("State", 30)
+assert(inputRemote and stateRemote, "Slime.io: Input/State remotes missing")
 
 local camera = workspace.CurrentCamera
 camera.CameraType = Enum.CameraType.Scriptable
@@ -88,6 +92,8 @@ label(lobby, "Coma frutas, cresça e devore os menores!", UDim2.new(1, 0, 0, 30)
 local lobbyTitle = label(lobby, "Título: Broto", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, 108), 20, Color3.fromRGB(255, 225, 130))
 local playButton = button(lobby, "▶  JOGAR", UDim2.new(0, 280, 0, 68), UDim2.new(0.5, -140, 0, 148), Color3.fromRGB(64, 190, 90))
 label(lobby, "Skins", UDim2.new(1, 0, 0, 28), UDim2.new(0, 0, 0, 228), 22)
+local refreshLobby -- forward declaration, assigned below
+local lobbyFeedback = label(lobby, "", UDim2.new(1, -24, 0, 28), UDim2.new(0, 12, 1, -64), 17, Color3.fromRGB(255, 230, 140))
 local skinRow = Instance.new("Frame")
 skinRow.Size = UDim2.new(1, -24, 0, 92)
 skinRow.Position = UDim2.new(0, 12, 0, 260)
@@ -108,13 +114,20 @@ for _, skin in Config.Skins do
 	local caption = label(holder, skin.name, UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, 56), 11)
 	caption.TextWrapped = true
 	skinButtons[skin.id] = { button = b, caption = caption, skin = skin }
-	b.MouseButton1Click:Connect(function()
+	b.Activated:Connect(function()
+		if profile.ownedSkins[skin.id] then
+			profile.skinId = skin.id
+			refreshLobby()
+			lobbyFeedback.Text = "Skin equipada: " .. skin.name
+		else
+			lobbyFeedback.Text = skin.name .. " — R$ " .. skin.priceRobux
+		end
 		inputRemote:FireServer("SelectSkin", skin.id)
 	end)
 end
 label(lobby, "Mouse/toque: mover • Espaço: dividir • W: ejetar", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -34), 15)
 
-local function refreshLobby()
+refreshLobby = function()
 	lobbyTitle.Text = string.format("Título: %s  •  Recorde: %d", profile.title, profile.bestMass)
 	for id, entry in skinButtons do
 		local owned = profile.ownedSkins[id] == true
@@ -152,10 +165,10 @@ local splitButton = button(hud, "DIVIDIR", UDim2.new(0, 118, 0, 118), UDim2.new(
 splitButton.TextSize = 20
 local ejectButton = button(hud, "EJETAR", UDim2.new(0, 86, 0, 86), UDim2.new(1, -244, 1, -118), Color3.fromRGB(245, 170, 60))
 ejectButton.TextSize = 17
-splitButton.MouseButton1Click:Connect(function()
+splitButton.Activated:Connect(function()
 	inputRemote:FireServer("Split")
 end)
-ejectButton.MouseButton1Click:Connect(function()
+ejectButton.Activated:Connect(function()
 	inputRemote:FireServer("Eject")
 end)
 
@@ -168,15 +181,23 @@ deathInfo.TextWrapped = true
 local reviveButton = button(death, "Reviver gigante", UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 146), Color3.fromRGB(235, 175, 45))
 local respawnButton = button(death, "Renascer do zero (grátis)", UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 218), Color3.fromRGB(64, 190, 90))
 respawnButton.TextSize = 21
-reviveButton.MouseButton1Click:Connect(function()
+reviveButton.Activated:Connect(function()
 	inputRemote:FireServer("RespawnPaid")
 end)
-respawnButton.MouseButton1Click:Connect(function()
+respawnButton.Activated:Connect(function()
 	inputRemote:FireServer("RespawnFree")
 end)
 
-playButton.MouseButton1Click:Connect(function()
+playButton.Activated:Connect(function()
+	playButton.Text = "⏳ Entrando..."
+	lobbyFeedback.Text = ""
 	inputRemote:FireServer("Play")
+	task.delay(2.5, function()
+		if not playing then
+			playButton.Text = "▶  JOGAR"
+			lobbyFeedback.Text = "Sem resposta do servidor, toca de novo!"
+		end
+	end)
 end)
 
 -- Rendering slimes/fruits ---------------------------------------------------
@@ -468,6 +489,7 @@ stateRemote.OnClientEvent:Connect(function(kind, data)
 		refreshLobby()
 	elseif kind == "Spawned" then
 		playing = true
+		playButton.Text = "▶  JOGAR"
 		lobby.Visible = false
 		death.Visible = false
 		hud.Visible = true
@@ -531,6 +553,9 @@ stateRemote.OnClientEvent:Connect(function(kind, data)
 		eventLabel.Text = "🏅 Novo título: " .. tostring(data.title)
 	elseif kind == "Event" and type(data) == "table" then
 		eventLabel.Text = tostring(data.text or "")
+		if not playing then
+			lobbyFeedback.Text = tostring(data.text or "")
+		end
 		eventLabel.TextTransparency = 0
 		if eventTween then
 			eventTween:Cancel()

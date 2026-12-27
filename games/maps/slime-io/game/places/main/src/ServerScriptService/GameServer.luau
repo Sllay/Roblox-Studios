@@ -293,6 +293,75 @@ local function runEvent()
 	end
 end
 
+-- The avatar is unused (the slime is the character). Park it anchored,
+-- invisible and unkillable far from the arena so it can never fall into
+-- the void and death-loop behind the lobby.
+local function hideCharacter(player: Player)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		root.Anchored = true
+		root.CFrame = CFrame.new(0, 120, Config.ArenaRadius + 160)
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.BreakJointsOnDeath = false
+		humanoid.MaxHealth = 100000
+		humanoid.Health = 100000
+		humanoid.WalkSpeed = 0
+		humanoid.JumpPower = 0
+		humanoid.PlatformStand = true
+	end
+	for _, descendant in character:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.Transparency = 1
+			descendant.CanCollide = false
+			descendant.Anchored = true
+		elseif descendant:IsA("Decal") then
+			descendant.Transparency = 1
+		end
+	end
+end
+
+-- Idempotent per-player setup. Called from PlayerAdded, from start()
+-- for players who joined before start() ran (arena build at boot), and
+-- from the input handler as a last-resort guard.
+local function ensureState(player: Player): PlayerState
+	local existing = states[player]
+	if existing then
+		return existing
+	end
+	local state: PlayerState = {
+		player = player,
+		alive = false,
+		cells = {},
+		direction = Vector2.zero,
+		skinId = "azul",
+		ownedSkins = {},
+		bestMass = 0,
+		title = "Broto",
+		deathMass = 0,
+		paidRevivesUsed = 0,
+		pendingPaidRevive = false,
+		lastSplitAt = 0,
+		lastEjectAt = 0,
+		safeSince = 0,
+	}
+	states[player] = state
+	loadProfile(state)
+	player.CharacterAdded:Connect(function()
+		hideCharacter(player)
+	end)
+	if player.Character then
+		hideCharacter(player)
+	end
+	sendProfile(state)
+	return state
+end
+
 -- Input -------------------------------------------------------------------
 local function doSplit(state: PlayerState)
 	if not state.alive or os.clock() - state.lastSplitAt < 0.35 then
@@ -365,10 +434,13 @@ local function doEject(state: PlayerState)
 end
 
 inputRemote.OnServerEvent:Connect(function(player, action, data)
-	local state = states[player]
-	if not state or type(action) ~= "string" then
+	if type(action) ~= "string" then
 		return
 	end
+	-- Never drop input because PlayerAdded was missed (e.g. the player
+	-- joined while the arena was still building at boot): create the
+	-- state on demand instead of silently ignoring Play/skin taps.
+	local state = ensureState(player)
 	if action == "Direction" and type(data) == "table" then
 		local x = math.clamp(tonumber(data.x) or 0, -1, 1)
 		local y = math.clamp(tonumber(data.y) or 0, -1, 1)
@@ -377,6 +449,8 @@ inputRemote.OnServerEvent:Connect(function(player, action, data)
 	elseif action == "Play" then
 		if not state.alive then
 			spawnPlayer(state, Config.StartMass)
+		else
+			stateRemote:FireClient(player, "Spawned", { mass = math.floor(totalMass(state)) })
 		end
 	elseif action == "Split" then
 		doSplit(state)
@@ -385,6 +459,8 @@ inputRemote.OnServerEvent:Connect(function(player, action, data)
 	elseif action == "RespawnFree" then
 		if not state.alive then
 			spawnPlayer(state, Config.StartMass)
+		else
+			stateRemote:FireClient(player, "Spawned", { mass = math.floor(totalMass(state)) })
 		end
 	elseif action == "RespawnPaid" then
 		-- Revive at death size, max 3 per match session, server-tracked.
@@ -656,64 +732,23 @@ local function broadcastLeaderboard()
 	end
 end
 
-local function hideCharacter(player: Player)
-	local character = player.Character
-	if not character then
-		return
-	end
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.WalkSpeed = 0
-		humanoid.JumpPower = 0
-	end
-	for _, descendant in character:GetDescendants() do
-		if descendant:IsA("BasePart") then
-			descendant.Transparency = 1
-			descendant.CanCollide = false
-			descendant.Anchored = true
-		elseif descendant:IsA("Decal") then
-			descendant.Transparency = 1
-		end
-	end
-	local root = character:FindFirstChild("HumanoidRootPart")
-	if root and root:IsA("BasePart") then
-		root.CFrame = CFrame.new(0, 120, Config.ArenaRadius + 160)
-	end
-end
-
 function GameServer.start()
+	-- No avatar gameplay: don't spawn characters at all. Anyone who
+	-- already has one (joined during boot) gets it parked by
+	-- hideCharacter via ensureState.
+	Players.CharacterAutoLoads = false
 	for _ = 1, Config.FruitTargetCount do
 		spawnFruit(pickFruitDef())
 	end
 
-	Players.PlayerAdded:Connect(function(player)
-		local state: PlayerState = {
-			player = player,
-			alive = false,
-			cells = {},
-			direction = Vector2.zero,
-			skinId = "azul",
-			ownedSkins = {},
-			bestMass = 0,
-			title = "Broto",
-			deathMass = 0,
-			paidRevivesUsed = 0,
-			pendingPaidRevive = false,
-			lastSplitAt = 0,
-			lastEjectAt = 0,
-			safeSince = 0,
-		}
-		states[player] = state
-		loadProfile(state)
-		player.CharacterAdded:Connect(function()
-			task.wait(0.2)
-			hideCharacter(player)
-		end)
-		if player.Character then
-			hideCharacter(player)
-		end
-		sendProfile(state)
-	end)
+	Players.PlayerAdded:Connect(ensureState)
+	-- Players who joined before start() ran (e.g. while ArenaBuilder
+	-- was generating terrain) never fire PlayerAdded again: set them
+	-- up now, otherwise their Play/skin taps are silently dropped and
+	-- their avatar death-loops behind the lobby.
+	for _, player in Players:GetPlayers() do
+		ensureState(player)
+	end
 
 	Players.PlayerRemoving:Connect(function(player)
 		local state = states[player]
