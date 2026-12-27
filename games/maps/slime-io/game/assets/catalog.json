@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "slime-walk-sheet",
+      "name": "Slime walk sheet 8 direcoes",
+      "source": "arte propria do projeto",
+      "path": "game/assets/slime/slime-walk-8direcoes-sheet.png",
+      "reviewStatus": "own_art",
+      "securityStatus": "not_applicable",
+      "importStatus": "not_imported",
+      "note": "Upload as decal, id goes to Config.Assets.WalkSheetId"
+    },
+    {
+      "id": "slime-idle-sheet",
+      "name": "Slime idle sheet 8 direcoes",
+      "source": "arte propria do projeto",
+      "path": "game/assets/slime/slime-idle-8direcoes-sheet.png",
+      "reviewStatus": "own_art",
+      "securityStatus": "not_applicable",
+      "importStatus": "not_imported",
+      "note": "Upload as decal, id goes to Config.Assets.IdleSheetId"
+    },
+    {
+      "id": "slime-jump-sheet",
+      "name": "Slime jump sheet 8 direcoes",
+      "source": "arte propria do projeto",
+      "path": "game/assets/slime/slime-jump-8direcoes-sheet.png",
+      "reviewStatus": "own_art",
+      "securityStatus": "not_applicable",
+      "importStatus": "not_imported",
+      "note": "Upload as decal, id goes to Config.Assets.JumpSheetId"
+    },
+    {
+      "id": "fruit-sprites",
+      "name": "Frutas sprite (morango, laranja, uva, melancia, fruta-dourada)",
+      "source": "arte propria do projeto",
+      "path": "game/assets/fruits/",
+      "reviewStatus": "own_art",
+      "securityStatus": "not_applicable",
+      "importStatus": "not_imported",
+      "note": "Upload each PNG as decal, ids go to Config.Assets.FruitSpriteIds"
+    },
+    {
+      "id": "yasu-tree-pack",
+      "name": "Yasu's Stylized Tree Pack",
+      "source": "Roblox Creator Store",
+      "sourceUrl": "https://create.roblox.com/store/asset/79689531752352/Yasus-Stylized-Tree-Pack",
+      "reviewStatus": "user_selected",
+      "securityStatus": "audit_incomplete_policy_rejected",
+      "importStatus": "not_imported",
+      "note": "NOT reused: whole pack rejected by policy in mapa-principal catalog; only Tree_01 was staging-verified inside that Place via Safe Import. Clearing trees are stylized Parts built in code (ArenaBuilder)."
+    }
+  ]
+}

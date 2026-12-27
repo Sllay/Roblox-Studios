@@ -1,0 +1,2624 @@
+{
+  "loadedVersion": 2,
+  "placeId": "85688010648427",
+  "records": {
+    "environment:lighting": {
+      "ambient": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "brightness": 1,
+      "clockTime": 14,
+      "diffuse": 0,
+      "exposure": 0,
+      "fogColor": [
+        0.75,
+        0.75,
+        0.75
+      ],
+      "fogEnd": 100000,
+      "fogStart": 0,
+      "globalShadows": false,
+      "outdoorAmbient": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "specular": 0,
+      "style": "Soft"
+    },
+    "environment:workspace": {
+      "StreamingEnabled": true,
+      "StreamingMinRadius": 64,
+      "StreamingTargetRadius": 256,
+      "fallenPartsDestroyHeight": -500,
+      "globalWind": [
+        0,
+        0,
+        0
+      ],
+      "gravity": 196.1999969482422
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CharacterControls\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CharacterControls",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CharacterControls",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1402,
+        "sourceHash": "0lM3drmxd6yYYM5pt91KmpzX3nfUP2DvEJDxX82I2bw="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CharacterProfile\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CharacterProfile",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CharacterProfile",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 8224,
+        "sourceHash": "tAr2FWYN886ENWHZCSEsSXDoBtJzWDbqo3bA+et0pbI="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Config\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Config",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Config",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 76,
+        "sourceHash": "mFxnpkxErUOXA700vSAWU5lFP5reH7xRhlC9oICaynw="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ExplorationPolicy\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ExplorationPolicy",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ExplorationPolicy",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3360,
+        "sourceHash": "KBpZ6F3lauR6S/SJWSSWFPXRm/fkY5WcUyh/VK7FyVg="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ExplorationProfile\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ExplorationProfile",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ExplorationProfile",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 863,
+        "sourceHash": "tvMkVKV8Rzi1dT1n0DfkZAZmg9E4B7OZUVlgdr8Hj68="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"FootstepProfile\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "FootstepProfile",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "FootstepProfile",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 670,
+        "sourceHash": "BHxIcAEJmnrKOa3/uQPoiIAuSpdeBigib4QhiOdbsv4="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"SurvivalPolicy\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "SurvivalPolicy",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "SurvivalPolicy",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3157,
+        "sourceHash": "JeumDmSmlnBFqsyCZQLRoLraggDPA9Lb9kwPd8eEMxU="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"WorldCoordinates\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "WorldCoordinates",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "WorldCoordinates",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1085,
+        "sourceHash": "Y02gpE+5Au/4XcPncniv6NmZGGB8Q6DUVwquyrCJN9s="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"WorldManifest\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "WorldManifest",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "WorldManifest",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 925,
+        "sourceHash": "GlvX26Aw8wSg/ygAqQc+FEmCYNZkWVDbthOZDUC0tyY="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"Game\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 9,
+      "class": "Folder",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "Game",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "Game",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"PlatformShared\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CharacterMotionCore\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CharacterMotionCore",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "PlatformShared",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CharacterMotionCore",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 7407,
+        "sourceHash": "z1y3dJHlmXw4gKvN/ieAt7arThzIXcjzR+dQgBOSKfk="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"PlatformShared\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"FixedBlockyRig\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "FixedBlockyRig",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "PlatformShared",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "FixedBlockyRig",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 6345,
+        "sourceHash": "S7yshowuUqMqJOxl88X30kTNMIcPDjCWgrntRPMjss8="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"PlatformShared\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"RegionalRuntimeCore\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "RegionalRuntimeCore",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "PlatformShared",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "RegionalRuntimeCore",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 10321,
+        "sourceHash": "guoOQqHp5RUgSrA0UaCCdl1b3NB1XYwOS6tDz3yUloE="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"PlatformShared\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Version\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Version",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "PlatformShared",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Version",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 66,
+        "sourceHash": "tW54IwmRyMCdSL7Olodawb3exkx3w3n4G9I95IsRx/Q="
+      },
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ReplicatedStorage\",[{\"class\":\"Folder\",\"name\":\"PlatformShared\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 4,
+      "class": "Folder",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "PlatformShared",
+      "path": [
+        {
+          "class": "Folder",
+          "name": "PlatformShared",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "ReplicatedStorage",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"CharacterController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CharacterController",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "CharacterController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3984,
+        "sourceHash": "cSKXm56GYDrnd8prwxC2o7ERWni+e8JmAQCH/1jvqVE="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"ExplorationLab\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ExplorationLab",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "ExplorationLab",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 787,
+        "sourceHash": "Uah2d2AZdndVwuSdne3nVyzcEICgiJbAHKM3lnfwQzM="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"L1Preview\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "L1Preview",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "L1Preview",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 93920,
+        "sourceHash": "G2SKNkJZE9+kyK7Nxl5BkKugjhBgoU0MgDWb3Ui6a/A="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"MotionServer\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "MotionServer",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "MotionServer",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 14790,
+        "sourceHash": "h9vS7Gc6aay1CErZLD9l59R/qU3Z6O1NurKtqcD8SZs="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"RegionRuntime\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "RegionRuntime",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "RegionRuntime",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2524,
+        "sourceHash": "W3f3PwCcyALRlfKEQQkDjwwXTUYylGtL3EI6M0CiFyE="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"RuntimeProfile\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "RuntimeProfile",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "RuntimeProfile",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1037,
+        "sourceHash": "1NTO8N6cZYy0UXQiwuf3Ci4Vm5+kF3hTrt+xUBzUV7Y="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"ModuleScript\",\"name\":\"RuntimeService\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "RuntimeService",
+      "path": [
+        {
+          "class": "ModuleScript",
+          "name": "RuntimeService",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 12323,
+        "sourceHash": "7ZTtsjjHC2Eod+ga7k3BJvoZ12U7xMxd+gSts+Y6HLM="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"ServerScriptService\",[{\"class\":\"Script\",\"name\":\"Boot\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "Script",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Boot",
+      "path": [
+        {
+          "class": "Script",
+          "name": "Boot",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 815,
+        "sourceHash": "rwnfc4oo9WjDY85dlF5Quj9FHrqPpy9UxKcQDr7o5YA="
+      },
+      "service": "ServerScriptService",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterCharacterScripts\",\"name\":\"StarterCharacterScripts\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "StarterCharacterScripts",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "StarterCharacterScripts",
+      "path": [
+        {
+          "class": "StarterCharacterScripts",
+          "name": "StarterCharacterScripts",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"CameraFeedback\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraFeedback",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "CameraFeedback",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 1526,
+        "sourceHash": "yeLfk2o73tjXMJRzesGMtoMIcNVjV7XNGErv8kl0wXk="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"ClientBoot\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ClientBoot",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "ClientBoot",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 57,
+        "sourceHash": "mjxEMgyTlMmyOq1GI0McjQECzaIktbCKDYYPcXTGmnU="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"ExplorationClient\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ExplorationClient",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "ExplorationClient",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 5237,
+        "sourceHash": "Lw2PMkv0CA+4td3to97fNHgFkd3FnRDcMugRT3NcGAg="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"MotionClient\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "MotionClient",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "MotionClient",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 12782,
+        "sourceHash": "/BCHIqa9Bq08GxTxHwMxiTN9L5a88nQpOKLXObGQKrI="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"PlayerScriptsLoader\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "PlayerScriptsLoader",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "PlayerScriptsLoader",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 193,
+        "sourceHash": "dONm7KWPNMgaQFZMRrVatpLDX3qIT1MnIBGbcFYG7cA="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"RbxCharacterSounds\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"AtomicBinding\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "AtomicBinding",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "RbxCharacterSounds",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "AtomicBinding",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 7469,
+        "sourceHash": "xgTUtCd4zn/liBLiiAWWECwAR0ytuqNSZPZdXIl1iOg="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"LocalScript\",\"name\":\"RbxCharacterSounds\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 1,
+      "class": "LocalScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "RbxCharacterSounds",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "LocalScript",
+          "name": "RbxCharacterSounds",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "enabled": true,
+        "runContext": "Legacy",
+        "sourceBytes": 13029,
+        "sourceHash": "14vwjF7fPzymPlWubd5pwzSRpxXIvvFPtHITXbchOIc="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"Folder\",\"name\":\"CommonUtils\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraWrapper\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraWrapper",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "Folder",
+          "name": "CommonUtils",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraWrapper",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2917,
+        "sourceHash": "2ZOmccK9x0+sR7tmEdfWpBNkHaoUzPJNEYR8TFTghYA="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"Folder\",\"name\":\"CommonUtils\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CharacterUtil\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CharacterUtil",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "Folder",
+          "name": "CommonUtils",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CharacterUtil",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 5367,
+        "sourceHash": "dWs5Kc5QWJ8k9GsoNBMkmDlWZGR24EY+acmE2B+at4c="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"Folder\",\"name\":\"CommonUtils\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ConnectionUtil\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ConnectionUtil",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "Folder",
+          "name": "CommonUtils",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ConnectionUtil",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1804,
+        "sourceHash": "DT+1GOC6WkPlvdjevSlC3qbd1Eql8wSS4vIyCZybDT4="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"Folder\",\"name\":\"CommonUtils\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"FlagUtil\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "FlagUtil",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "Folder",
+          "name": "CommonUtils",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "FlagUtil",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 545,
+        "sourceHash": "krpPHTOMgqrp2gthqzpjTXAmpsq1Z3FdpjFHsnsD4S4="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"Folder\",\"name\":\"CommonUtils\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 4,
+      "class": "Folder",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "CommonUtils",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "Folder",
+          "name": "CommonUtils",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"BaseCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "BaseCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "BaseCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 24180,
+        "sourceHash": "GiA1PC37B2A9w/8uXgocJ4QauP0knWr/7Wa4Qf6kfN8="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"BaseOcclusion\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "BaseOcclusion",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "BaseOcclusion",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1408,
+        "sourceHash": "PR36GYOcDOEPkjdpZu892JzkpIAhRUtb1l/H4o0TnFo="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraInput\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraInput",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraInput",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 17552,
+        "sourceHash": "thcCzFvjufLe7oMNOpSYktPmUXXujfTqI5BW4blO8dc="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraToggleStateController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraToggleStateController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraToggleStateController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2487,
+        "sourceHash": "UjkPtqEQUBcHuMsMpdWyoD1opwelficGwvEf4ZZonng="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraUI\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraUI",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraUI",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 747,
+        "sourceHash": "spnt86eDOHySeLMqGbKw84n3QrIKoLKHTf0LRAjkE+g="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraUtils\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraUtils",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraUtils",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 9012,
+        "sourceHash": "0PPpBnBtGf6gzJ7yG+VaxckLxzTpL1ZmUpZqiYbwmek="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ClassicCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ClassicCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ClassicCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 8368,
+        "sourceHash": "vRT2zsI6T2AboR3gNXzV64cvCD1A3iCX4ShDT4M6LFI="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Invisicam\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Invisicam",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Invisicam",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 22534,
+        "sourceHash": "nmTaG+6FDm85NfbuQEcZyT96OGtrcYd3pgVlLxsN9QQ="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"LegacyCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "LegacyCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "LegacyCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3858,
+        "sourceHash": "pwwmSM5Kp5UqveO8jOh0Bm/3vZAdBZPuMU6rCfbB1qw="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"MouseLockController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "MouseLockController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "MouseLockController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 7109,
+        "sourceHash": "dpvSHp93deglOF6qySiAPrGlXbEY5GFtRSplAy58Pmo="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"OrbitalCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "OrbitalCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "OrbitalCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 12814,
+        "sourceHash": "pHPK9HGiHxY0ry6oqUm+GLt5kRM34ymSfNA+C3dK23A="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Poppercam\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Poppercam",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Poppercam",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3487,
+        "sourceHash": "egIc+7ywhRMS4P4mkXw+ByEIjApy6EymUHQkcZivtLc="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"TransparencyController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "TransparencyController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "TransparencyController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 6715,
+        "sourceHash": "Xd4Bf5m9rZHGSOGbaQwqrG2vibC6PU6yezQ987Auq3E="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VRBaseCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VRBaseCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VRBaseCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 11744,
+        "sourceHash": "/cINniREsNfuzFvatX9L3Ahw2exJIdPwD07jT0cFUHk="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VRCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VRCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VRCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 18875,
+        "sourceHash": "z4/QRWCfHBKi4Y6OUh6K9dIQvEBiN4nmk9jmgfHDMqw="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VRCameraTeleportDetector\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VRCameraTeleportDetector",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VRCameraTeleportDetector",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2031,
+        "sourceHash": "TvJF7q9hOW0zNhfPBtYUb0udot0pIn5NQlajL2wjy0w="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VRVehicleCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VRVehicleCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VRVehicleCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 11145,
+        "sourceHash": "xLm6su+N0OwWskvzyykBXEpCPXCEXxXI2jSLwCaGRpA="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleCamera\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleCameraConfig\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VehicleCameraConfig",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleCamera",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleCameraConfig",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 1860,
+        "sourceHash": "JnEO2yWTTkA2hwPnKM5gIGlFpoNqPSx6XyQ+IbE5rcQ="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleCamera\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleCameraCore\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VehicleCameraCore",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleCamera",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleCameraCore",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 4678,
+        "sourceHash": "z5irKeYtpGNCDXzGfaX5aUzV5ZvohMe7AWgMaKfikvE="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleCamera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 2,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VehicleCamera",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleCamera",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 7001,
+        "sourceHash": "SHa7slnSuYV4CPnplcSSXYeSRpYvPvDbxQZVvgeN8s0="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ZoomController\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Popper\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Popper",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ZoomController",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Popper",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 13497,
+        "sourceHash": "7d9N5mAGwIdvBt5O3ppgXZNKUbMg7vhqpoQOORtMV1A="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ZoomController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 1,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ZoomController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ZoomController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 3598,
+        "sourceHash": "B7U6j9B4SWbQzDF8Arsozdf8cX1uIJu1326TE3dt05I="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"CameraModule\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 19,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "CameraModule",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "CameraModule",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 25338,
+        "sourceHash": "qBwqUlHXE246iFP5mwyaay31zGf6aC3Bb1wQjrzAnlY="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"AvatarAbilitiesInterface\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "AvatarAbilitiesInterface",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "AvatarAbilitiesInterface",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2154,
+        "sourceHash": "fhidBGg7iwdgb2Aa/Bj4FMwPBTav2iXbvWoEsCtTXcA="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"BaseCharacterController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "BaseCharacterController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "BaseCharacterController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 2040,
+        "sourceHash": "ZUuyuF+OW/xGNONrXY/w75aVLWnJ8wVchwaVpMtHxgY="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ClickToMoveController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ClickToMoveController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ClickToMoveController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 38016,
+        "sourceHash": "HOn8r1MXOnXOsjlzfgjNzaxsuHNrh2dZqqp0m3jOdDQ="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ClickToMoveDisplay\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ClickToMoveDisplay",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ClickToMoveDisplay",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 17784,
+        "sourceHash": "oHwvi2jSEAR2KNcihOpBgA6YnGLDzQrthOEJsNqIFsk="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"DynamicThumbstick\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "DynamicThumbstick",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "DynamicThumbstick",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 22216,
+        "sourceHash": "90dBQiY+49ke1ToayuyZ6+iE9Y1DCfyfGlaaCzM0hPs="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Gamepad\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Gamepad",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Gamepad",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 8635,
+        "sourceHash": "De412vJ6/7RqRpj1/kJs7G4OZAkMSdCV12zHFRZX800="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"Keyboard\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "Keyboard",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "Keyboard",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 5858,
+        "sourceHash": "PIXEYvjAO/kOkckuaCKDFS4ktXaGMZ4xWMOq2xNXW2s="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PathDisplay\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "PathDisplay",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PathDisplay",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 4010,
+        "sourceHash": "qIBy7UU2/XdORlNc4+PSnxiBXF7L0ijo8sE3blUMqG4="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"TouchJump\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "TouchJump",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "TouchJump",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 9237,
+        "sourceHash": "gtLfIO0bs9VCaXqkLWxnjpQD1aQ4wL9eH2v6q6rpMso="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"TouchThumbstick\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "TouchThumbstick",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "TouchThumbstick",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 8962,
+        "sourceHash": "lonnGHp8dpQE63KRgsXbHou5I571DT4ZcbvfsclYd6Q="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VRNavigation\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VRNavigation",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VRNavigation",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 14122,
+        "sourceHash": "W678gmB5R3zZfcPCN7Thxkb8FFOqjP4xVqyxJ6BtCiY="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"VehicleController\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "VehicleController",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "VehicleController",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 6320,
+        "sourceHash": "kzWMJoljOMD4KijhBJwQq4+wK8nNO8VmJvs/mQGcG10="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"ControlModule\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 12,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "ControlModule",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "ControlModule",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 24195,
+        "sourceHash": "gUTqpM0c15mdf/kLVj4up9l+k7UVrSCNrqldrW1TkyQ="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1},{\"class\":\"ModuleScript\",\"name\":\"PlayerModule\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 3,
+      "class": "ModuleScript",
+      "coverage": "script_hash",
+      "managedId": "",
+      "name": "PlayerModule",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        },
+        {
+          "class": "ModuleScript",
+          "name": "PlayerModule",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "sourceBytes": 793,
+        "sourceHash": "ExKaDqGuHveSMHLtMkMzPBvBkrGspZHlIDP2v+G1fVo="
+      },
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"StarterPlayer\",[{\"class\":\"StarterPlayerScripts\",\"name\":\"StarterPlayerScripts\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 7,
+      "class": "StarterPlayerScripts",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "StarterPlayerScripts",
+      "path": [
+        {
+          "class": "StarterPlayerScripts",
+          "name": "StarterPlayerScripts",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "StarterPlayer",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"Workspace\",[{\"class\":\"Camera\",\"name\":\"Camera\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "Camera",
+      "coverage": "structure",
+      "managedId": "",
+      "name": "Camera",
+      "path": [
+        {
+          "class": "Camera",
+          "name": "Camera",
+          "ordinal": 1
+        }
+      ],
+      "properties": [],
+      "service": "Workspace",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"Workspace\",[{\"class\":\"Model\",\"name\":\"StartArea\",\"ordinal\":1},{\"class\":\"Part\",\"name\":\"Floor\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "Part",
+      "coverage": "basepart",
+      "managedId": "",
+      "name": "Floor",
+      "path": [
+        {
+          "class": "Model",
+          "name": "StartArea",
+          "ordinal": 1
+        },
+        {
+          "class": "Part",
+          "name": "Floor",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "anchored": true,
+        "canCollide": true,
+        "canQuery": true,
+        "canTouch": true,
+        "castShadow": true,
+        "cframe": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "collisionGroup": "Default",
+        "color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "massless": false,
+        "material": "Plastic",
+        "materialVariant": "",
+        "reflectance": 0,
+        "shape": "Block",
+        "size": [
+          32,
+          1,
+          32
+        ],
+        "transparency": 0
+      },
+      "service": "Workspace",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"Workspace\",[{\"class\":\"Model\",\"name\":\"StartArea\",\"ordinal\":1},{\"class\":\"SpawnLocation\",\"name\":\"Spawn\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "SpawnLocation",
+      "coverage": "basepart",
+      "managedId": "",
+      "name": "Spawn",
+      "path": [
+        {
+          "class": "Model",
+          "name": "StartArea",
+          "ordinal": 1
+        },
+        {
+          "class": "SpawnLocation",
+          "name": "Spawn",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "allowTeamChangeOnTouch": false,
+        "anchored": true,
+        "canCollide": true,
+        "canQuery": true,
+        "canTouch": true,
+        "castShadow": true,
+        "cframe": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "collisionGroup": "Default",
+        "color": [
+          0.6392157077789307,
+          0.6352941393852234,
+          0.6470588445663452
+        ],
+        "duration": 10,
+        "enabled": true,
+        "massless": false,
+        "material": "Plastic",
+        "materialVariant": "",
+        "neutral": true,
+        "reflectance": 0,
+        "shape": "Block",
+        "size": [
+          6,
+          1,
+          6
+        ],
+        "transparency": 0
+      },
+      "service": "Workspace",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"Workspace\",[{\"class\":\"Model\",\"name\":\"StartArea\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 2,
+      "class": "Model",
+      "coverage": "model",
+      "managedId": "",
+      "name": "StartArea",
+      "path": [
+        {
+          "class": "Model",
+          "name": "StartArea",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "pivot": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": 1
+      },
+      "service": "Workspace",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    },
+    "path:[\"Workspace\",[{\"class\":\"Terrain\",\"name\":\"Terrain\",\"ordinal\":1}]]": {
+      "ambiguous": false,
+      "attributesHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU=",
+      "childCount": 0,
+      "class": "Terrain",
+      "coverage": "terrain_settings",
+      "managedId": "",
+      "name": "Terrain",
+      "path": [
+        {
+          "class": "Terrain",
+          "name": "Terrain",
+          "ordinal": 1
+        }
+      ],
+      "properties": {
+        "decoration": false,
+        "grassLength": 0.699999988079071,
+        "waterColor": [
+          0.05000000074505806,
+          0.33000001311302185,
+          0.36000001430511475
+        ],
+        "waterReflectance": 1,
+        "waterTransparency": 0.30000001192092896,
+        "waterWaveSize": 0.15000000596046448,
+        "waterWaveSpeed": 10
+      },
+      "service": "Workspace",
+      "tagsHash": "T1PNoYwrqgwDVLtfmj7L5e0Sq02OEbqHPC8RFhICuUU="
+    }
+  },
+  "schemaVersion": 1,
+  "services": [
+    "Workspace",
+    "ReplicatedStorage",
+    "ServerScriptService",
+    "ServerStorage",
+    "StarterPlayer",
+    "StarterGui",
+    "StarterPack",
+    "Lighting",
+    "SoundService",
+    "Teams",
+    "ReplicatedFirst"
+  ],
+  "stateDigest": "3bf92e17f844ac1bc9de398844da677c86ee8a35799642845ca44a05fe4e2c4d",
+  "total": 79,
+  "universeId": "10769712427"
+}

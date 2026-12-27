@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "slug": "slime-io",
+  "name": "Slime.io",
+  "platform": "roblox",
+  "places": [
+    {
+      "slug": "main",
+      "name": "Main",
+      "project": "game/places/main/default.project.json",
+      "fullPlaceBuildAuthoritative": true
+    }
+  ]
+}

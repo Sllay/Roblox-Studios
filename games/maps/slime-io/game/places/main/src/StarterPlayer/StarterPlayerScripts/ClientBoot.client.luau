@@ -1,0 +1,546 @@
+-- Slime.io client: fixed angled 2.5D camera, lobby/HUD/death/shop UI,
+-- pointer movement intent, sprite rendering with blob fallback.
+-- All gameplay decisions are server-side; this script only sends intent.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local Config = require(ReplicatedStorage:WaitForChild("Game"):WaitForChild("Config"))
+local remotes = ReplicatedStorage:WaitForChild("Game"):WaitForChild("Remotes")
+local inputRemote = remotes:WaitForChild("Input")
+local stateRemote = remotes:WaitForChild("State")
+
+local camera = workspace.CurrentCamera
+camera.CameraType = Enum.CameraType.Scriptable
+camera.FieldOfView = 55
+
+local profile = { title = "Broto", bestMass = 0, skinId = "azul", ownedSkins = { azul = true }, paidRevivesLeft = 3 }
+local playing = false
+local ownMass = 0
+local safeProtected = false
+local safeSecondsLeft = 0
+
+-- UI helpers --------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "SlimeIO"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function label(parent, text, size, position, textSize, color)
+	local l = Instance.new("TextLabel")
+	l.Text = text
+	l.Size = size
+	l.Position = position
+	l.BackgroundTransparency = 1
+	l.Font = Enum.Font.FredokaOne
+	l.TextSize = textSize
+	l.TextColor3 = color or Color3.fromRGB(255, 255, 255)
+	l.TextStrokeTransparency = 0.55
+	l.Parent = parent
+	return l
+end
+
+local function button(parent, text, size, position, color)
+	local b = Instance.new("TextButton")
+	b.Text = text
+	b.Size = size
+	b.Position = position
+	b.BackgroundColor3 = color
+	b.Font = Enum.Font.FredokaOne
+	b.TextSize = 26
+	b.TextColor3 = Color3.fromRGB(255, 255, 255)
+	b.TextStrokeTransparency = 0.6
+	b.AutoButtonColor = true
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 18)
+	corner.Parent = b
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Color = Color3.fromRGB(255, 255, 255)
+	stroke.Transparency = 0.35
+	stroke.Parent = b
+	b.Parent = parent
+	return b
+end
+
+local function panel(size, position)
+	local frame = Instance.new("Frame")
+	frame.Size = size
+	frame.Position = position
+	frame.BackgroundColor3 = Color3.fromRGB(28, 52, 40)
+	frame.BackgroundTransparency = 0.18
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 24)
+	corner.Parent = frame
+	frame.Parent = gui
+	return frame
+end
+
+-- Lobby -------------------------------------------------------------------
+local lobby = panel(UDim2.new(0, 460, 0, 430), UDim2.new(0.5, -230, 0.5, -215))
+label(lobby, "🫧 Slime.io", UDim2.new(1, 0, 0, 70), UDim2.new(0, 0, 0, 8), 52, Color3.fromRGB(150, 225, 255))
+label(lobby, "Coma frutas, cresça e devore os menores!", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, 78), 19)
+local lobbyTitle = label(lobby, "Título: Broto", UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, 108), 20, Color3.fromRGB(255, 225, 130))
+local playButton = button(lobby, "▶  JOGAR", UDim2.new(0, 280, 0, 68), UDim2.new(0.5, -140, 0, 148), Color3.fromRGB(64, 190, 90))
+label(lobby, "Skins", UDim2.new(1, 0, 0, 28), UDim2.new(0, 0, 0, 228), 22)
+local skinRow = Instance.new("Frame")
+skinRow.Size = UDim2.new(1, -24, 0, 92)
+skinRow.Position = UDim2.new(0, 12, 0, 260)
+skinRow.BackgroundTransparency = 1
+skinRow.Parent = lobby
+local skinLayout = Instance.new("UIGridLayout")
+skinLayout.CellSize = UDim2.new(0, 58, 0, 88)
+skinLayout.CellPadding = UDim2.new(0, 6, 0, 6)
+skinLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+skinLayout.Parent = skinRow
+local skinButtons = {}
+for _, skin in Config.Skins do
+	local holder = Instance.new("Frame")
+	holder.BackgroundTransparency = 1
+	holder.Parent = skinRow
+	local b = button(holder, "🫧", UDim2.new(0, 54, 0, 54), UDim2.new(0, 2, 0, 0), skin.color)
+	b.TextSize = 28
+	local caption = label(holder, skin.name, UDim2.new(1, 0, 0, 30), UDim2.new(0, 0, 0, 56), 11)
+	caption.TextWrapped = true
+	skinButtons[skin.id] = { button = b, caption = caption, skin = skin }
+	b.MouseButton1Click:Connect(function()
+		inputRemote:FireServer("SelectSkin", skin.id)
+	end)
+end
+label(lobby, "Mouse/toque: mover • Espaço: dividir • W: ejetar", UDim2.new(1, 0, 0, 26), UDim2.new(0, 0, 1, -34), 15)
+
+local function refreshLobby()
+	lobbyTitle.Text = string.format("Título: %s  •  Recorde: %d", profile.title, profile.bestMass)
+	for id, entry in skinButtons do
+		local owned = profile.ownedSkins[id] == true
+		local selected = profile.skinId == id
+		entry.caption.Text = if selected
+			then entry.skin.name .. " ✓"
+			elseif owned then entry.skin.name
+			else string.format("%s\nR$ %d", entry.skin.name, entry.skin.priceRobux)
+	end
+end
+
+-- HUD ---------------------------------------------------------------------
+local hud = Instance.new("Frame")
+hud.Size = UDim2.new(1, 0, 1, 0)
+hud.BackgroundTransparency = 1
+hud.Visible = false
+hud.Parent = gui
+
+local massLabel = label(hud, "Massa: 0", UDim2.new(0, 240, 0, 40), UDim2.new(0, 16, 1, -56), 26)
+massLabel.TextXAlignment = Enum.TextXAlignment.Left
+local safeLabel = label(hud, "", UDim2.new(0, 420, 0, 36), UDim2.new(0.5, -210, 0, 64), 21, Color3.fromRGB(170, 255, 190))
+local eventLabel = label(hud, "", UDim2.new(0, 640, 0, 44), UDim2.new(0.5, -320, 0, 14), 28, Color3.fromRGB(255, 230, 140))
+
+local board = panel(UDim2.new(0, 230, 0, 300), UDim2.new(1, -246, 0, 14))
+board.Parent = hud
+label(board, "🏆 Maiores", UDim2.new(1, 0, 0, 34), UDim2.new(0, 0, 0, 4), 22, Color3.fromRGB(255, 225, 130))
+local boardRows = {}
+for i = 1, 10 do
+	local row = label(board, "", UDim2.new(1, -16, 0, 24), UDim2.new(0, 8, 0, 38 + (i - 1) * 25), 17)
+	row.TextXAlignment = Enum.TextXAlignment.Left
+	boardRows[i] = row
+end
+
+local splitButton = button(hud, "DIVIDIR", UDim2.new(0, 118, 0, 118), UDim2.new(1, -140, 1, -150), Color3.fromRGB(70, 150, 245))
+splitButton.TextSize = 20
+local ejectButton = button(hud, "EJETAR", UDim2.new(0, 86, 0, 86), UDim2.new(1, -244, 1, -118), Color3.fromRGB(245, 170, 60))
+ejectButton.TextSize = 17
+splitButton.MouseButton1Click:Connect(function()
+	inputRemote:FireServer("Split")
+end)
+ejectButton.MouseButton1Click:Connect(function()
+	inputRemote:FireServer("Eject")
+end)
+
+-- Death screen --------------------------------------------------------------
+local death = panel(UDim2.new(0, 440, 0, 340), UDim2.new(0.5, -220, 0.5, -170))
+death.Visible = false
+label(death, "💀 Você foi devorado!", UDim2.new(1, 0, 0, 54), UDim2.new(0, 0, 0, 14), 34, Color3.fromRGB(255, 170, 170))
+local deathInfo = label(death, "", UDim2.new(1, -24, 0, 64), UDim2.new(0, 12, 0, 72), 20)
+deathInfo.TextWrapped = true
+local reviveButton = button(death, "Reviver gigante", UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 146), Color3.fromRGB(235, 175, 45))
+local respawnButton = button(death, "Renascer do zero (grátis)", UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 218), Color3.fromRGB(64, 190, 90))
+respawnButton.TextSize = 21
+reviveButton.MouseButton1Click:Connect(function()
+	inputRemote:FireServer("RespawnPaid")
+end)
+respawnButton.MouseButton1Click:Connect(function()
+	inputRemote:FireServer("RespawnFree")
+end)
+
+playButton.MouseButton1Click:Connect(function()
+	inputRemote:FireServer("Play")
+end)
+
+-- Rendering slimes/fruits ---------------------------------------------------
+local visuals = {} -- [Part] = { billboard, image, nameLabel }
+
+local function directionRow(angle: number): number
+	-- Sheet rows: N, NE, E, SE, S, SW, W, NW. Angle from atan2(dz, dx);
+	-- screen-north is -Z.
+	local deg = math.deg(angle)
+	local rows = {
+		{ min = -157.5, max = -112.5, row = 0 }, -- N
+		{ min = -112.5, max = -67.5, row = 1 }, -- NE-ish (up-right on screen)
+		{ min = -67.5, max = -22.5, row = 2 }, -- E
+		{ min = -22.5, max = 22.5, row = 3 }, -- SE
+		{ min = 22.5, max = 67.5, row = 4 }, -- S
+		{ min = 67.5, max = 112.5, row = 5 }, -- SW
+		{ min = 112.5, max = 157.5, row = 6 }, -- W
+	}
+	for _, entry in rows do
+		if deg >= entry.min and deg < entry.max then
+			return entry.row
+		end
+	end
+	return 7 -- NW
+end
+
+local function ensureVisual(part: Part)
+	if visuals[part] then
+		return visuals[part]
+	end
+	local billboard = Instance.new("BillboardGui")
+	billboard.Name = "SlimeVisual"
+	billboard.AlwaysOnTop = false
+	billboard.LightInfluence = 0
+	billboard.Parent = part
+
+	local image = Instance.new("ImageLabel")
+	image.BackgroundTransparency = 1
+	image.Size = UDim2.new(1, 0, 1, 0)
+	image.Parent = billboard
+
+	local face = Instance.new("TextLabel")
+	face.Name = "Face"
+	face.BackgroundTransparency = 1
+	face.Size = UDim2.new(1, 0, 0.55, 0)
+	face.Position = UDim2.new(0, 0, 0.22, 0)
+	face.Font = Enum.Font.FredokaOne
+	face.TextScaled = true
+	face.Text = "• ᴗ •"
+	face.TextColor3 = Color3.fromRGB(25, 35, 60)
+	face.Parent = billboard
+
+	local nameGui = Instance.new("BillboardGui")
+	nameGui.Name = "NameTag"
+	nameGui.AlwaysOnTop = true
+	nameGui.LightInfluence = 0
+	nameGui.Size = UDim2.new(0, 220, 0, 52)
+	nameGui.Parent = part
+	local nameLabel = Instance.new("TextLabel")
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.Size = UDim2.new(1, 0, 1, 0)
+	nameLabel.Font = Enum.Font.FredokaOne
+	nameLabel.TextSize = 19
+	nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+	nameLabel.TextStrokeTransparency = 0.35
+	nameLabel.Parent = nameGui
+
+	-- Soft blob shadow.
+	local shadow = Instance.new("Part")
+	shadow.Name = "BlobShadow"
+	shadow.Shape = Enum.PartType.Cylinder
+	shadow.Material = Enum.Material.SmoothPlastic
+	shadow.Color = Color3.fromRGB(30, 60, 35)
+	shadow.Transparency = 0.55
+	shadow.Anchored = true
+	shadow.CanCollide = false
+	shadow.CanQuery = false
+	shadow.CanTouch = false
+	shadow.Parent = workspace
+
+	local visual = {
+		billboard = billboard,
+		image = image,
+		face = face,
+		nameGui = nameGui,
+		nameLabel = nameLabel,
+		shadow = shadow,
+		bornAt = os.clock(),
+	}
+	visuals[part] = visual
+	part.AncestryChanged:Connect(function(_, parent)
+		if not parent then
+			shadow:Destroy()
+			visuals[part] = nil
+		end
+	end)
+	return visual
+end
+
+local fruitVisuals = {}
+local function ensureFruitVisual(part: Part)
+	if fruitVisuals[part] then
+		return
+	end
+	local billboard = Instance.new("BillboardGui")
+	billboard.AlwaysOnTop = false
+	billboard.LightInfluence = 0
+	local size = part.Size.X * 1.9
+	billboard.Size = UDim2.new(0, size * 14, 0, size * 14)
+	billboard.StudsOffset = Vector3.new(0, 0.4, 0)
+	billboard.Parent = part
+	local fruitId = tostring(part:GetAttribute("FruitId") or "")
+	local spriteId = Config.Assets.FruitSpriteIds[fruitId] or 0
+	if spriteId > 0 then
+		local image = Instance.new("ImageLabel")
+		image.BackgroundTransparency = 1
+		image.Size = UDim2.new(1, 0, 1, 0)
+		image.Image = "rbxassetid://" .. spriteId
+		image.Parent = billboard
+		part.Transparency = 1
+	else
+		local emoji = Instance.new("TextLabel")
+		emoji.BackgroundTransparency = 1
+		emoji.Size = UDim2.new(1, 0, 1, 0)
+		emoji.Font = Enum.Font.FredokaOne
+		emoji.TextScaled = true
+		emoji.Text = tostring(part:GetAttribute("Emoji") or "🍓")
+		emoji.Parent = billboard
+		part.Transparency = 0.25
+	end
+	fruitVisuals[part] = billboard
+	part.AncestryChanged:Connect(function(_, parent)
+		if not parent then
+			fruitVisuals[part] = nil
+		end
+	end)
+end
+
+-- Input ---------------------------------------------------------------------
+local pointerDirection = Vector2.zero
+local function updatePointer()
+	local viewport = camera.ViewportSize
+	local mouse = UserInputService:GetMouseLocation()
+	local delta = Vector2.new(mouse.X - viewport.X / 2, mouse.Y - viewport.Y / 2)
+	if delta.Magnitude < 26 then
+		pointerDirection = Vector2.zero
+	else
+		-- Screen up = arena north (-Z), screen right = +X.
+		pointerDirection = Vector2.new(delta.X, delta.Y).Unit
+	end
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed or not playing then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Space then
+		inputRemote:FireServer("Split")
+	elseif input.KeyCode == Enum.KeyCode.W or input.KeyCode == Enum.KeyCode.E then
+		inputRemote:FireServer("Eject")
+	end
+end)
+
+local sendClock = 0
+local lobbyAngle = 0
+
+RunService.RenderStepped:Connect(function(dt)
+	local slimesFolder = workspace:FindFirstChild("Slimes")
+	local fruitsFolder = workspace:FindFirstChild("Fruits")
+	if fruitsFolder then
+		for _, part in fruitsFolder:GetChildren() do
+			if part:IsA("Part") then
+				ensureFruitVisual(part)
+			end
+		end
+	end
+
+	local ownCenter = nil
+	ownMass = 0
+	local now = os.clock()
+	if slimesFolder then
+		for _, part in slimesFolder:GetChildren() do
+			if not part:IsA("Part") then
+				continue
+			end
+			local visual = ensureVisual(part)
+			local mass = tonumber(part:GetAttribute("Mass")) or Config.StartMass
+			local radius = Config.radiusForMass(mass)
+			local moving = part:GetAttribute("Moving") == true
+			local row = directionRow(tonumber(part:GetAttribute("DirAngle")) or 0)
+
+			-- Sprite if uploaded, cute blob fallback otherwise.
+			local walkId = Config.Assets.WalkSheetId
+			local idleId = Config.Assets.IdleSheetId
+			if walkId > 0 and idleId > 0 then
+				part.Transparency = 1
+				visual.face.Visible = false
+				visual.image.Visible = true
+				local sheetId = if moving then walkId else idleId
+				local cell = if moving then Config.Assets.WalkCell else Config.Assets.IdleCell
+				local frames = if moving then Config.Assets.WalkFrames else Config.Assets.IdleFrames
+				local frameTime = if moving then 0.08 else 0.4
+				local frame = math.floor(now / frameTime) % frames
+				visual.image.Image = "rbxassetid://" .. sheetId
+				visual.image.ImageRectSize = cell
+				visual.image.ImageRectOffset = Vector2.new(frame * cell.X, row * cell.Y)
+				local width = radius * 2.5
+				visual.billboard.Size = UDim2.new(0, width * 16, 0, width * 16)
+				visual.billboard.StudsOffset = Vector3.new(0, radius * 0.55, 0)
+			else
+				visual.image.Visible = false
+				visual.face.Visible = true
+				local width = radius * 2
+				visual.billboard.Size = UDim2.new(0, width * 16, 0, width * 16)
+				visual.billboard.StudsOffset = Vector3.new(0, radius * 0.1, 0)
+				-- Idle breathing squash on the blob itself.
+				local breathe = 1 + math.sin(now * 2.6 + part.Position.X) * 0.035
+				part.Size = Vector3.new(radius * 2 / breathe, radius * 1.5 * breathe, radius * 2 / breathe)
+			end
+
+			-- Split/spawn squash-stretch (tween poses from SlimeTweenAnim):
+			-- land squash -> stretch -> settle, over ~0.45s.
+			local age = now - visual.bornAt
+			if age < 0.45 then
+				local squashY
+				if age < 0.12 then
+					squashY = 1 - 0.22 * (age / 0.12)
+				elseif age < 0.26 then
+					squashY = 0.78 + 0.36 * ((age - 0.12) / 0.14)
+				else
+					squashY = 1.14 - 0.14 * ((age - 0.26) / 0.19)
+				end
+				local size = visual.billboard.Size
+				visual.billboard.Size = UDim2.new(size.X.Scale, size.X.Offset / math.sqrt(squashY),
+					size.Y.Scale, size.Y.Offset * squashY)
+			end
+
+			visual.nameLabel.Text = string.format("%s\n%s • %d",
+				tostring(part:GetAttribute("OwnerName") or ""),
+				tostring(part:GetAttribute("Title") or ""),
+				math.floor(mass))
+			visual.nameGui.StudsOffset = Vector3.new(0, radius + 2.6, 0)
+
+			local shadow = visual.shadow
+			shadow.Size = Vector3.new(0.18, radius * 1.9, radius * 1.9)
+			shadow.CFrame = CFrame.new(part.Position.X, 0.32, part.Position.Z) * CFrame.Angles(0, 0, math.rad(90))
+
+			if part:GetAttribute("OwnerUserId") == player.UserId then
+				ownMass += mass
+				if not ownCenter then
+					ownCenter = part.Position
+				else
+					ownCenter = (ownCenter + part.Position) / 2
+				end
+			end
+		end
+	end
+
+	if playing and ownCenter then
+		local zoom = 78 + math.min(70, math.sqrt(ownMass) * 1.6)
+		local target = Vector3.new(ownCenter.X, 0, ownCenter.Z)
+		camera.CFrame = CFrame.lookAt(target + Vector3.new(0, zoom, zoom * 0.78), target)
+		massLabel.Text = string.format("Massa: %d  •  %s", math.floor(ownMass), Config.titleForMass(ownMass))
+		if safeProtected then
+			safeLabel.Text = string.format("🌸 Bosque Seguro: protegido (%ds)", math.ceil(safeSecondsLeft))
+		else
+			safeLabel.Text = ""
+		end
+		updatePointer()
+		sendClock += dt
+		if sendClock >= 0.08 then
+			sendClock = 0
+			inputRemote:FireServer("Direction", { x = pointerDirection.X, y = pointerDirection.Y })
+		end
+	else
+		-- Lobby overlook: slow orbit above the clearing.
+		lobbyAngle += dt * 0.05
+		local center = Vector3.new(0, 0, 0)
+		local camPos = center + Vector3.new(math.sin(lobbyAngle) * 230, 185, math.cos(lobbyAngle) * 230)
+		camera.CFrame = CFrame.lookAt(camPos, center)
+	end
+end)
+
+-- Server state ----------------------------------------------------------------
+local eventTween = nil
+stateRemote.OnClientEvent:Connect(function(kind, data)
+	if kind == "Profile" and type(data) == "table" then
+		profile = data
+		refreshLobby()
+	elseif kind == "Spawned" then
+		playing = true
+		lobby.Visible = false
+		death.Visible = false
+		hud.Visible = true
+	elseif kind == "Died" and type(data) == "table" then
+		playing = false
+		hud.Visible = false
+		death.Visible = true
+		local left = tonumber(data.paidRevivesLeft) or 0
+		deathInfo.Text = string.format("Massa final: %d  •  Título: %s%s",
+			tonumber(data.mass) or 0,
+			tostring(data.title or ""),
+			if data.killer then "\nDevorado por " .. tostring(data.killer) else "")
+		if left > 0 then
+			reviveButton.Visible = true
+			reviveButton.Text = string.format("Reviver gigante (%d/%d restantes)", left, Config.PaidReviveMaxPerMatch)
+		else
+			reviveButton.Visible = false
+		end
+	elseif kind == "Leaderboard" and type(data) == "table" then
+		for i, rowLabel in boardRows do
+			local row = data[i]
+			rowLabel.Text = if row
+				then string.format("%d. %s — %d", i, tostring(row.name), tonumber(row.mass) or 0)
+				else ""
+		end
+	elseif kind == "Safe" and type(data) == "table" then
+		safeProtected = data.protected == true
+		safeSecondsLeft = tonumber(data.secondsLeft) or 0
+	elseif kind == "Burst" and type(data) == "table" then
+		-- Cheap local particle burst (eat / split / death).
+		local holder = Instance.new("Part")
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.Transparency = 1
+		holder.Size = Vector3.new(1, 1, 1)
+		holder.Position = Vector3.new(tonumber(data.x) or 0, tonumber(data.y) or 2, tonumber(data.z) or 0)
+		holder.Parent = workspace
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		emitter.Rate = 0
+		emitter.Lifetime = NumberRange.new(0.35, 0.7)
+		emitter.Speed = NumberRange.new(6, 13)
+		emitter.SpreadAngle = Vector2.new(180, 180)
+		emitter.Size = NumberSequence.new(0.5)
+		emitter.LightEmission = 0.7
+		local colors = {
+			gold = Color3.fromRGB(255, 215, 80),
+			fruit = Color3.fromRGB(255, 160, 190),
+			split = Color3.fromRGB(140, 210, 255),
+			death = Color3.fromRGB(200, 200, 220),
+		}
+		emitter.Color = ColorSequence.new(colors[tostring(data.color)] or colors.fruit)
+		emitter.Parent = holder
+		emitter:Emit(if data.color == "death" then 42 else 16)
+		task.delay(1, function()
+			holder:Destroy()
+		end)
+	elseif kind == "TitleUnlocked" and type(data) == "table" then
+		eventLabel.Text = "🏅 Novo título: " .. tostring(data.title)
+	elseif kind == "Event" and type(data) == "table" then
+		eventLabel.Text = tostring(data.text or "")
+		eventLabel.TextTransparency = 0
+		if eventTween then
+			eventTween:Cancel()
+		end
+		eventTween = TweenService:Create(eventLabel, TweenInfo.new(1, Enum.EasingStyle.Sine, Enum.EasingDirection.In, 0, false, 3.5), {
+			TextTransparency = 1,
+		})
+		eventTween:Play()
+	end
+end)
+
+refreshLobby()
+print("Slime.io client ready")

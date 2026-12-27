@@ -1,0 +1,43 @@
+{
+  "classes": {
+    "Camera": 1,
+    "Folder": 3,
+    "LocalScript": 6,
+    "Model": 1,
+    "ModuleScript": 62,
+    "Part": 1,
+    "Script": 1,
+    "SpawnLocation": 1,
+    "StarterCharacterScripts": 1,
+    "StarterPlayerScripts": 1,
+    "Terrain": 1
+  },
+  "coverageNote": "Scoped inventory, not full backup. Query full records for object properties.",
+  "loadedVersion": 2,
+  "placeId": "85688010648427",
+  "schemaVersion": 1,
+  "stateDigest": "3bf92e17f844ac1bc9de398844da677c86ee8a35799642845ca44a05fe4e2c4d",
+  "terrain": {},
+  "total": 79,
+  "universeId": "10769712427",
+  "workspaceRoots": [
+    {
+      "class": "Camera",
+      "key": "path:[\"Workspace\",[{\"class\":\"Camera\",\"name\":\"Camera\",\"ordinal\":1}]]",
+      "managedId": "",
+      "name": "Camera"
+    },
+    {
+      "class": "Model",
+      "key": "path:[\"Workspace\",[{\"class\":\"Model\",\"name\":\"StartArea\",\"ordinal\":1}]]",
+      "managedId": "",
+      "name": "StartArea"
+    },
+    {
+      "class": "Terrain",
+      "key": "path:[\"Workspace\",[{\"class\":\"Terrain\",\"name\":\"Terrain\",\"ordinal\":1}]]",
+      "managedId": "",
+      "name": "Terrain"
+    }
+  ]
+}

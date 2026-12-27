@@ -45,11 +45,16 @@ class AgentCertificationTests(unittest.TestCase):
             self.assertFalse(receipt["remoteMutationAuthorized"])
     def test_staging_identity_local_and_separate_production(self):
         games,targets=deploy.load_all()
-        target=deploy.resolve(games,targets,PROJECT,"main","staging")
         state=json.loads((ROOT/"games/maps"/PROJECT/"WORLD_STATE.json").read_text(encoding="utf-8"))
+        # 2026-12-27: Badking transferred the Abyss staging Place to
+        # slime-io (full replacement). Abyss staging is now unconfigured;
+        # its WORLD_STATE deployment block is historical evidence only.
+        with self.assertRaises(deploy.WorkspaceError):
+            deploy.resolve(games,targets,PROJECT,"main","staging")
+        target=deploy.resolve(games,targets,"slime-io","main","staging")
         for key in ("universeId","placeId"):
             self.assertEqual(target[key],str(state["deployment"]["staging"][key]))
-        self.assertFalse(target["fullPlaceBuildAuthoritative"])
+        self.assertTrue(target["fullPlaceBuildAuthoritative"])
         deployment=state["deployment"]
         self.assertIs(deployment["authorized"],False)
         # A previous staging publication is historical evidence, not current

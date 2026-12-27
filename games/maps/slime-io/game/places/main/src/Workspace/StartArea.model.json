@@ -1,0 +1,50 @@
+{
+  "ClassName": "Model",
+  "Children": [
+    {
+      "Name": "LobbyOverlook",
+      "ClassName": "Part",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          40,
+          1,
+          24
+        ],
+        "Position": [
+          0,
+          118,
+          420
+        ],
+        "Color": [
+          0.45,
+          0.72,
+          0.42
+        ],
+        "Material": "Grass",
+        "Transparency": 0.35,
+        "CanCollide": false
+      }
+    },
+    {
+      "Name": "Spawn",
+      "ClassName": "SpawnLocation",
+      "Properties": {
+        "Anchored": true,
+        "Size": [
+          6,
+          1,
+          6
+        ],
+        "Position": [
+          0,
+          120,
+          420
+        ],
+        "Neutral": true,
+        "Transparency": 1,
+        "CanCollide": false
+      }
+    }
+  ]
+}
